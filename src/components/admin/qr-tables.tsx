@@ -43,9 +43,12 @@ export function QrTables({
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [printId, setPrintId] = useState<string | null>(null);
 
-  useEffect(() => {
+  // Fresh server data replaces the local copy.
+  const [shownTables, setShownTables] = useState(tables);
+  if (shownTables !== tables) {
+    setShownTables(tables);
     setRows(tables);
-  }, [tables]);
+  }
 
   useEffect(() => {
     function clearPrintTarget() {

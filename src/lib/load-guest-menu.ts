@@ -71,7 +71,6 @@ const DISH_SELECT_CORE_BASE =
   "id, category_id, name, description, price, image_url, allergens, is_available";
 const DISH_I18N = ", name_en, name_ru, description_en, description_ru";
 const I18N_COLUMN_ERROR = /name_en|name_ru|description_en|description_ru/;
-const PAIRING_COLUMN_ERROR = /pairing_dish_ids/;
 const DISH_UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

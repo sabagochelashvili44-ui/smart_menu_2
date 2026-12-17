@@ -110,12 +110,20 @@ const NETWORK_RESTAURANT_SELECT_BRAND =
 const NETWORK_RESTAURANT_SELECT_CORE =
   "id, name, slug, logo, logo_url, primary_color, secondary_color, bg_color, font, subscription_status, subscription_fee, valid_until, manager_email";
 
+/** The slice of the Supabase client these paged reads use. */
+type PagedQuery = {
+  range: (
+    from: number,
+    to: number,
+  ) => PromiseLike<{ data: unknown[] | null; error: { message?: string } | null }>;
+};
+
 type AnySupabase = {
   from: (table: string) => {
     select: (
       columns: string,
       options?: { count?: "exact"; head?: boolean },
-    ) => any;
+    ) => PagedQuery;
   };
 };
 
@@ -135,7 +143,7 @@ async function fetchAllRows(
   supabase: AnySupabase,
   table: string,
   columns: string,
-  filter?: (query: any) => any,
+  filter?: (query: PagedQuery) => PagedQuery,
 ) {
   const pageSize = 1000;
   const rows: Record<string, unknown>[] = [];
@@ -382,7 +390,7 @@ function aggregateRawModels(rows: Record<string, unknown>[]) {
 }
 
 async function fetchAiUsageTotals(
-  supabase: { from: (table: string) => { select: (columns: string) => any } },
+  supabase: AnySupabase,
 ) {
   const preferred = await fetchAllRows(
     supabase,
@@ -411,7 +419,7 @@ async function fetchAiUsageTotals(
 }
 
 async function fetchAiUsageModels(
-  supabase: { from: (table: string) => { select: (columns: string) => any } },
+  supabase: AnySupabase,
 ) {
   const preferred = await fetchAllRows(
     supabase,
@@ -447,7 +455,7 @@ const USAGE_EVENT_COLUMNS_OLDEST =
   "restaurant_id, provider, model, prompt_tokens, completion_tokens, cost_usd, created_at";
 
 async function fetchAiUsageEvents(
-  supabase: { from: (table: string) => { select: (columns: string) => any } },
+  supabase: AnySupabase,
 ) {
   const preferred = await fetchAllRows(
     supabase,

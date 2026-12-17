@@ -9,7 +9,8 @@ import {
 } from "@/lib/staff-role";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getAdminAccessContext } from "@/lib/tenant";
-import { headers } from "next/headers";
+import { ADMIN_LOCALE_KEY, isAdminLocale } from "@/lib/admin-i18n";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 function enforceAdminRoute({
@@ -67,6 +68,8 @@ export default async function AdminLayout({
   } = await getAdminAccessContext();
 
   const pathname = (await headers()).get("x-pathname") ?? "";
+  const savedLocale = (await cookies()).get(ADMIN_LOCALE_KEY)?.value;
+  const adminLocale = isAdminLocale(savedLocale) ? savedLocale : "ka";
 
   if (!user) {
     redirect("/login");
@@ -92,7 +95,7 @@ export default async function AdminLayout({
 
   return (
     <BrandTheme brand={showRestaurantTabs ? restaurant : null}>
-      <AdminLocaleProvider>
+      <AdminLocaleProvider initialLocale={adminLocale}>
         <AdminShell
           showSuperAdmin={showSuperAdmin}
           showRestaurantTabs={showRestaurantTabs}

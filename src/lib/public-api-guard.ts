@@ -42,22 +42,87 @@ function hit(
   key: string,
   maxPerMinute: number,
   now: number,
-): { ok: true } | { ok: false; response: NextResponse } {
+): LimitResult {
   const bucket = buckets.get(key) ?? { hits: [] };
   bucket.hits = bucket.hits.filter((time) => now - time < WINDOW_MS);
   if (bucket.hits.length >= maxPerMinute) {
     buckets.set(key, bucket);
-    return {
-      ok: false,
-      response: NextResponse.json(
-        { error: "Too many requests. Try again shortly." },
-        { status: 429, headers: { "Retry-After": "60" } },
-      ),
-    };
+    return tooMany();
   }
   bucket.hits.push(now);
   buckets.set(key, bucket);
   return { ok: true };
+}
+
+type LimitResult = { ok: true } | { ok: false; response: NextResponse };
+
+function tooMany(): LimitResult {
+  return {
+    ok: false,
+    response: NextResponse.json(
+      { error: "Too many requests. Try again shortly." },
+      { status: 429, headers: { "Retry-After": "60" } },
+    ),
+  };
+}
+
+/** Upstash REST credentials (direct or via the Vercel KV/Upstash integration). */
+function sharedStore() {
+  const url = (
+    process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || ""
+  ).trim();
+  const token = (
+    process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || ""
+  ).trim();
+  return url && token ? { url: url.replace(/\/+$/, ""), token } : null;
+}
+
+const SHARED_TIMEOUT_MS = 400;
+let warnedSharedStore = false;
+
+/**
+ * Fixed one-minute window in Redis, shared by every serverless instance.
+ * Returns null when no store is configured or it does not answer in time;
+ * the caller then falls back to the in-memory window.
+ */
+async function sharedHit(key: string, maxPerMinute: number, now: number) {
+  const store = sharedStore();
+  if (!store) return null;
+  const windowKey = `rl:${key}:${Math.floor(now / WINDOW_MS)}`;
+  try {
+    const res = await fetch(`${store.url}/pipeline`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${store.token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify([
+        ["INCR", windowKey],
+        ["EXPIRE", windowKey, String(Math.ceil((WINDOW_MS * 2) / 1000))],
+      ]),
+      signal: AbortSignal.timeout(SHARED_TIMEOUT_MS),
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`status ${res.status}`);
+    const body = (await res.json()) as Array<{ result?: unknown; error?: string }>;
+    const count = Number(body?.[0]?.result);
+    if (!Number.isFinite(count)) throw new Error(body?.[0]?.error || "bad reply");
+    return count > maxPerMinute ? tooMany() : ({ ok: true } as const);
+  } catch (error) {
+    if (!warnedSharedStore) {
+      warnedSharedStore = true;
+      console.warn("[rate-limit] shared store unavailable; using in-memory window", error);
+    }
+    return null;
+  }
+}
+
+async function limit(key: string, maxPerMinute: number): Promise<LimitResult> {
+  const now = Date.now();
+  const shared = await sharedHit(key, maxPerMinute, now);
+  if (shared) return shared;
+  prune(now);
+  return hit(key, maxPerMinute, now);
 }
 
 export function clientIp(request: Request) {
@@ -76,33 +141,29 @@ export function clientIp(request: Request) {
  * scope such as a table id). Guests in one venue usually share a NAT IP, so
  * per-table routes should pass `scope` to avoid blocking neighbouring tables.
  *
- * NOTE: buckets live in process memory, so on serverless each instance counts
- * separately. Back this with a shared store (Redis/Upstash) for hard limits.
+ * With UPSTASH_REDIS_REST_URL/TOKEN (or KV_REST_API_URL/TOKEN) set, counts are
+ * shared across serverless instances; otherwise each instance counts alone.
  */
-export function rateLimitPublicApi(
+export async function rateLimitPublicApi(
   request: Request,
   route: string,
   restaurantId: string | null | undefined,
   maxPerMinute: number,
   options?: { scope?: string | null },
-): { ok: true } | { ok: false; response: NextResponse } {
-  const now = Date.now();
-  prune(now);
+): Promise<LimitResult> {
   const restaurant = (restaurantId ?? "").trim().slice(0, 64) || "-";
   const scope = (options?.scope ?? "").trim().slice(0, 64);
   const key = `${route}:${clientIp(request)}:${restaurant}${scope ? `:${scope}` : ""}`;
-  return hit(key, maxPerMinute, now);
+  return limit(key, maxPerMinute);
 }
 
 /** IP-agnostic ceiling for a whole restaurant (bounds AI spend per venue). */
-export function rateLimitRestaurant(
+export async function rateLimitRestaurant(
   route: string,
   restaurantId: string,
   maxPerMinute: number,
-): { ok: true } | { ok: false; response: NextResponse } {
-  const now = Date.now();
-  prune(now);
-  return hit(`${route}:restaurant:${restaurantId.trim().slice(0, 64)}`, maxPerMinute, now);
+): Promise<LimitResult> {
+  return limit(`${route}:restaurant:${restaurantId.trim().slice(0, 64)}`, maxPerMinute);
 }
 
 export async function assertGuestRestaurant(restaurantId: string) {

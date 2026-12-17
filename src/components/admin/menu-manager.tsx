@@ -155,13 +155,17 @@ export function MenuManager({
   const [pairingSearch, setPairingSearch] = useState("");
   const [pairingCategoryId, setPairingCategoryId] = useState<string>("all");
 
-  useEffect(() => {
+  // Fresh server data replaces the local copies.
+  const [shownDishes, setShownDishes] = useState(dishes);
+  if (shownDishes !== dishes) {
+    setShownDishes(dishes);
     setItems(dishes);
-  }, [dishes]);
-
-  useEffect(() => {
+  }
+  const [shownCategories, setShownCategories] = useState(categories);
+  if (shownCategories !== categories) {
+    setShownCategories(categories);
     setCategoryRows(categories);
-  }, [categories]);
+  }
 
   useEffect(() => {
     return () => {

@@ -41,7 +41,7 @@ import {
 } from "lucide-react";
 import type { WaiterCallLine } from "@/lib/waiter-call-items";
 import type { ComponentType } from "react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 const CHIME_URL =
   "https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3";
@@ -539,7 +539,9 @@ export function KitchenBoard({
   const chimeRef = useRef<HTMLAudioElement | null>(null);
   const audioCtxRef = useRef<KitchenAudioContext | null>(null);
   const callsRef = useRef(calls);
-  callsRef.current = calls;
+  useLayoutEffect(() => {
+    callsRef.current = calls;
+  });
   const seededPollRef = useRef(false);
   const dismissedIdsRef = useRef(new Set<string>());
   const missingPollIdsRef = useRef(new Map<string, number>());
@@ -550,12 +552,15 @@ export function KitchenBoard({
     return list.filter((call) => !hidden.has(call.id));
   }
 
+  // Only reset when switching restaurants so Realtime patches are not wiped
+  // by a stale Server Component snapshot.
+  const [shownRestaurantId, setShownRestaurantId] = useState(restaurantId);
+  if (shownRestaurantId !== restaurantId) {
+    setShownRestaurantId(restaurantId);
+    setCalls(initialCalls);
+  }
   useEffect(() => {
     dismissedIdsRef.current.clear();
-    setCalls(initialCalls);
-    // Only reset when switching restaurants so Realtime patches are not wiped
-    // by a stale Server Component snapshot.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- restaurant-scoped seed
   }, [restaurantId]);
 
   useEffect(() => {
@@ -600,7 +605,9 @@ export function KitchenBoard({
     }
   }, [ensureAudioContext]);
   const playChimeRef = useRef(playChime);
-  playChimeRef.current = playChime;
+  useLayoutEffect(() => {
+    playChimeRef.current = playChime;
+  });
 
   async function toggleSound() {
     if (soundOn) {

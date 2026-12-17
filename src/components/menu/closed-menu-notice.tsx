@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { restaurantHoursLabel, type RestaurantHours } from "@/lib/opening-hours";
 import { ui, type MenuLocale } from "@/lib/menu-copy";
-import { useEffect, useState } from "react";
+import { useStoredValue, writeStoredValue } from "@/lib/use-stored-value";
 
 export function ClosedMenuNotice({
   restaurantName,
@@ -12,16 +12,11 @@ export function ClosedMenuNotice({
   restaurantName: string;
   hours: RestaurantHours;
 }) {
-  const [locale, setLocale] = useState<MenuLocale>("ka");
+  const stored = useStoredValue("smart-ai-menu-guest-lang");
+  const locale: MenuLocale =
+    stored === "ka" || stored === "en" || stored === "ru" ? stored : "ka";
   const copy = ui[locale];
   const range = restaurantHoursLabel(hours);
-
-  useEffect(() => {
-    const stored = window.localStorage.getItem("smart-ai-menu-guest-lang");
-    if (stored === "ka" || stored === "en" || stored === "ru") {
-      setLocale(stored);
-    }
-  }, []);
 
   return (
     <main className="bg-background mx-auto flex min-h-full max-w-lg flex-col items-center justify-center gap-4 p-6 text-center">
@@ -33,10 +28,7 @@ export function ClosedMenuNotice({
             size="sm"
             variant={locale === code ? "default" : "outline"}
             className="min-w-9 px-2"
-            onClick={() => {
-              setLocale(code);
-              window.localStorage.setItem("smart-ai-menu-guest-lang", code);
-            }}
+            onClick={() => writeStoredValue("smart-ai-menu-guest-lang", code)}
           >
             {code.toUpperCase()}
           </Button>

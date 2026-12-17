@@ -10,8 +10,6 @@ export function useGuestWeather() {
   const [context, setContext] = useState<ExternalContext>(localExternalContext);
 
   useEffect(() => {
-    const fallback = localExternalContext();
-    setContext(fallback);
     const controller = new AbortController();
     void fetch(
       "https://api.open-meteo.com/v1/forecast?latitude=41.7151&longitude=44.8271&current=temperature_2m,precipitation",

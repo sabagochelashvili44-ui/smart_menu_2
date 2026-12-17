@@ -70,7 +70,7 @@ function contactHtml(input: {
 }
 
 export async function POST(request: Request) {
-  const limited = rateLimitPublicApi(request, "contact", "public", 8);
+  const limited = await rateLimitPublicApi(request, "contact", "public", 8);
   if (!limited.ok) return limited.response;
 
   try {

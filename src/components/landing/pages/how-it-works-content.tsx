@@ -31,7 +31,8 @@ export function HowItWorksContent() {
   const [navPinned, setNavPinned] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const navSentinelRef = useRef<HTMLDivElement>(null);
-  const navHeightRef = useRef(0);
+  // Measured when the nav pins, so the placeholder keeps the page from jumping.
+  const [navHeight, setNavHeight] = useState(0);
 
   useEffect(() => {
     const nodes = copy.tracks
@@ -72,6 +73,8 @@ export function HowItWorksContent() {
     const io = new IntersectionObserver(
       ([entry]) => {
         if (!entry) return;
+        const navBox = navRef.current?.offsetHeight;
+        if (navBox) setNavHeight(navBox);
         setNavPinned(
           !entry.isIntersecting &&
             entry.boundingClientRect.top < headerOffset(),
@@ -85,12 +88,6 @@ export function HowItWorksContent() {
     io.observe(sentinel);
     return () => io.disconnect();
   }, []);
-
-  useEffect(() => {
-    const nav = navRef.current;
-    if (!nav) return;
-    navHeightRef.current = nav.offsetHeight;
-  }, [navPinned, activeId]);
 
   return (
     <div className="bg-[#f3ebe0]">
@@ -113,7 +110,7 @@ export function HowItWorksContent() {
       {navPinned ? (
         <div
           aria-hidden
-          style={{ height: navHeightRef.current || 52 }}
+          style={{ height: navHeight || 52 }}
           className="shrink-0"
         />
       ) : null}

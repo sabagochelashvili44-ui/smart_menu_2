@@ -184,7 +184,7 @@ async function queryRestaurantsForStaffEmail(email: string) {
   if (!normalized) return [] as AdminRestaurant[];
   try {
     const supabase = createSupabaseAdminClient();
-    let staff = await supabase
+    const staff = await supabase
       .from("restaurant_staff")
       .select("restaurant_id, email")
       .ilike("email", escapeIlikeExact(normalized));

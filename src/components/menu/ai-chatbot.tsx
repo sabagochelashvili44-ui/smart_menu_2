@@ -70,7 +70,14 @@ import {
 } from "@/lib/restaurant-ai-prompts-shared";
 import { useBodyScrollLock } from "@/lib/use-body-scroll-lock";
 import { SendIcon } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 const CLIENT_CHAT_TIMEOUT_MS = 45_000;
 
@@ -370,46 +377,55 @@ export function AiChatbot({
   const abortRef = useRef<AbortController | null>(null);
   const turnCopy = guestTurnCopy[locale];
 
-  messagesRef.current = messages;
-  pendingRef.current = pending;
-  inputRef.current = input;
-  dietRef.current = diet;
-  activeFiltersRef.current = activeFilters;
-  maxPriceRef.current = maxPrice;
-  partySizeRef.current = partySize;
-  dishesRef.current = dishes;
+  // Latest-value mirrors for handlers and async callbacks. Synced right after
+  // each commit (before any event can fire), never written during render.
+  useLayoutEffect(() => {
+    messagesRef.current = messages;
+    pendingRef.current = pending;
+    inputRef.current = input;
+    dietRef.current = diet;
+    activeFiltersRef.current = activeFilters;
+    maxPriceRef.current = maxPrice;
+    partySizeRef.current = partySize;
+    dishesRef.current = dishes;
+  });
 
-  useEffect(() => {
-    setMessages((current) => {
-      if (current.length <= 1 && current[0]?.role === "assistant") {
-        return [{ role: "assistant", content: copy.waiterIntro(restaurantName) }];
-      }
-      return [
-        { role: "assistant", content: copy.waiterIntro(restaurantName) },
-        ...current.slice(1),
-      ];
-    });
-  }, [copy, restaurantName]);
-
-  useEffect(() => {
-    const intro: ChatMessage = {
-      role: "assistant",
-      content: copy.waiterIntro(restaurantName),
-    };
-    messagesRef.current = [intro];
-    setMessages([intro]);
+  // Language or name changed: swap the greeting, keep the conversation.
+  // (React's "adjust state while rendering" pattern instead of an effect.)
+  const introText = copy.waiterIntro(restaurantName);
+  const [shownIntro, setShownIntro] = useState(introText);
+  // Another restaurant: start a fresh conversation.
+  const [chatRestaurantId, setChatRestaurantId] = useState(restaurantId);
+  if (chatRestaurantId !== restaurantId) {
+    setChatRestaurantId(restaurantId);
+    setShownIntro(introText);
+    setMessages([{ role: "assistant", content: introText }]);
     setQuizStep(null);
     setQuizVeg(false);
     setDiet(emptyDietFilter());
     setActiveFilters([]);
     setMaxPrice(undefined);
     setPartySize(undefined);
-    conversationStateRef.current = emptyChefConversationState();
     setInput("");
-    inputRef.current = "";
     setNotice(null);
     setDetailDish(null);
+  } else if (shownIntro !== introText) {
+    setShownIntro(introText);
+    setMessages((current) =>
+      current.length <= 1 && current[0]?.role === "assistant"
+        ? [{ role: "assistant", content: introText }]
+        : [{ role: "assistant", content: introText }, ...current.slice(1)],
+    );
+  }
+
+  // Non-state side of a restaurant switch: the conversation memory and the
+  // parent's diet filter.
+  const resetOutsideState = useEffectEvent(() => {
+    conversationStateRef.current = emptyChefConversationState();
     onDietChange?.(emptyDietFilter());
+  });
+  useEffect(() => {
+    resetOutsideState();
   }, [restaurantId]);
 
   useEffect(() => {
@@ -823,7 +839,9 @@ export function AiChatbot({
     }
   }
 
-  sendMessageRef.current = sendMessage;
+  useLayoutEffect(() => {
+    sendMessageRef.current = sendMessage;
+  });
 
   const consumedPromptRef = useRef<string | null>(null);
   useEffect(() => {
@@ -1277,7 +1295,8 @@ export function AiChatbot({
               disabled={
                 pending ||
                 !input.trim() ||
-                (retryReadyAt != null && Date.now() < retryReadyAt)
+                // A timer clears retryReadyAt once the wait is over.
+                retryReadyAt != null
               }
               aria-label={copy.sendChat}
               className="size-11 shrink-0 rounded-full shadow-md transition hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 active:scale-95"

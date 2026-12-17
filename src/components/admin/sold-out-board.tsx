@@ -9,7 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { categoryLabel, dishLabel } from "@/lib/menu-copy";
 import { BanIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 export type SoldOutDish = {
   id: string;
@@ -37,9 +37,12 @@ export function SoldOutBoard({
   const [error, setError] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
 
-  useEffect(() => {
+  // Fresh server data replaces the local copy.
+  const [shownDishes, setShownDishes] = useState(dishes);
+  if (shownDishes !== dishes) {
+    setShownDishes(dishes);
     setItems(dishes);
-  }, [dishes]);
+  }
 
   const soldOutCount = items.filter((dish) => !dish.is_available).length;
   const needle = query.trim().toLowerCase();

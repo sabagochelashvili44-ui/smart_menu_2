@@ -45,7 +45,8 @@ export function FeaturesContent() {
   const [navPinned, setNavPinned] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const navSentinelRef = useRef<HTMLDivElement>(null);
-  const navHeightRef = useRef(0);
+  // Measured when the nav pins, so the placeholder keeps the page from jumping.
+  const [navHeight, setNavHeight] = useState(0);
 
   useEffect(() => {
     const nodes = copy.sections
@@ -86,6 +87,8 @@ export function FeaturesContent() {
     const io = new IntersectionObserver(
       ([entry]) => {
         if (!entry) return;
+        const navBox = navRef.current?.offsetHeight;
+        if (navBox) setNavHeight(navBox);
         // Pin when the sentinel (start of nav) scrolls above the sticky header.
         setNavPinned(!entry.isIntersecting && entry.boundingClientRect.top < headerOffset());
       },
@@ -101,7 +104,6 @@ export function FeaturesContent() {
   useEffect(() => {
     const nav = navRef.current;
     if (!nav) return;
-    navHeightRef.current = nav.offsetHeight;
     const active = nav.querySelector<HTMLElement>(`[data-section="${activeId}"]`);
     if (!active) return;
     const navBox = nav.getBoundingClientRect();
@@ -138,7 +140,7 @@ export function FeaturesContent() {
       {navPinned ? (
         <div
           aria-hidden
-          style={{ height: navHeightRef.current || 52 }}
+          style={{ height: navHeight || 52 }}
           className="shrink-0"
         />
       ) : null}

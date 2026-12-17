@@ -18,7 +18,7 @@ export async function POST(request: Request) {
     };
 
     const restaurantId = body.restaurant_id?.trim() ?? "";
-    const limited = rateLimitPublicApi(request, "demand", restaurantId, 40);
+    const limited = await rateLimitPublicApi(request, "demand", restaurantId, 40);
     if (!limited.ok) return limited.response;
     if (!isUuid(restaurantId)) {
       return NextResponse.json({ error: "restaurant_id required" }, { status: 400 });

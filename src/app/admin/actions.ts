@@ -117,7 +117,6 @@ export async function addAdminTable(tableNumber: string) {
     .insert(payload)
     .select("id, restaurant_id, table_number")
     .single();
-  const via = "session";
 
 
   if (result.error || !result.data) {

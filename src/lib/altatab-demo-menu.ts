@@ -73,7 +73,7 @@ export function buildAltatabDemoMenu(tableId?: string) {
       description_ru: "Зелень, цитрус и лёгкий винегрет.",
       price: 9.5,
       image_url:
-        "https://images.unsplash.com/photo-1512621776951-a57141f12e6d?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=1200&q=80",
       allergens: [] as string[],
       is_available: true,
     },
@@ -178,7 +178,7 @@ export function buildAltatabDemoMenu(tableId?: string) {
       description_ru: "Короткий эспрессо.",
       price: 3.5,
       image_url:
-        "https://images.unsplash.com/photo-1514432324607-a09d9b4a3a74?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?auto=format&fit=crop&w=1200&q=80",
       allergens: [] as string[],
       is_available: true,
     },

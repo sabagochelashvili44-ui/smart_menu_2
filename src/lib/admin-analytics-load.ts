@@ -277,7 +277,6 @@ export async function loadRestaurantAnalyticsContext(
   },
 ) {
   const supabase = createSupabaseAdminClient();
-  const loadStartedAt = Date.now();
   const from = options?.from ?? options?.createdAtGte;
   const to = options?.to ?? options?.createdAtLte;
 

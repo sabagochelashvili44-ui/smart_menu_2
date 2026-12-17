@@ -31,7 +31,6 @@ export function OverviewBoard({
     food: null,
     bar: null,
   });
-  const [digestLoading, setDigestLoading] = useState(false);
   const [openRating, setOpenRating] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const inFlightRef = useRef(false);
@@ -126,10 +125,15 @@ export function OverviewBoard({
   const digestKey = slice
     ? `${lane}:${slice.revenue.toFixed(2)}:${slice.orderCount}:${locale}`
     : "";
-  const lastDigestKeyRef = useRef<Record<OverviewLane, string>>({
+  // The digest key each lane last finished loading (success or fallback).
+  const [settledKeys, setSettledKeys] = useState<Record<OverviewLane, string>>({
     food: "",
     bar: "",
   });
+  const settledKey = settledKeys[lane];
+  const sliceEmpty =
+    slice !== null && !(slice.orderCount > 0 || slice.revenue > 0);
+  const digestLoading = slice !== null && !sliceEmpty && settledKey !== digestKey;
 
   const loadDigest = useCallback(async () => {
     const res = await fetch("/api/admin/overview", {
@@ -145,38 +149,29 @@ export function OverviewBoard({
   }, [lane, locale, restaurantId, t.aiInsightsError]);
 
   useEffect(() => {
-    if (!slice) return;
+    // Nothing sold yet: the empty-state text shows without asking the AI.
+    if (!slice || sliceEmpty || settledKey === digestKey) return;
     let cancelled = false;
+    const settle = () =>
+      setSettledKeys((current) => ({ ...current, [lane]: digestKey }));
 
-    if (!(slice.orderCount > 0 || slice.revenue > 0)) {
-      lastDigestKeyRef.current[lane] = digestKey;
-      setDigests((current) => ({ ...current, [lane]: t.aiInsightsEmpty }));
-      setDigestLoading(false);
-      return;
-    }
-
-    if (lastDigestKeyRef.current[lane] === digestKey) return;
-
-    const delay = lastDigestKeyRef.current[lane] ? 2500 : 0;
-    setDigestLoading(true);
+    const delay = settledKey ? 2500 : 0;
     const timer = window.setTimeout(() => {
       void (async () => {
         try {
           const text = await loadDigest();
           if (!cancelled) {
-            lastDigestKeyRef.current[lane] = digestKey;
             setDigests((current) => ({ ...current, [lane]: text }));
+            settle();
           }
         } catch {
           if (!cancelled) {
-            lastDigestKeyRef.current[lane] = digestKey;
             setDigests((current) => ({
               ...current,
               [lane]: current[lane] ?? t.aiInsightsUnavailable,
             }));
+            settle();
           }
-        } finally {
-          if (!cancelled) setDigestLoading(false);
         }
       })();
     }, delay);
@@ -185,7 +180,7 @@ export function OverviewBoard({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [digestKey, lane, loadDigest, slice, t.aiInsightsEmpty, t.aiInsightsUnavailable]);
+  }, [digestKey, lane, loadDigest, settledKey, slice, sliceEmpty, t.aiInsightsUnavailable]);
 
   function switchLane(next: OverviewLane) {
     if (next === lane) return;
@@ -231,7 +226,13 @@ export function OverviewBoard({
 
       <LaneBoard
         slice={slice}
-        digest={digestLoading && !digests[lane] ? t.generatingInsights : digests[lane]}
+        digest={
+          sliceEmpty
+            ? t.aiInsightsEmpty
+            : digestLoading && !digests[lane]
+              ? t.generatingInsights
+              : digests[lane]
+        }
         locale={locale}
         openRating={openRating}
         onToggleRating={(rating) =>

@@ -35,7 +35,6 @@ let restaurantId = "";
 let tableId: string | null = null;
 let sessionId = "";
 let queue: QueuedEvent[] = [];
-let flushTimer: number | null = null;
 let lastSample = 0;
 let listening = false;
 
@@ -240,7 +239,8 @@ export function bindGuestIntentSession(
     lastSample = Date.now();
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pagehide", onHide);
-    flushTimer = window.setInterval(() => {
+    // Lives as long as the page: `listening` stops it from being started twice.
+    window.setInterval(() => {
       void flush();
     }, FLUSH_MS);
   }

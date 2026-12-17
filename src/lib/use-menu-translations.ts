@@ -8,41 +8,50 @@ import {
   staticMenuTranslation,
   type MenuLocale,
 } from "@/lib/menu-copy";
+import { useHydrated } from "@/lib/use-stored-value";
 import { useEffect, useMemo, useState } from "react";
+
+const NO_TRANSLATIONS: Record<string, string> = {};
+
+function missingPhrases(signature: string, locale: MenuLocale) {
+  const unique = [...new Set(signature.split("\n").filter(Boolean))];
+  return unique.filter((text) => needsLiveTranslation(text, locale));
+}
 
 export function useMenuTranslations(
   locale: MenuLocale,
   phrases: string[],
   restaurantId?: string,
 ) {
-  const [liveMap, setLiveMap] = useState<Record<string, string>>({});
-  const [translating, setTranslating] = useState(false);
   const signature = useMemo(
     () => phrases.map((item) => item.trim()).filter(Boolean).join("\n"),
     [phrases],
   );
+  // One translation request per (language, restaurant, phrase set).
+  const requestKey = `${locale}\n${restaurantId ?? ""}\n${signature}`;
+  const [live, setLive] = useState<{ key: string; map: Record<string, string> }>({
+    key: "",
+    map: {},
+  });
+  const [settledKey, setSettledKey] = useState<string | null>(null);
+  const liveMap = live.key === requestKey ? live.map : NO_TRANSLATIONS;
 
-  useEffect(() => {
+  // Phrases the dictionary and the browser cache can't cover.
+  const missingCount = useMemo(() => {
+    if (locale === "ka") return 0;
     loadStoredMenuTranslations();
-  }, []);
+    return missingPhrases(signature, locale).length;
+  }, [locale, signature]);
+  // False on the server and during hydration, as before, so the markup matches.
+  const hydrated = useHydrated();
+  const translating = hydrated && missingCount > 0 && settledKey !== requestKey;
 
   useEffect(() => {
-    setLiveMap({});
-    if (locale === "ka") {
-      setTranslating(false);
-      return;
-    }
-
-    const unique = [...new Set(signature.split("\n").filter(Boolean))];
-    const missing = unique.filter((text) => needsLiveTranslation(text, locale));
-    if (missing.length === 0) {
-      setTranslating(false);
-      return;
-    }
+    if (locale === "ka") return;
+    const missing = missingPhrases(signature, locale);
+    if (missing.length === 0) return;
 
     const generation = { current: true };
-    setTranslating(true);
-
     void fetch("/api/menu-translate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -64,20 +73,23 @@ export function useMenuTranslations(
         if (!generation.current) return;
         if (Object.keys(map).length > 0) {
           applyMenuTranslations(locale, map);
-          setLiveMap((current) => ({ ...current, ...map }));
+          setLive((current) => ({
+            key: requestKey,
+            map: { ...(current.key === requestKey ? current.map : {}), ...map },
+          }));
         }
       })
       .catch((error) => {
         console.error("[menu-translate] fetch failed", error);
       })
       .finally(() => {
-        if (generation.current) setTranslating(false);
+        if (generation.current) setSettledKey(requestKey);
       });
 
     return () => {
       generation.current = false;
     };
-  }, [locale, restaurantId, signature]);
+  }, [locale, restaurantId, signature, requestKey]);
 
   const translate = useMemo(() => {
     return (text: string) => {

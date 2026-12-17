@@ -3,20 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 
 export function EditorialSlogan({ className }: { className?: string }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const [sloganIn, setSloganIn] = useState(false);
+  const [inView, setSloganIn] = useState(false);
   const [animKey, setAnimKey] = useState(0);
+  const reduced = usePrefersReducedMotion();
+  const sloganIn = inView || reduced;
 
   useEffect(() => {
     const el = sectionRef.current;
-    if (!el) return;
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setSloganIn(true);
-      return;
-    }
+    if (!el || reduced) return;
 
     const io = new IntersectionObserver(
       ([entry]) => {
@@ -35,7 +33,7 @@ export function EditorialSlogan({ className }: { className?: string }) {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [reduced]);
 
   return (
     <section

@@ -18,9 +18,8 @@ export function ChefNavBubble({
     return () => window.clearTimeout(timer);
   }, []);
 
-  useEffect(() => {
-    if (chatOpen) setShowSpeechBubble(false);
-  }, [chatOpen]);
+  // Opening the chat hides the bubble for good.
+  if (chatOpen && showSpeechBubble) setShowSpeechBubble(false);
 
   return (
     <div

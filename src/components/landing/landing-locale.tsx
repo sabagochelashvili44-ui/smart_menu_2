@@ -1,13 +1,7 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { useStoredValue, writeStoredValue } from "@/lib/use-stored-value";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
 import {
   DEFAULT_LANDING_LOCALE,
   LANDING_LOCALE_STORAGE_KEY,
@@ -27,24 +21,12 @@ const LandingLocaleContext = createContext<LandingLocaleContextValue | null>(
 );
 
 export function LandingLocaleProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<LandingLocale>(DEFAULT_LANDING_LOCALE);
-
-  useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem(LANDING_LOCALE_STORAGE_KEY);
-      if (stored && isLandingLocale(stored)) setLocaleState(stored);
-    } catch {
-      /* ignore */
-    }
-  }, []);
+  const stored = useStoredValue(LANDING_LOCALE_STORAGE_KEY);
+  const locale: LandingLocale =
+    stored && isLandingLocale(stored) ? stored : DEFAULT_LANDING_LOCALE;
 
   function setLocale(next: LandingLocale) {
-    setLocaleState(next);
-    try {
-      window.localStorage.setItem(LANDING_LOCALE_STORAGE_KEY, next);
-    } catch {
-      /* ignore */
-    }
+    writeStoredValue(LANDING_LOCALE_STORAGE_KEY, next);
     document.documentElement.lang = next;
   }
 

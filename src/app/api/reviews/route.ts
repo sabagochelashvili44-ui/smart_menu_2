@@ -73,7 +73,7 @@ export async function POST(request: Request) {
   const restaurantId = String(body?.restaurant_id ?? "").trim();
   const rating = Number(body?.rating);
   const feedback = String(body?.feedback ?? "").trim().slice(0, 1000) || "—";
-  const limited = rateLimitPublicApi(request, "reviews", restaurantId, 5);
+  const limited = await rateLimitPublicApi(request, "reviews", restaurantId, 5);
   if (!limited.ok) return limited.response;
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
     return NextResponse.json({ error: "Invalid review" }, { status: 400 });

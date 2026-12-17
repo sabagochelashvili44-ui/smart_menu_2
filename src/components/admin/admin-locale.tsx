@@ -2,21 +2,25 @@
 
 import {
   ADMIN_LANGS,
+  ADMIN_LOCALE_KEY,
+  isAdminLocale,
   adminUi,
   type AdminCopy,
   type AdminLocale,
 } from "@/lib/admin-i18n";
+import { useStoredValue, writeStoredValue } from "@/lib/use-stored-value";
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
   useMemo,
-  useState,
   type ReactNode,
 } from "react";
 
-const STORAGE_KEY = "smart-ai-menu-admin-lang";
+function rememberForServer(locale: AdminLocale) {
+  document.cookie = `${ADMIN_LOCALE_KEY}=${locale}; path=/; max-age=31536000; samesite=lax`;
+}
 
 const AdminLocaleContext = createContext<{
   locale: AdminLocale;
@@ -24,21 +28,26 @@ const AdminLocaleContext = createContext<{
   t: AdminCopy;
 } | null>(null);
 
-function isAdminLocale(value: string | null): value is AdminLocale {
-  return value === "ka" || value === "en" || value === "ru";
-}
+export function AdminLocaleProvider({
+  children,
+  initialLocale = "ka",
+}: {
+  children: ReactNode;
+  /** From the cookie, so the server and the first client render agree. */
+  initialLocale?: AdminLocale;
+}) {
+  const stored = useStoredValue(ADMIN_LOCALE_KEY);
+  const locale: AdminLocale = isAdminLocale(stored) ? stored : initialLocale;
 
-export function AdminLocaleProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<AdminLocale>("ka");
-
+  // Browsers that chose a language before the cookie existed: copy it over
+  // so the next page load renders in it from the server.
   useEffect(() => {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (isAdminLocale(stored)) setLocaleState(stored);
-  }, []);
+    if (isAdminLocale(stored) && stored !== initialLocale) rememberForServer(stored);
+  }, [initialLocale, stored]);
 
   const setLocale = useCallback((next: AdminLocale) => {
-    setLocaleState(next);
-    window.localStorage.setItem(STORAGE_KEY, next);
+    writeStoredValue(ADMIN_LOCALE_KEY, next);
+    rememberForServer(next);
     document.documentElement.lang = next;
   }, []);
 

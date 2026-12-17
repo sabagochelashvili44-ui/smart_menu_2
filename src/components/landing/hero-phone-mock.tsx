@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Bell, Check, Plus, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 
 /**
  * Simple 2D hero story (as requested):
@@ -324,17 +325,14 @@ function MenuScreen({ playScroll }: { playScroll: boolean }) {
 }
 
 export function HeroPhoneMock({ className }: { className?: string }) {
-  const [phase, setPhase] = useState<Phase>("intro");
-  const [reduced, setReduced] = useState(false);
+  const [animPhase, setPhase] = useState<Phase>("intro");
+  const reduced = usePrefersReducedMotion();
+  // Reduced motion skips the animation and shows the finished state.
+  const phase: Phase = reduced ? "hold" : animPhase;
   const timeoutsRef = useRef<number[]>([]);
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (mq.matches) {
-      setReduced(true);
-      setPhase("hold");
-      return;
-    }
+    if (reduced) return;
 
     let alive = true;
     const clearBag = () => {
@@ -351,7 +349,6 @@ export function HeroPhoneMock({ className }: { className?: string }) {
 
     // Play once on mount — never restart.
     clearBag();
-    setPhase("intro");
     at(T.scan, () => setPhase("scan"));
     at(T.lock, () => setPhase("lock"));
     at(T.menu, () => setPhase("menu"));
@@ -361,7 +358,7 @@ export function HeroPhoneMock({ className }: { className?: string }) {
       alive = false;
       clearBag();
     };
-  }, []);
+  }, [reduced]);
 
   const scanning = !reduced && (phase === "scan" || phase === "lock");
   const showMenu = reduced || phase === "menu" || phase === "hold";

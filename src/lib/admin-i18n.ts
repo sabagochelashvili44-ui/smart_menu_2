@@ -1,5 +1,16 @@
 export type AdminLocale = "ka" | "en" | "ru";
 
+/**
+ * Admin language, kept in localStorage and mirrored to a cookie so the server
+ * renders admin pages in that language (no Georgian-then-English flash and no
+ * hydration mismatch).
+ */
+export const ADMIN_LOCALE_KEY = "smart-ai-menu-admin-lang";
+
+export function isAdminLocale(value: string | null | undefined): value is AdminLocale {
+  return value === "ka" || value === "en" || value === "ru";
+}
+
 export const ADMIN_LANGS: {
   id: AdminLocale;
   short: string;

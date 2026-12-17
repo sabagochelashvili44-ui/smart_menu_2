@@ -144,7 +144,7 @@ export async function POST(request: Request) {
 
   const restaurantId =
     typeof body?.restaurantId === "string" ? body.restaurantId.trim() : "";
-  const limited = rateLimitPublicApi(request, "menu-translate", restaurantId, 8);
+  const limited = await rateLimitPublicApi(request, "menu-translate", restaurantId, 8);
   if (!limited.ok) return limited.response;
 
   const target = parseTarget(body?.target);

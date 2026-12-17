@@ -15,7 +15,6 @@ import {
 import {
   filterDishesForChefConstraints,
   mergeChefConstraints,
-  type ChefActiveConstraints,
 } from "@/lib/chef-constraints";
 import { recordAiUsage, usageFromGeminiChunks } from "@/lib/ai-usage";
 import {
@@ -620,7 +619,7 @@ export async function handleAiWaiterPost(request: Request) {
 
     // Per table (guests share the venue's NAT IP) plus a venue-wide ceiling
     // so rotating table ids cannot multiply Gemini spend.
-    const limited = rateLimitPublicApi(
+    const limited = await rateLimitPublicApi(
       request,
       "ai-waiter",
       ctx.restaurantId,
@@ -628,7 +627,7 @@ export async function handleAiWaiterPost(request: Request) {
       { scope: ctx.tableId || ctx.sessionId.slice(0, 64) || null },
     );
     if (!limited.ok) return limited.response;
-    const venueLimited = rateLimitRestaurant("ai-waiter", ctx.restaurantId, 120);
+    const venueLimited = await rateLimitRestaurant("ai-waiter", ctx.restaurantId, 120);
     if (!venueLimited.ok) return venueLimited.response;
 
     const encoder = new TextEncoder();

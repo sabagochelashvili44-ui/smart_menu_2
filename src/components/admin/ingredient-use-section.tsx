@@ -19,11 +19,9 @@ export function IngredientUseSection({
 }) {
   const { locale, t } = useAdminLocale();
   const [query, setQuery] = useState("");
-  const list = rows ?? [];
-
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return list.filter((row) => {
+    return (rows ?? []).filter((row) => {
       const label = ingredientLabel(row.name, locale);
       if (!needle) return true;
       return (
@@ -31,7 +29,7 @@ export function IngredientUseSection({
         row.name.toLowerCase().includes(needle)
       );
     });
-  }, [list, locale, query]);
+  }, [rows, locale, query]);
 
   return (
     <Card>
@@ -42,7 +40,7 @@ export function IngredientUseSection({
         <p className="text-muted-foreground text-xs leading-relaxed">
           {t.ingredientUseHint}
         </p>
-        {list.length === 0 ? (
+        {!rows?.length ? (
           <p className="text-muted-foreground text-sm">{t.ingredientUseEmpty}</p>
         ) : (
           <>

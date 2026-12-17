@@ -330,7 +330,7 @@ export function disambiguateChatCardTitle(
   dish: { name: string; name_en?: string | null; name_ru?: string | null; category?: string | null },
   locale: MenuLocale,
   siblings: Array<{ id?: string; name: string; name_en?: string | null; name_ru?: string | null }>,
-  id?: string,
+  _id?: string,
 ) {
   const title = dishNameFromFields(dish, locale) || dish.name;
   const duplicates = siblings.filter((row) => {

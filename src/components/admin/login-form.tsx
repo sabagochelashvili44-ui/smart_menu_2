@@ -114,34 +114,6 @@ export function LoginForm({
   const [pending, setPending] = useState(false);
   const [hasActiveSession, setHasActiveSession] = useState(false);
 
-  useEffect(() => {
-    if (initialEmail) setEmail(initialEmail);
-  }, [initialEmail]);
-
-  useEffect(() => {
-    let active = true;
-    const supabase = createSupabaseBrowserClient();
-    void supabase.auth
-      .getUser()
-      .then(async (res: { data?: { user?: { email?: string | null } } }) => {
-        if (!active || !res.data?.user) return;
-        setHasActiveSession(true);
-        setPending(true);
-        const sessionEmail = res.data.user.email?.trim() || "";
-        if (sessionEmail) setEmail(sessionEmail);
-        try {
-          await goToAdmin(sessionEmail);
-        } catch {
-          if (active) setPending(false);
-        }
-      });
-    return () => {
-      active = false;
-    };
-    // Intentionally once on mount / tenant invite slug change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [restaurantSlug]);
-
   async function goToAdmin(sessionEmail?: string) {
     const landingEmail = (sessionEmail || email).trim();
     const fallback = adminLandingPath(landingEmail, nextPath);
@@ -171,6 +143,31 @@ export function LoginForm({
       hardRedirectToAdmin(fallback);
     }
   }
+
+  // After goToAdmin is defined: an already signed-in user goes straight in.
+  useEffect(() => {
+    let active = true;
+    const supabase = createSupabaseBrowserClient();
+    void supabase.auth
+      .getUser()
+      .then(async (res: { data?: { user?: { email?: string | null } } }) => {
+        if (!active || !res.data?.user) return;
+        setHasActiveSession(true);
+        setPending(true);
+        const sessionEmail = res.data.user.email?.trim() || "";
+        if (sessionEmail) setEmail(sessionEmail);
+        try {
+          await goToAdmin(sessionEmail);
+        } catch {
+          if (active) setPending(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
+    // Intentionally once on mount / tenant invite slug change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [restaurantSlug]);
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();

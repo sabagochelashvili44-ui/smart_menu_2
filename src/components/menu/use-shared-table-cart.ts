@@ -9,7 +9,7 @@ import {
   type CartMutation,
   type TableCartLine,
 } from "@/lib/table-cart-lines";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 // 5 s keeps the table in sync without hammering the API; hidden tabs skip polls.
 const POLL_MS = 5000;
@@ -66,7 +66,18 @@ export function useSharedTableCart(
   const chainRef = useRef(Promise.resolve());
   const pendingNotesRef = useRef(new Map<string, string>());
   const noteTimerRef = useRef<number | null>(null);
-  sharedRef.current = shared;
+  useLayoutEffect(() => {
+    sharedRef.current = shared;
+  });
+
+  // Another restaurant or table: start from an empty cart.
+  const cartKey = `${restaurantId}|${tableId ?? ""}`;
+  const [shownCartKey, setShownCartKey] = useState(cartKey);
+  if (shownCartKey !== cartKey) {
+    setShownCartKey(cartKey);
+    setLines([]);
+    setShared(Boolean(tableId));
+  }
 
   const replaceLines = useCallback((incoming: CartLine[]) => {
     const pending = pendingNotesRef.current;
@@ -105,9 +116,8 @@ export function useSharedTableCart(
       window.clearTimeout(noteTimerRef.current);
       noteTimerRef.current = null;
     }
-    replaceLines([]);
-    setShared(Boolean(tableId));
-  }, [replaceLines, restaurantId, tableId]);
+    linesRef.current = [];
+  }, [restaurantId, tableId]);
 
   useEffect(() => {
     return () => {
@@ -119,6 +129,8 @@ export function useSharedTableCart(
 
   useEffect(() => {
     if (!tableId || !shared) return;
+    // refresh() is async: its state updates land after the fetch, not here.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh();
     const timer = window.setInterval(() => {
       // Hidden tabs skip polling; visibilitychange refreshes on return.

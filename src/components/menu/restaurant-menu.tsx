@@ -58,6 +58,9 @@ import type { RestaurantAiPrompt } from "@/lib/restaurant-ai-prompts-shared";
 import type { WaiterCallType } from "@/lib/waiter-call-types";
 import { BellIcon, SearchIcon, SparklesIcon, XIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useStoredValue, writeStoredValue } from "@/lib/use-stored-value";
+
+const GUEST_LANG_KEY = "smart-ai-menu-guest-lang";
 
 export type MenuRestaurant = {
   id: string;
@@ -124,7 +127,11 @@ export function RestaurantMenu({
     initialCategories,
     initialDishes,
   );
-  const [locale, setLocaleState] = useState<MenuLocale>("ka");
+  const storedLocale = useStoredValue(GUEST_LANG_KEY);
+  const locale: MenuLocale =
+    storedLocale === "ka" || storedLocale === "en" || storedLocale === "ru"
+      ? storedLocale
+      : "ka";
   const copy = ui[locale];
   const translationPhrases = useMemo(() => {
     const phrases: string[] = [];
@@ -180,15 +187,7 @@ export function RestaurantMenu({
     const params = new URLSearchParams(window.location.search);
     const fromQuery = landingLangToMenuLocale(params.get("lang"));
     // Prefer landing CTA lang so Explore Sample Menu matches home locale.
-    if (fromQuery) {
-      setLocaleState(fromQuery);
-      window.localStorage.setItem("smart-ai-menu-guest-lang", fromQuery);
-      return;
-    }
-    const stored = window.localStorage.getItem("smart-ai-menu-guest-lang");
-    if (stored === "ka" || stored === "en" || stored === "ru") {
-      setLocaleState(stored);
-    }
+    if (fromQuery) writeStoredValue(GUEST_LANG_KEY, fromQuery);
   }, []);
 
   useEffect(() => {
@@ -252,22 +251,24 @@ export function RestaurantMenu({
   }
 
   function setActiveLanguage(next: MenuLocale) {
-    setLocaleState(next);
-    window.localStorage.setItem("smart-ai-menu-guest-lang", next);
+    writeStoredValue(GUEST_LANG_KEY, next);
   }
 
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
 
-  useEffect(() => {
+  // Another restaurant: drop this one's transient UI state.
+  const [shownRestaurantId, setShownRestaurantId] = useState(restaurant.id);
+  if (shownRestaurantId !== restaurant.id) {
+    setShownRestaurantId(restaurant.id);
     setLastAddedId(null);
     setChatOpen(false);
     setChatPrompt(null);
     setDiet(emptyDietFilter());
     setNotice(null);
     setTicketSeed(null);
-  }, [restaurant.id]);
+  }
 
   useEffect(() => {
     if (!notice || noticeError) return;
@@ -275,12 +276,16 @@ export function RestaurantMenu({
     return () => window.clearTimeout(timer);
   }, [notice, noticeError]);
 
-  useEffect(() => {
-    if (!offline) return;
-    setChatOpen(false);
-    setChatPrompt(null);
-    setRequestOpen(false);
-  }, [offline]);
+  // Going offline closes the chat and the request sheet.
+  const [wasOffline, setWasOffline] = useState(offline);
+  if (wasOffline !== offline) {
+    setWasOffline(offline);
+    if (offline) {
+      setChatOpen(false);
+      setChatPrompt(null);
+      setRequestOpen(false);
+    }
+  }
 
   const categoriesWithDishes = useMemo(
     () =>
@@ -290,12 +295,13 @@ export function RestaurantMenu({
     [categories, dishes],
   );
 
-  useEffect(() => {
-    if (activeCategory === "all") return;
-    if (!categoriesWithDishes.some((category) => category.id === activeCategory)) {
-      setActiveCategory("all");
-    }
-  }, [activeCategory, categoriesWithDishes]);
+  // The selected category emptied out (sold out, hidden): fall back to all.
+  if (
+    activeCategory !== "all" &&
+    !categoriesWithDishes.some((category) => category.id === activeCategory)
+  ) {
+    setActiveCategory("all");
+  }
 
   const visibleDishes = useMemo(() => {
     const query = searchQuery.trim();

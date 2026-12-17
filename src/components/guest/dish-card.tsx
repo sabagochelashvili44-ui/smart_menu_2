@@ -6,7 +6,7 @@ import {
   type GuestNutritionLabels,
 } from "@/lib/dish-nutrition";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 type DishCardImageProps = {
   src: string | null | undefined;
@@ -30,11 +30,13 @@ export function DishCardImage({ src, alt, className }: DishCardImageProps) {
   const primary = src?.trim() ? src.trim() : null;
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
+  // New photo: forget the previous one's load/error state.
+  const [shownSrc, setShownSrc] = useState(primary);
+  if (shownSrc !== primary) {
+    setShownSrc(primary);
     setFailed(false);
     setLoaded(false);
-  }, [primary]);
+  }
 
   if (!primary || failed) {
     return <ImagePlaceholder className={className} />;

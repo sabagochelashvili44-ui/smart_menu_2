@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Canvas, useThree } from "@react-three/fiber";
+import { Canvas } from "@react-three/fiber";
 import { ContactShadows, PerspectiveCamera } from "@react-three/drei";
 import * as THREE from "three";
 import QRCode from "qrcode";
@@ -295,15 +295,7 @@ function StandModel() {
 }
 
 function StudioLights() {
-  const { gl } = useThree();
-
-  useLayoutEffect(() => {
-    gl.shadowMap.enabled = true;
-    gl.shadowMap.type = THREE.PCFSoftShadowMap;
-    gl.toneMapping = THREE.ACESFilmicToneMapping;
-    gl.toneMappingExposure = 1.2;
-  }, [gl]);
-
+  // Renderer settings (soft shadows, ACES tone mapping, exposure) live on <Canvas>.
   return (
     <>
       <ambientLight intensity={0.72} color="#f5ebe0" />
@@ -389,10 +381,13 @@ export function WoodenQrStand({ className }: { className?: string }) {
     <div className={className} aria-hidden>
       <Canvas
         dpr={[1, 1.75]}
+        shadows="soft"
         gl={{
           antialias: true,
           alpha: true,
           powerPreference: "high-performance",
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.2,
         }}
         style={{ width: "100%", height: "100%", background: "transparent" }}
       >

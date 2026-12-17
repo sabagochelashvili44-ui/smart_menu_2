@@ -102,7 +102,7 @@ export async function POST(request: Request) {
 
   const restaurantId = String(body?.restaurant_id ?? "").trim();
   const tableId = String(body?.table_id ?? "").trim();
-  const limited = rateLimitPublicApi(
+  const limited = await rateLimitPublicApi(
     request,
     `waiter-calls:${tableId || "-"}`,
     restaurantId,

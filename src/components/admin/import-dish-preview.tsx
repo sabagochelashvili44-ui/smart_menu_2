@@ -19,7 +19,7 @@ import { resolveLane } from "@/lib/menu-import/validate";
 import { formatGel } from "@/lib/menu-copy";
 import { cn } from "@/lib/utils";
 import { AlertTriangle, ImagePlus, Search, Trash2, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 type RecipeDraftLine = {
   name: string;
@@ -148,9 +148,12 @@ export function ImportDishPreview({
   const [pairingSearch, setPairingSearch] = useState("");
   const [pairingCategory, setPairingCategory] = useState("all");
 
-  useEffect(() => {
+  // Another import row: reload its recipe draft.
+  const [shownRowId, setShownRowId] = useState(row.clientId);
+  if (shownRowId !== row.clientId) {
+    setShownRowId(row.clientId);
     setRecipeLines(linesFromCell(row.recipe));
-  }, [row.clientId]);
+  }
 
   function persistRecipe(next: RecipeDraftLine[]) {
     setRecipeLines(next);

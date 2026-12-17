@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Sparkles, XIcon } from "lucide-react";
 import { LANDING_LOCALE_STORAGE_KEY } from "@/lib/landing-i18n";
+import { useStoredValue, writeStoredValue } from "@/lib/use-stored-value";
 import {
   demoShowcaseT,
   resolveDemoShowcaseLocale,
@@ -12,40 +13,44 @@ import { cn } from "@/lib/utils";
 
 const DISMISS_KEY = "altatab-demo-showcase-dismissed";
 
+// Values read straight from the browser; nothing to subscribe to.
+const noSubscribe = () => () => {};
+const readQuery = () => window.location.search;
+const emptyQuery = () => "";
+function readDismissed() {
+  try {
+    return window.sessionStorage.getItem(DISMISS_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export function DemoShowcaseNotice({ enabled }: { enabled: boolean }) {
-  const [open, setOpen] = useState(false);
-  const [locale, setLocale] = useState(resolveDemoShowcaseLocale(null));
+  // Read once the page is in the browser (the server render shows nothing).
+  const query = useSyncExternalStore(noSubscribe, readQuery, emptyQuery);
+  const params = new URLSearchParams(query);
+  const storedLocale = useStoredValue(LANDING_LOCALE_STORAGE_KEY);
+  const locale = resolveDemoShowcaseLocale(params.get("lang") || storedLocale);
+  // A fresh landing CTA (?notice=1) always re-opens the notice; otherwise it
+  // shows once per browser session.
+  const forceNotice = params.get("notice") === "1";
+  const dismissedEarlier = useSyncExternalStore(noSubscribe, readDismissed, () => true);
+  const [dismissedNow, setDismissedNow] = useState(false);
+  const open = enabled && !dismissedNow && (forceNotice || !dismissedEarlier);
 
   useEffect(() => {
     if (!enabled) return;
+    writeStoredValue(LANDING_LOCALE_STORAGE_KEY, locale);
+  }, [enabled, locale]);
 
-    const params = new URLSearchParams(window.location.search);
-    const fromQuery = params.get("lang");
-    const fromLanding = window.localStorage.getItem(LANDING_LOCALE_STORAGE_KEY);
-    const next = resolveDemoShowcaseLocale(fromQuery || fromLanding);
-    setLocale(next);
-
+  useEffect(() => {
+    if (!enabled || !forceNotice) return;
     try {
-      window.localStorage.setItem(LANDING_LOCALE_STORAGE_KEY, next);
+      window.sessionStorage.removeItem(DISMISS_KEY);
     } catch {
       // ignore
     }
-
-    // Fresh landing CTA (?notice=1) always re-opens the notice.
-    const forceNotice = params.get("notice") === "1";
-    if (forceNotice) {
-      try {
-        window.sessionStorage.removeItem(DISMISS_KEY);
-      } catch {
-        // ignore
-      }
-      setOpen(true);
-      return;
-    }
-
-    const dismissed = window.sessionStorage.getItem(DISMISS_KEY) === "1";
-    if (!dismissed) setOpen(true);
-  }, [enabled]);
+  }, [enabled, forceNotice]);
 
   const copy = useMemo(() => demoShowcaseT(locale), [locale]);
   const isRtl = locale === "ar";
@@ -56,7 +61,7 @@ export function DemoShowcaseNotice({ enabled }: { enabled: boolean }) {
     } catch {
       // ignore
     }
-    setOpen(false);
+    setDismissedNow(true);
 
     // Drop notice flag so refresh doesn't keep forcing after dismiss.
     try {
@@ -100,20 +105,22 @@ export function DemoShowcaseNotice({ enabled }: { enabled: boolean }) {
         aria-labelledby="demo-showcase-title"
         dir={isRtl ? "rtl" : "ltr"}
         className={cn(
-          "relative z-81 w-full max-w-lg overflow-hidden rounded-2xl border-0 bg-[#f7f1e8] text-[#2d0000] shadow-[0_28px_80px_rgba(20,8,6,0.45)] ring-1 ring-[#6d0808]/15",
+          // Cap the height so small phones can scroll to the close and continue buttons.
+          "relative z-81 flex max-h-[calc(100dvh-2rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border-0 bg-[#f7f1e8] text-[#2d0000] shadow-[0_28px_80px_rgba(20,8,6,0.45)] ring-1 ring-[#6d0808]/15",
           isRtl && "text-right",
         )}
       >
         <button
           type="button"
           onClick={dismiss}
-          className="absolute top-3 right-3 z-10 inline-flex size-8 items-center justify-center rounded-lg text-[#2d0000]/70 transition hover:bg-[#2d0000]/8 hover:text-[#2d0000]"
+          className="absolute top-3 right-3 z-10 inline-flex size-10 items-center justify-center rounded-lg text-[#2d0000]/70 transition hover:bg-[#2d0000]/8 hover:text-[#2d0000]"
           aria-label="Close"
         >
           <XIcon className="size-4" />
         </button>
 
-        <div className="relative overflow-hidden px-6 pb-2 pt-7 sm:px-8 sm:pt-8">
+        {/* The close button sits top-right in every direction: keep text clear of it. */}
+        <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2 pl-6 pr-12 pt-7 sm:pl-8 sm:pt-8">
           <div
             aria-hidden
             className="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full bg-[radial-gradient(circle,rgba(109,8,8,0.18),transparent_70%)]"
@@ -142,7 +149,7 @@ export function DemoShowcaseNotice({ enabled }: { enabled: boolean }) {
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-[#6d0808]/10 bg-[#efe6d8]/80 p-5 sm:px-8 sm:pb-7">
+        <div className="flex shrink-0 flex-col gap-2 border-t border-[#6d0808]/10 bg-[#efe6d8]/80 p-5 sm:px-8 sm:pb-7">
           <Link
             href="/?access=1"
             className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#6d0808] px-5 text-sm font-semibold text-[#f3ebe0] transition hover:bg-[#5a0606]"

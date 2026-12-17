@@ -21,7 +21,7 @@ import {
 } from "@/lib/service-fee";
 import type { WaiterCallLine } from "@/lib/waiter-call-items";
 import { MinusIcon, PlusIcon, Trash2Icon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 export type KitchenMenuDish = {
   id: string;
@@ -149,6 +149,13 @@ function OrderEditGroups({
   );
 }
 
+function draftFor(call: WaiterCallAlert | null): WaiterCallLine[] {
+  if (!call) return [];
+  return call.items
+    .filter((item) => !isServiceFeeItem(item))
+    .map((item) => ({ ...item }));
+}
+
 export function OrderEditDialog({
   call,
   dishes,
@@ -163,26 +170,19 @@ export function OrderEditDialog({
   onSave: (items: WaiterCallLine[]) => Promise<string | null>;
 }) {
   const { locale, t } = useAdminLocale();
-  const [draft, setDraft] = useState<WaiterCallLine[]>([]);
+  const [draft, setDraft] = useState<WaiterCallLine[]>(() => draftFor(call));
   const [query, setQuery] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!call) {
-      setDraft([]);
-      setQuery("");
-      setError(null);
-      return;
-    }
-    setDraft(
-      call.items
-        .filter((item) => !isServiceFeeItem(item))
-        .map((item) => ({ ...item })),
-    );
+  // Another order opened (or the dialog closed): start a fresh draft.
+  const [shownCall, setShownCall] = useState(call);
+  if (shownCall !== call) {
+    setShownCall(call);
+    setDraft(draftFor(call));
     setQuery("");
     setError(null);
-  }, [call]);
+  }
 
   const matches = useMemo(() => {
     const needle = query.trim().toLowerCase();

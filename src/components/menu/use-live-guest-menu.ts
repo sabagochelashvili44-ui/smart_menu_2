@@ -113,9 +113,18 @@ export function useLiveGuestMenu(
   const [dishes, setDishes] = useState(initialDishes);
   const [offline, setOffline] = useState(false);
 
-  useEffect(() => {
+  // Fresh server data (navigation, revalidation) replaces the live copy.
+  const [shownInitial, setShownInitial] = useState({ initialCategories, initialDishes });
+  if (
+    shownInitial.initialCategories !== initialCategories ||
+    shownInitial.initialDishes !== initialDishes
+  ) {
+    setShownInitial({ initialCategories, initialDishes });
     setCategories(initialCategories);
     setDishes(initialDishes);
+  }
+
+  useEffect(() => {
     writeCache(restaurantId, initialCategories, initialDishes);
   }, [initialCategories, initialDishes, restaurantId]);
 

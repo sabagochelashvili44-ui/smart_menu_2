@@ -35,7 +35,7 @@ const ALLOWED = new Set([
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as IntentBody | null;
   const restaurantId = body?.restaurant_id?.trim() ?? "";
-  const limited = rateLimitPublicApi(request, "intent", restaurantId, 80);
+  const limited = await rateLimitPublicApi(request, "intent", restaurantId, 80);
   if (!limited.ok) return limited.response;
 
   const restaurant = await assertGuestRestaurant(restaurantId);

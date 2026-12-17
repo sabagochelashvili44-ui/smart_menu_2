@@ -78,17 +78,21 @@ export function GuestTicketStatus({
 }) {
   const [ticket, setTicket] = useState<GuestTicket | null>(null);
 
-  useEffect(() => {
-    if (!seed || !isGuestProgressCall(seed.call_type)) return;
-    if (!isFreshGuestTicket(seed.created_at)) return;
-    setTicket((current) => {
-      if (current?.id === seed.id) return { ...current, ...seed };
-      if (current && current.stage !== "done" && newer(current, seed) === current) {
-        return current;
-      }
-      return seed;
-    });
-  }, [seed]);
+  // A new seed (the guest just called) takes over unless a newer live ticket
+  // is still in progress.
+  const [shownSeed, setShownSeed] = useState<GuestTicket | null>(null);
+  if (shownSeed !== seed) {
+    setShownSeed(seed);
+    if (seed && isGuestProgressCall(seed.call_type) && isFreshGuestTicket(seed.created_at)) {
+      setTicket((current) => {
+        if (current?.id === seed.id) return { ...current, ...seed };
+        if (current && current.stage !== "done" && newer(current, seed) === current) {
+          return current;
+        }
+        return seed;
+      });
+    }
+  }
 
   useEffect(() => {
     if (!restaurantId || !tableId) return;
@@ -161,10 +165,7 @@ export function GuestTicketStatus({
 
   useEffect(() => {
     if (!ticket) return;
-    if (!isFreshGuestTicket(ticket.created_at)) {
-      setTicket(null);
-      return;
-    }
+    // Already stale tickets get a zero delay.
     const created = Date.parse(ticket.created_at);
     const remaining = created + GUEST_PROGRESS_TICKET_MAX_AGE_MS - Date.now();
     const timer = window.setTimeout(() => {

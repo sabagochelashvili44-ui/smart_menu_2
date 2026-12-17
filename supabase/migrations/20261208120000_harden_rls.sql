@@ -61,8 +61,32 @@ as $$
     );
 $$;
 
+-- Older databases may predate 20261007190000_shift_notes.sql, which defines this.
+create or replace function public.is_restaurant_manager_or_owner(p_restaurant_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select
+    public.is_restaurant_owner(p_restaurant_id)
+    or (
+      public.jwt_email() <> ''
+      and exists (
+        select 1
+        from public.restaurant_staff s
+        where s.restaurant_id = p_restaurant_id
+          and lower(trim(s.email)) = public.jwt_email()
+          and s.role in ('owner', 'manager')
+      )
+    );
+$$;
+
 grant execute on function public.is_super_admin() to authenticated, service_role;
 grant execute on function public.is_restaurant_member(uuid) to authenticated, service_role;
+grant execute on function public.is_restaurant_manager_or_owner(uuid) to authenticated, service_role;
+revoke execute on function public.is_restaurant_manager_or_owner(uuid) from anon;
 revoke execute on function public.is_super_admin() from anon;
 revoke execute on function public.is_restaurant_member(uuid) from anon;
 
@@ -116,6 +140,10 @@ drop policy if exists reviews_update_authenticated on public.reviews;
 drop policy if exists reviews_delete_authenticated on public.reviews;
 
 drop policy if exists waiter_calls_select_authenticated on public.waiter_calls;
+-- Dashboard-made policies found on older databases: open to everyone.
+drop policy if exists "Allow public insert and select on waiter_calls" on public.waiter_calls;
+drop policy if exists "Allow staff and managers to read shift notes" on public.shift_notes;
+drop policy if exists "Allow managers and owners to insert shift notes" on public.shift_notes;
 
 -- ---------------------------------------------------------------------------
 -- Membership-scoped replacements
@@ -237,10 +265,33 @@ create policy reviews_write_manager
   with check (public.is_restaurant_manager_or_owner(restaurant_id));
 
 -- waiter_calls: staff of the restaurant only (also scopes Realtime).
+-- `::text::uuid` works whether restaurant_id is uuid or (older schema) text.
 drop policy if exists waiter_calls_select_member on public.waiter_calls;
 create policy waiter_calls_select_member
   on public.waiter_calls for select to authenticated
+  using (public.is_restaurant_member(restaurant_id::text::uuid));
+
+-- shift_notes: members read; managers write (the API itself uses the service role).
+drop policy if exists shift_notes_select_members on public.shift_notes;
+create policy shift_notes_select_members
+  on public.shift_notes for select to authenticated
   using (public.is_restaurant_member(restaurant_id));
+
+drop policy if exists shift_notes_insert_managers on public.shift_notes;
+create policy shift_notes_insert_managers
+  on public.shift_notes for insert to authenticated
+  with check (public.is_restaurant_manager_or_owner(restaurant_id));
+
+drop policy if exists shift_notes_update_managers on public.shift_notes;
+create policy shift_notes_update_managers
+  on public.shift_notes for update to authenticated
+  using (public.is_restaurant_manager_or_owner(restaurant_id))
+  with check (public.is_restaurant_manager_or_owner(restaurant_id));
+
+drop policy if exists shift_notes_delete_managers on public.shift_notes;
+create policy shift_notes_delete_managers
+  on public.shift_notes for delete to authenticated
+  using (public.is_restaurant_manager_or_owner(restaurant_id));
 
 -- guest_intent_events: guests write through /api/intent (service role).
 drop policy if exists guest_intent_events_insert_anon on public.guest_intent_events;
@@ -254,7 +305,8 @@ revoke insert, update, delete on table public.guest_intent_events from authentic
 
 -- anon never touches these tables directly.
 revoke all on table public.restaurants, public.tables, public.categories,
-  public.dishes, public.orders, public.reviews, public.waiter_calls from anon;
+  public.dishes, public.orders, public.reviews, public.waiter_calls,
+  public.shift_notes from anon;
 
 commit;
 

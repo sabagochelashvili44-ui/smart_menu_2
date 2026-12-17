@@ -150,9 +150,14 @@ export function SuperAdminPanel({
     provisionError?: string | null;
   } | null>(null);
 
-  useEffect(() => {
+  // Back/forward or a link changed ?tab=: follow it.
+  const [shownParams, setShownParams] = useState(searchParams);
+  if (shownParams !== searchParams) {
+    setShownParams(searchParams);
     setTab(parseTab(searchParams.get("tab")));
-  }, [searchParams]);
+  }
+  // Subscription expiry is judged against when the page loaded.
+  const [loadedAt] = useState(() => Date.now());
 
   function selectTab(next: SuperAdminTab) {
     setTab(next);
@@ -568,7 +573,7 @@ export function SuperAdminPanel({
                   const slug = restaurantPublicKey(row);
                   const expired =
                     row.valid_until &&
-                    new Date(row.valid_until).getTime() < Date.now();
+                    new Date(row.valid_until).getTime() < loadedAt;
                   const rowTone =
                     row.ai_alert === "over"
                       ? "bg-rose-50/60"
@@ -1349,48 +1354,52 @@ function TenantDialog({
 
   const isEdit = Boolean(restaurant);
 
-  useEffect(() => {
-    if (!open) return;
-    const resolved = resolvedBrand(restaurant);
-    setName(restaurant?.name ?? "");
-    setSlug(restaurant?.slug ?? "");
-    setEmail(restaurant?.manager_email ?? "");
-    setFee(String(restaurant?.subscription_fee ?? "49"));
-    setServiceFeePercent(String(restaurant?.service_fee_percent ?? 0));
-    setGoogleMapsUrl(
-      restaurant?.google_maps_review_url ?? restaurant?.google_review_url ?? "",
-    );
-    setStatus(restaurant?.subscription_status ?? "trial");
-    setAiPlan(restaurant?.ai_plan ?? "free");
-    setDailyLimit(
-      restaurant
-        ? restaurant.ai_daily_token_limit == null
-          ? ""
-          : String(restaurant.ai_daily_token_limit)
-        : "50000",
-    );
-    setWeeklyLimit(
-      restaurant
-        ? restaurant.ai_weekly_token_limit == null
-          ? ""
-          : String(restaurant.ai_weekly_token_limit)
-        : "350000",
-    );
-    setValidUntil(toDatetimeLocal(restaurant?.valid_until ?? null));
-    setPrimary(resolved.primary);
-    setSecondary(resolved.secondary);
-    setBg(resolved.background);
-    setTextColor(resolved.foreground);
-    setMutedTextColor(resolved.mutedForeground);
-    setPrimaryTextColor(resolved.onPrimary);
-    setSecondaryTextColor(resolved.onSecondary);
-    setPriceColor(resolved.priceColor);
-    setCardColor(resolved.card);
-    setBorderColor(resolved.border);
-    setLogoUrl(restaurantLogo(restaurant ?? {}) ?? "");
-    setLogoPreview(null);
-    setError(null);
-  }, [open, restaurant]);
+  // Dialog opened (or switched to another restaurant): load that row into the form.
+  const [formFor, setFormFor] = useState({ open, restaurant });
+  if (formFor.open !== open || formFor.restaurant !== restaurant) {
+    setFormFor({ open, restaurant });
+    if (open) {
+      const resolved = resolvedBrand(restaurant);
+      setName(restaurant?.name ?? "");
+      setSlug(restaurant?.slug ?? "");
+      setEmail(restaurant?.manager_email ?? "");
+      setFee(String(restaurant?.subscription_fee ?? "49"));
+      setServiceFeePercent(String(restaurant?.service_fee_percent ?? 0));
+      setGoogleMapsUrl(
+        restaurant?.google_maps_review_url ?? restaurant?.google_review_url ?? "",
+      );
+      setStatus(restaurant?.subscription_status ?? "trial");
+      setAiPlan(restaurant?.ai_plan ?? "free");
+      setDailyLimit(
+        restaurant
+          ? restaurant.ai_daily_token_limit == null
+            ? ""
+            : String(restaurant.ai_daily_token_limit)
+          : "50000",
+      );
+      setWeeklyLimit(
+        restaurant
+          ? restaurant.ai_weekly_token_limit == null
+            ? ""
+            : String(restaurant.ai_weekly_token_limit)
+          : "350000",
+      );
+      setValidUntil(toDatetimeLocal(restaurant?.valid_until ?? null));
+      setPrimary(resolved.primary);
+      setSecondary(resolved.secondary);
+      setBg(resolved.background);
+      setTextColor(resolved.foreground);
+      setMutedTextColor(resolved.mutedForeground);
+      setPrimaryTextColor(resolved.onPrimary);
+      setSecondaryTextColor(resolved.onSecondary);
+      setPriceColor(resolved.priceColor);
+      setCardColor(resolved.card);
+      setBorderColor(resolved.border);
+      setLogoUrl(restaurantLogo(restaurant ?? {}) ?? "");
+      setLogoPreview(null);
+      setError(null);
+    }
+  }
 
   useEffect(() => {
     return () => {

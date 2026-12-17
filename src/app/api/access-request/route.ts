@@ -64,7 +64,7 @@ function accessRequestHtml(input: {
 }
 
 export async function POST(request: Request) {
-  const limited = rateLimitPublicApi(request, "access-request", "public", 8);
+  const limited = await rateLimitPublicApi(request, "access-request", "public", 8);
   if (!limited.ok) return limited.response;
 
   try {

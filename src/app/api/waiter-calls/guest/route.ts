@@ -37,7 +37,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const restaurantId = url.searchParams.get("restaurant_id")?.trim() ?? "";
   const tableId = url.searchParams.get("table_id")?.trim() ?? "";
-  const limited = rateLimitPublicApi(request, "waiter-calls-guest", restaurantId, 240, {
+  const limited = await rateLimitPublicApi(request, "waiter-calls-guest", restaurantId, 240, {
     scope: tableId,
   });
   if (!limited.ok) return limited.response;

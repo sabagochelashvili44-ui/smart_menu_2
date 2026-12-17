@@ -49,10 +49,12 @@ export function ShiftBulletinBoard({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
+  // Another restaurant: reseed from its notes.
+  const [shownRestaurantId, setShownRestaurantId] = useState(restaurantId);
+  if (shownRestaurantId !== restaurantId) {
+    setShownRestaurantId(restaurantId);
     setNotes(initialNotes);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- restaurant-scoped seed
-  }, [restaurantId]);
+  }
 
   useEffect(() => {
     const supabase = createSupabaseBrowserClient();
