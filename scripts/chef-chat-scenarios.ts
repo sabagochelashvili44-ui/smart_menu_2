@@ -50,7 +50,10 @@ import {
   inferDietFromText,
 } from "../src/lib/guest-diet";
 import { partySizeFromText } from "../src/lib/chef-constraints";
-import { emptyChefConversationState } from "../src/lib/chef-chat-state";
+import { emptyChefConversationState, isChefFactFollowUp } from "../src/lib/chef-chat-state";
+import { allergenPresence } from "../src/lib/chef-constraints";
+import { buildLocalChefCategoryReply } from "../src/lib/chef-local-facts";
+import { dishMatchesDiet, emptyDietFilter } from "../src/lib/guest-diet";
 import { readAiWaiterReply } from "../src/lib/ai-waiter-client";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -569,6 +572,54 @@ for (const [key, message] of [
     eq(/ვერ მოიძებნა|can't find|нет позиции/i.test(reply), false, reply.slice(0, 80));
   });
 }
+
+// The "🍽️ სხვა" chip, sent after a dish was discussed. "კერძებს" contains
+// "რძ" (dairy), which used to make it a follow-up price question about the
+// previous dish; its list of four categories used to pick desserts only.
+const OTHER_CHIP =
+  "კიდევ რა განსხვავებულ კერძებს მირჩევდით ჩვენი მენიუს სხვა კატეგორიებიდან (მაგალითად, სალათები, ზღვის პროდუქტები, წვნიანები ან დესერტი)?";
+add("other-chip-not-price-follow-up", "variety chip after a dish is not that dish's price", () => {
+  eq(isChefFactFollowUp(OTHER_CHIP), false, "კერძ is not dairy");
+  eq(isChefFactFollowUp("რძის ნაწარმი აქვს?"), true, "real dairy follow-up");
+  const state = {
+    ...emptyChefConversationState(),
+    lastReturnedDishIds: [ID.lobio],
+    lastSubjectDishId: ID.lobio,
+  };
+  const reply = buildLocalChefFactReply({
+    message: OTHER_CHIP,
+    dishes: menu,
+    locale: "ka",
+    state,
+    serviceFeePercent: 18,
+  });
+  eq(reply, null, String(reply).slice(0, 80));
+});
+add("other-chip-not-one-category", "variety chip is not a single-category list", () => {
+  eq(buildLocalChefCategoryReply({ message: OTHER_CHIP, dishes: menu, locale: "ka" }), null, "multi-category");
+  assert(
+    buildLocalChefCategoryReply({ message: "რა დესერტები გაქვთ?", dishes: menu, locale: "ka" }),
+    "single category still local",
+  );
+});
+add("dairy-filter-ignores-word-dish", "no-dairy filter does not drop dishes described as კერძი", () => {
+  const dish = {
+    id: "dairy-word",
+    name: "ტესტი",
+    description: "ტრადიციული ქართული კერძი ბოსტნეულით",
+    price: 10,
+    ingredients: ["ბადრიჯანი"],
+    allergens: [],
+  } as AssistantDish;
+  eq(allergenPresence(dish, "dairy") === "contains", false, "chef constraint");
+  eq(allergenPresence({ ...dish, description: "რძის სოუსით" }, "dairy"), "contains", "real dairy");
+  eq(
+    dishMatchesDiet(dish, { ...emptyDietFilter(), blockedAllergens: ["dairy"] }),
+    true,
+    "guest diet filter",
+  );
+  eq(dishMatchesDiet({ ...dish, description: "რძის სოუსით" }, { ...emptyDietFilter(), blockedAllergens: ["dairy"] }), false, "real dairy");
+});
 
 add("fact-fee-included", "price fact mentions service fee", () => {
   const reply = buildLocalChefFactReply({

@@ -21,7 +21,7 @@ const ALLERGEN_EVIDENCE: Record<string, RegExp> = {
   gluten:
     /ხაჭაპურ|ხინკალ|პური|შოთი|khachapuri|khinkali|bread|gluten|wheat|flour|dough|мук|тесто|ცომ/i,
   dairy:
-    /ყველ|სულგუნ|რძ|ხაჭაპურ|matsoni|nadughi|elarji|dairy|cheese|sulguni|yogurt|cream|butter|масло|сыр|молоч/i,
+    /ყველ|სულგუნ|(?<![ა-ჰ])რძ|ხაჭაპურ|matsoni|nadughi|elarji|dairy|cheese|sulguni|yogurt|cream|butter|масло|сыр|молоч/i,
   eggs: /კვერცხ|egg|яйц|chikhirtma|adjarian|აჭარულ/i,
   fish: /თევზ|კალმახ|ორაგულ|fish|trout|salmon|рыб|форел|лосос/i,
   shellfish: /კრევეტ|მიდი|კალმარ|shrimp|mussel|calamari|shellfish|кревет|миди|кальмар/i,

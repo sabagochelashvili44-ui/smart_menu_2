@@ -1024,6 +1024,19 @@ function detectBrowseCategory(message: string): LocalCategoryKind | null {
       text,
     );
   if (!browse) return null;
+  // "Something from other categories (salads, seafood, soups or dessert)?"
+  // asks for variety, not one category: leave it to the chef.
+  const named = [
+    /ძირითად|\bmains?\b|основн/i,
+    /დესერტ|ტკბილ|ნაყინ|dessert|десерт|сладк/i,
+    /სალათ|salad|салат/i,
+    /წვნიან|სუპ|soup|суп/i,
+    /ღვინ|\bwines?\b|вин[оа]/i,
+    /სასმელ|drink|напит/i,
+  ].filter((re) => re.test(text)).length;
+  if (named >= 2 || /სხვა\s+კატეგორი|other\s+categor|других\s+категор/i.test(text)) {
+    return null;
+  }
   if (/ძირითად|\bmains?\b|основн/i.test(text)) return "main";
   if (/დესერტ|ტკბილ|ნაყინ|dessert|десерт|сладк/i.test(text)) return "dessert";
   if (/სალათ|salad|салат/i.test(text)) return "salad";

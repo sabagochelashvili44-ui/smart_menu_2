@@ -153,7 +153,7 @@ export function isChefPronounFollowUp(message: string) {
 }
 
 export function isChefFactFollowUp(message: string) {
-  return /spicy|ცხარ|остр|nuts?|ნიგვზ|თხილ|орех|gluten|გლუტენ|dairy|რძ|аллерг|allergen|ingredients?|ინგრედიენტ|price|how much|ღირს|стоит|available|გაქვთ|prep|minutes|წუთ/i.test(
+  return /spicy|ცხარ|остр|nuts?|ნიგვზ|თხილ|орех|gluten|გლუტენ|dairy|(?<![ა-ჰ])რძ|аллерг|allergen|ingredients?|ინგრედიენტ|price|how much|ღირს|стоит|available|გაქვთ|prep|minutes|წუთ/i.test(
     message,
   );
 }

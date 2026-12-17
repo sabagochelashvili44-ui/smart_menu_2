@@ -112,7 +112,7 @@ function allergenBlocked(blob: string, blocked: string[]) {
   }
   if (
     blocked.includes("dairy") &&
-    /ყველ|სულგუნ|რძ|ხაჭაპურ|matsoni|nadughi|elarji|dairy|cheese|sulguni|yogurt|cream|масло|сыр|молоч/.test(
+    /ყველ|სულგუნ|(?<![ა-ჰ])რძ|ხაჭაპურ|matsoni|nadughi|elarji|dairy|cheese|sulguni|yogurt|cream|масло|сыр|молоч/.test(
       blob,
     )
   ) {
@@ -132,7 +132,7 @@ function plantBasedBlocked(blob: string, diet: DietFilter) {
   }
   if (
     diet.vegan &&
-    /ყველ|სულგუნ|რძ|კვერცხ|ხაჭაპურ|ერბო|კარაქ|ნაღებ|ნაყინ|მაწონ|ნადუღ|ელარჯ|გებჟალი|თაფლ|dairy|cheese|egg|butter|cream|ice cream|honey|sulguni|matsoni|nadughi|elarji|йогурт|сыр|масло|сливк|яйц|морожен/.test(
+    /ყველ|სულგუნ|(?<![ა-ჰ])რძ|კვერცხ|ხაჭაპურ|ერბო|კარაქ|ნაღებ|ნაყინ|მაწონ|ნადუღ|ელარჯ|გებჟალი|თაფლ|dairy|cheese|egg|butter|cream|ice cream|honey|sulguni|matsoni|nadughi|elarji|йогурт|сыр|масло|сливк|яйц|морожен/.test(
       blob,
     )
   ) {
