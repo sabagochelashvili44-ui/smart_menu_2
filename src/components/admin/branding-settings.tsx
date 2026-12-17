@@ -52,9 +52,6 @@ export function BrandingSettings({ restaurant }: { restaurant: AdminRestaurant }
   const [googleReviewUrl, setGoogleReviewUrl] = useState(
     restaurant.google_maps_review_url ?? restaurant.google_review_url ?? "",
   );
-  const [serviceFeePercent, setServiceFeePercent] = useState(
-    String(restaurant.service_fee_percent ?? 0),
-  );
   const [latitude, setLatitude] = useState(
     restaurant.latitude == null ? "" : String(restaurant.latitude),
   );
@@ -156,7 +153,6 @@ export function BrandingSettings({ restaurant }: { restaurant: AdminRestaurant }
     form.set("font", font);
     form.set("google_review_url", googleReviewUrl);
     form.set("google_maps_review_url", googleReviewUrl);
-    form.set("service_fee_percent", serviceFeePercent);
     form.set("latitude", latitude);
     form.set("longitude", longitude);
     form.set("customization_extra_minutes", extraMinutes);
@@ -210,20 +206,6 @@ export function BrandingSettings({ restaurant }: { restaurant: AdminRestaurant }
             placeholder="https://"
           />
           <p className="text-muted-foreground text-xs">{t.logoHint}</p>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="service-fee-percent">{t.serviceFeePercent}</Label>
-          <Input
-            id="service-fee-percent"
-            name="service_fee_percent"
-            type="number"
-            min="0"
-            max="100"
-            step="0.1"
-            value={serviceFeePercent}
-            onChange={(event) => setServiceFeePercent(event.target.value)}
-            placeholder="10"
-          />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-2">

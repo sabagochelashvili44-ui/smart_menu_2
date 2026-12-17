@@ -16,13 +16,40 @@ import { ensureRestaurantAiHost } from "@/lib/restaurant-ai-host";
 import { seedRestaurantAiPrompts } from "@/lib/restaurant-ai-prompts";
 import { invalidateWaiterCaches } from "@/lib/ai-waiter-menu";
 import { resetRestaurantAiUsage } from "@/lib/ai-usage";
+import { provisionPlatformUser } from "@/lib/provision-platform-user";
+import { normalizeStaffEmail } from "@/lib/staff-role-shared";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabaseAdmin";
 import { setSuperAdminViewAs } from "@/lib/tenant";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+/**
+ * Prefer the signed-in session so RLS `is_super_admin()` can authorize writes
+ * even when SUPABASE_SERVICE_ROLE_KEY is a non-JWT secret PostgREST rejects.
+ * Fall back to the service-role client when available.
+ */
+async function withSuperAdminDb<T extends { error: string | null }>(
+  run: (client: SupabaseClient) => Promise<T>,
+): Promise<T> {
+  const session = await createSupabaseServerClient();
+  const viaSession = await run(session);
+  if (!viaSession.error) return viaSession;
+  const admin = createSupabaseAdminClient();
+  const viaAdmin = await run(admin);
+  if (!viaAdmin.error) return viaAdmin;
+  return {
+    ...viaAdmin,
+    error: viaAdmin.error || viaSession.error,
+  };
+}
 
 export type {
+  SuperAdminCmsInventory,
   SuperAdminHourlyBucket,
   SuperAdminKpis,
+  SuperAdminLoadError,
   SuperAdminRestaurant,
+  SuperAdminSiteStats,
 } from "@/lib/super-admin-network";
 
 const DEFAULT_CATEGORIES = [
@@ -227,6 +254,9 @@ export async function createSuperAdminRestaurant(formData: FormData) {
   if (!fields.slug) {
     return { error: "Slug must contain at least one Latin letter or number." };
   }
+  if (!fields.manager_email) {
+    return { error: "Manager email is required." };
+  }
 
   const supabase = createSupabaseAdminClient();
   const { data: taken } = await supabase
@@ -343,6 +373,12 @@ export async function createSuperAdminRestaurant(formData: FormData) {
   await seedRestaurantAiPrompts(created.id);
   invalidateWaiterCaches(created.id);
 
+  const provision = await provisionPlatformUser({
+    email: fields.manager_email,
+    restaurantName: fields.name,
+    restaurantSlug: fields.slug,
+  });
+
   revalidatePath("/admin/super-admin");
   revalidatePath("/menu", "layout");
   return {
@@ -350,6 +386,9 @@ export async function createSuperAdminRestaurant(formData: FormData) {
     slug: fields.slug,
     name: fields.name,
     manager_email: fields.manager_email,
+    credentialsEmailed: provision.emailed,
+    userCreated: provision.created,
+    provisionError: provision.error,
   };
 }
 
@@ -375,7 +414,7 @@ export async function updateSuperAdminRestaurant(formData: FormData) {
 
   const current = await supabase
     .from("restaurants")
-    .select("logo, logo_url, font")
+    .select("logo, logo_url, font, manager_email")
     .eq("id", id)
     .maybeSingle();
 
@@ -475,32 +514,84 @@ export async function updateSuperAdminRestaurant(formData: FormData) {
 
   if (error) return { error: error.message };
 
+  const previousEmail = normalizeStaffEmail(
+    String(current.data?.manager_email ?? ""),
+  );
+  const nextEmail = normalizeStaffEmail(fields.manager_email ?? "");
+  let provisionError: string | null = null;
+  let credentialsEmailed = false;
+  if (nextEmail && nextEmail !== previousEmail) {
+    const provision = await provisionPlatformUser({
+      email: nextEmail,
+      restaurantName: fields.name,
+      restaurantSlug: fields.slug,
+    });
+    credentialsEmailed = provision.emailed;
+    provisionError = provision.error;
+  }
+
   invalidateWaiterCaches(id);
   revalidatePath("/admin/super-admin");
   revalidatePath("/menu", "layout");
-  return { error: null };
+  return { error: null, credentialsEmailed, provisionError };
 }
 
-export async function toggleSuperAdminSubscription(id: string) {
+export async function resendSuperAdminLoginEmail(restaurantId: string) {
   await requireSuperAdmin();
   const supabase = createSupabaseAdminClient();
   const { data, error } = await supabase
     .from("restaurants")
-    .select("subscription_status")
-    .eq("id", id)
+    .select("id, name, slug, manager_email")
+    .eq("id", restaurantId)
     .maybeSingle();
-
   if (error || !data) return { error: error?.message ?? "Restaurant not found." };
+  if (!data.manager_email) return { error: "Manager email is required." };
 
-  const next =
-    data.subscription_status === "active" ? "suspended" : "active";
+  // Resend always issues a fresh temporary password so the manager can sign in.
+  const provision = await provisionPlatformUser({
+    email: String(data.manager_email),
+    restaurantName: String(data.name ?? ""),
+    restaurantSlug: data.slug ? String(data.slug) : null,
+    forceResend: true,
+    resetTempPassword: true,
+  });
+  if (provision.error && !provision.emailed) {
+    return { error: provision.error };
+  }
+  return {
+    error: null as string | null,
+    credentialsEmailed: provision.emailed,
+    userCreated: provision.created,
+    tempPasswordSent: Boolean(provision.emailed),
+  };
+}
 
-  const { error: updateError } = await supabase
-    .from("restaurants")
-    .update({ subscription_status: next })
-    .eq("id", id);
+export async function toggleSuperAdminSubscription(id: string) {
+  await requireSuperAdmin();
+  const result = await withSuperAdminDb(async (supabase) => {
+    const { data, error } = await supabase
+      .from("restaurants")
+      .select("subscription_status")
+      .eq("id", id)
+      .maybeSingle();
 
-  if (updateError) return { error: updateError.message };
+    if (error || !data) {
+      return { error: error?.message ?? "Restaurant not found." };
+    }
+
+    const next =
+      data.subscription_status === "active" ? "suspended" : "active";
+
+    const { error: updateError } = await supabase
+      .from("restaurants")
+      .update({ subscription_status: next })
+      .eq("id", id);
+
+    if (updateError) return { error: updateError.message };
+    return { error: null as string | null };
+  });
+
+  if (result.error) return result;
   revalidatePath("/admin/super-admin");
   revalidatePath("/menu", "layout");
   return { error: null };
@@ -508,9 +599,12 @@ export async function toggleSuperAdminSubscription(id: string) {
 
 export async function deleteSuperAdminRestaurant(id: string) {
   await requireSuperAdmin();
-  const supabase = createSupabaseAdminClient();
-  const { error } = await supabase.from("restaurants").delete().eq("id", id);
-  if (error) return { error: error.message };
+  const result = await withSuperAdminDb(async (supabase) => {
+    const { error } = await supabase.from("restaurants").delete().eq("id", id);
+    if (error) return { error: error.message };
+    return { error: null as string | null };
+  });
+  if (result.error) return result;
   invalidateWaiterCaches(id);
   revalidatePath("/admin/super-admin");
   revalidatePath("/menu", "layout");

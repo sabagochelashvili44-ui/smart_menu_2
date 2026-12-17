@@ -130,7 +130,7 @@ async function flush() {
   if (!queue.length || !restaurantId) return;
   const events = queue.splice(0, 50);
   try {
-    await fetch("/api/intent", {
+    const res = await fetch("/api/intent", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -141,6 +141,11 @@ async function flush() {
       }),
       keepalive: true,
     });
+    // Rate-limited or server error: keep the events for the next flush
+    // instead of dropping them (fetch only throws on network failure).
+    if (res.status === 429 || res.status >= 500) {
+      queue = [...events, ...queue].slice(-80);
+    }
   } catch {
     queue = [...events, ...queue].slice(-80);
   }
@@ -176,13 +181,6 @@ export function trackOffMenuRequest(input: {
   tableId?: string | null;
   source: "search" | "chat";
   query: string;
-  dishes?: Array<{
-    name?: string | null;
-    name_en?: string | null;
-    name_ru?: string | null;
-    description?: string | null;
-    ingredients?: string[] | null;
-  }>;
 }) {
   if (typeof window === "undefined") return;
   const query = input.query.trim();
@@ -199,6 +197,8 @@ export function trackOffMenuRequest(input: {
   } catch {
     return;
   }
+  // The menu is not attached. A keepalive body over 64KB never receives a
+  // response in Chromium, so the ask would hang instead of being recorded.
   void fetch("/api/demand", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -208,7 +208,6 @@ export function trackOffMenuRequest(input: {
       session_id: sessionId,
       source: input.source,
       query,
-      dishes: input.dishes,
     }),
     keepalive: true,
   }).catch(() => undefined);

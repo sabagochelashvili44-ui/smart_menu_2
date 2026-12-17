@@ -9,6 +9,7 @@ import {
   uploadMenuDishImage,
 } from "@/app/admin/actions";
 import { useAdminLocale } from "@/components/admin/admin-locale";
+import { MenuImportPanel } from "@/components/admin/menu-import-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,6 +34,8 @@ import type { AdminIngredient, RecipeUnit } from "@/lib/dish-recipes";
 import { RECIPE_UNITS, isRecipeUnit } from "@/lib/dish-recipes";
 import type { AdminCategory, AdminDish } from "@/lib/supabaseAdmin";
 import {
+  resolveMenuServing,
+  menuServings,
   canonicalDishPrice,
   isBarCategory,
   parseMoney,
@@ -291,12 +294,7 @@ export function MenuManager({
     const category = categoryRows.find((row) => row.id === dish.category_id);
     const nextLane: MenuLane = category && isBarCategory(category) ? "bar" : "food";
     setLane(nextLane);
-    const glass =
-      dish.glass_price != null
-        ? String(dish.glass_price)
-        : nextLane === "bar"
-          ? String(dish.price ?? "")
-          : "";
+    const glass = dish.glass_price ? String(dish.glass_price) : "";
     const bottle = dish.bottle_price != null ? String(dish.bottle_price) : "";
     setDraft({
       id: dish.id,
@@ -386,7 +384,7 @@ export function MenuManager({
     const barItem = lane === "bar";
     const bottlePrice = barItem ? parseMoney(draft.bottle_price) : null;
     const glassPrice = barItem ? parseMoney(draft.glass_price) : null;
-    if (barItem && bottlePrice == null && glassPrice == null) {
+    if (barItem && !resolveMenuServing(draft)) {
       setError(t.price);
       return;
     }
@@ -400,12 +398,7 @@ export function MenuManager({
       description: draft.description.trim(),
       description_en: draft.description_en,
       description_ru: draft.description_ru,
-      price: barItem
-        ? canonicalDishPrice({
-            bottle_price: bottlePrice,
-            glass_price: glassPrice,
-          })
-        : Number(draft.price) || 0,
+      price: parseMoney(draft.price) ?? 0,
       bottle_price: bottlePrice,
       glass_price: glassPrice,
       prep_minutes: parsePrepMinutes(draft.prep_minutes),
@@ -627,6 +620,9 @@ export function MenuManager({
       <p className="text-sm">
         {t.restaurant}: <span className="font-medium">{restaurantName}</span>
       </p>
+
+      <MenuImportPanel />
+
       <div className="bg-muted inline-flex rounded-lg p-1">
         <button
           type="button"
@@ -739,17 +735,16 @@ export function MenuManager({
               }
             />
           </>
-        ) : (
+        ) : null}
           <MoneyField
             id="dish-price"
             label={t.price}
             value={draft.price}
-            required
+            required={!barForm}
             onChange={(value) =>
               setDraft((current) => ({ ...current, price: value }))
             }
           />
-        )}
         <div className="space-y-1">
           <Label htmlFor="dish-prep">{t.prepTime}</Label>
           <Input
@@ -1105,7 +1100,7 @@ export function MenuManager({
                               <span className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] leading-snug">
                                 {catLabel ? <span>{catLabel}</span> : null}
                                 <span className="text-brand-price font-semibold tabular-nums">
-                                  {formatGel(dish.price)}
+                                  {formatGel(canonicalDishPrice(dish))}
                                 </span>
                               </span>
                             </span>
@@ -1436,18 +1431,10 @@ export function MenuManager({
                 <p className="font-medium">
                   {dishLabel(dish.name, locale)} ·{" "}
                   <span className="text-primary">
-                    {barForm
-                      ? [
-                          dish.glass_price != null
-                            ? `${t.priceGlass} ${formatGel(dish.glass_price)}`
-                            : null,
-                          dish.bottle_price != null
-                            ? `${t.priceBottle} ${formatGel(dish.bottle_price)}`
-                            : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ") || formatGel(Number(dish.price))
-                      : formatGel(Number(dish.price))}
+                    {menuServings(dish).map(({ pour, price }) => [
+                      pour === "glass" ? t.priceGlass : pour === "bottle" ? t.priceBottle : "",
+                      formatGel(price),
+                    ].filter(Boolean).join(" ")).join(" · ") || "—"}
                   </span>
                 </p>
                 <p className="text-muted-foreground line-clamp-2 text-xs">

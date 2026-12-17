@@ -1,5 +1,9 @@
+import {
+  buildAltatabDemoMenu,
+  isAltatabDemoSlug,
+} from "@/lib/altatab-demo-menu";
 import { parseNutritionInput, parsePrepMinutes } from "@/lib/dish-nutrition";
-import { parseMoney } from "@/lib/menu-lane";
+import { normalizeDishPrices } from "@/lib/menu-lane";
 import { normalizeMenuTextList } from "@/lib/menu-list-normalize";
 import { loadRestaurantAiPrompts } from "@/lib/restaurant-ai-prompts";
 import { createSupabaseAdminClient } from "@/lib/supabaseAdmin";
@@ -94,9 +98,7 @@ function mapGuestDish(row: Record<string, unknown>): DishRow {
     category_id: String(row.category_id ?? ""),
     name: String(row.name ?? ""),
     description: String(row.description ?? ""),
-    price: Number(row.price) || 0,
-    bottle_price: parseMoney(row.bottle_price),
-    glass_price: parseMoney(row.glass_price),
+    ...normalizeDishPrices(row),
     image_url: row.image_url ? String(row.image_url) : null,
     allergens: asTextList(row.allergens),
     is_available: row.is_available !== false,
@@ -221,6 +223,11 @@ async function fetchRestaurantDishes(
     DISH_SELECT_FULL_BASE
       .replace(", bottle_price, glass_price", "")
       .replace(", pairing_dish_ids", ""),
+    ...[
+      DISH_SELECT_NUTRITION_BASE, DISH_SELECT_NUTRITION_BASE.replace(", pairing_dish_ids", ""),
+      DISH_SELECT_NUTRITION_CORE_BASE, DISH_SELECT_MENU_BASE,
+      DISH_SELECT_MENU_BASE.replace(", pairing_dish_ids", ""), DISH_SELECT_CORE_BASE,
+    ].map(select => select.replace(", price,", ", price, bottle_price, glass_price,")),
     DISH_SELECT_NUTRITION_BASE,
     DISH_SELECT_NUTRITION_BASE.replace(", pairing_dish_ids", ""),
     DISH_SELECT_NUTRITION_CORE_BASE,
@@ -309,7 +316,12 @@ export async function loadGuestMenu(
   const restaurantRow = await fetchRestaurantHours(
     await fetchRestaurant(restaurantSlug),
   );
-  if (!restaurantRow) return null;
+  if (!restaurantRow) {
+    if (isAltatabDemoSlug(restaurantSlug)) {
+      return buildAltatabDemoMenu(tableId);
+    }
+    return null;
+  }
 
   const { manager_email: _managerEmail, ...publicRestaurant } = restaurantRow;
   void _managerEmail;
@@ -323,7 +335,12 @@ export async function loadGuestMenu(
 
   if (tableId) {
     table = await findGuestTable(supabase, restaurant.id, tableId);
-    if (!table) return null;
+    if (!table) {
+      if (isAltatabDemoSlug(restaurantSlug)) {
+        return buildAltatabDemoMenu(tableId);
+      }
+      return null;
+    }
   }
 
   const categoriesFull = await supabase

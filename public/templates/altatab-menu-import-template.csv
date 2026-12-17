@@ -1,0 +1,6 @@
+﻿category,name,name_en,name_ru,description,description_en,description_ru,price,glass_price,bottle_price,prep_minutes,ingredients,allergens,calories,protein,carbs,fat,available,lane,recipe,pairings
+ცხელი კერძები,ხინკალი,Khinkali,Хинкали,"ხორცით, 5 ცალი","With meat, 5 pieces","С мясом, 5 шт.",12,,,20,"ცომი, ხორცი, სანელებლები",გლუტენი,450,28,42,14,yes,food,"ცომი | 80 | g | 0.01 | 5000
+ხორცი | 50 | g | 0.08 | 3000",საფერავი
+ღვინო,საფერავი,Saperavi,Саперави,მშრალი წითელი,Dry red wine,Сухое красное,,8,45,,ყურძენი,სულფიტები,85,0,3,0,yes,bar,ყურძნის ღვინო | 150 | ml | 0.04 | 20000,ხინკალი
+კოქტეილები,ჩაპმანი,Chapman,Чапман,ციტრუსის კოქტეილი,Citrus cocktail,Цитрусовый коктейль,,6,,,"ფორთოხალი, ანანასი",,120,0,18,0,yes,bar,"ფორთოხლის წვენი | 80 | ml | 0.02 | 5000
+ანანასის წვენი | 40 | ml | 0.03 | 4000","ხინკალი, საფერავი"

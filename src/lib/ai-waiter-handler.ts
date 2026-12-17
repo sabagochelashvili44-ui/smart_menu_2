@@ -1,5 +1,22 @@
 import { GoogleGenAI } from "@google/genai";
 import { polishGeorgianGrammar } from "@/lib/ai/waiter";
+import { combineChefAbortSignals, throwIfAborted } from "@/lib/chef-abort";
+import {
+  type ChefBudgetPlan,
+  chefStatePromptSummary,
+  inferChefSelectedTag,
+  isClearlyOffTopicQuestion,
+  nextChefConversationState,
+  offTopicRefusal,
+  parseChefConversationState,
+  parseDishIdsFromReply,
+  type ChefConversationState,
+} from "@/lib/chef-chat-state";
+import {
+  filterDishesForChefConstraints,
+  mergeChefConstraints,
+  type ChefActiveConstraints,
+} from "@/lib/chef-constraints";
 import { recordAiUsage, usageFromGeminiChunks } from "@/lib/ai-usage";
 import {
   buildCacheableChefSystemPrompt,
@@ -15,14 +32,20 @@ import {
   loadWaiterRestaurant,
 } from "@/lib/ai-waiter-menu";
 import {
+  buildLocalChefBudgetMenuReply,
+  buildLocalChefPlanDrinkReply,
   buildLocalChefCategoryReply,
+  buildLocalChefConstraintReply,
   buildLocalChefFactReply,
   buildLocalChefPairingReply,
   buildLocalChefRecommendReply,
   hasPairingIntent,
+  lastResolvedDishFromHistory,
   matchNamedDishForFact,
   resolvePairingSubject,
 } from "@/lib/chef-local-facts";
+import { mentionedMenuDishes } from "@/lib/chef-catalog-facts";
+import { buildDishRefCodec } from "@/lib/chef-dish-refs";
 import {
   routeChefModel,
   isAcceptableChefReply,
@@ -38,13 +61,15 @@ import {
   shouldCreateGeminiMenuCache,
   warmGeminiMenuCache,
 } from "@/lib/gemini-menu-cache";
+import { chefGuestLocale } from "@/lib/chef-guest-copy";
 import { ui } from "@/lib/menu-copy";
 import {
   insertOffMenuRequest,
   menuCoversQuery,
   offMenuDishQuery,
 } from "@/lib/guest-demand";
-import { rateLimitPublicApi } from "@/lib/public-api-guard";
+import { rateLimitPublicApi, rateLimitRestaurant } from "@/lib/public-api-guard";
+import { isUuid } from "@/lib/restaurant-brand";
 import { ensureRestaurantAiHost } from "@/lib/restaurant-ai-host";
 import { NextResponse } from "next/server";
 
@@ -52,6 +77,28 @@ type ChatMessage = {
   role: "user" | "assistant";
   content: string;
 };
+
+/** Hard caps on guest input so one request cannot inflate Gemini cost. */
+const MAX_MESSAGE_CHARS = 1_000;
+const MAX_HISTORY_TURN_CHARS = 2_000;
+const MAX_HISTORY_TURNS = 12;
+const MAX_PACKED_MESSAGES = 40;
+
+/** Drops malformed entries and clips content; never trusts client shapes. */
+function sanitizeChatMessages(raw: unknown, maxChars: number): ChatMessage[] {
+  if (!Array.isArray(raw)) return [];
+  const out: ChatMessage[] = [];
+  for (const item of raw.slice(-MAX_PACKED_MESSAGES)) {
+    if (!item || typeof item !== "object") continue;
+    const row = item as { role?: unknown; content?: unknown };
+    if (row.role !== "user" && row.role !== "assistant") continue;
+    if (typeof row.content !== "string") continue;
+    const content = row.content.trim().slice(0, maxChars);
+    if (!content) continue;
+    out.push({ role: row.role, content });
+  }
+  return out;
+}
 
 type MenuContext = {
   restaurantId?: string;
@@ -64,6 +111,7 @@ type MenuContext = {
   sessionId?: string;
   tableId?: string;
   cartDishIds?: string[];
+  conversationState?: ChefConversationState;
 };
 
 function lastUserMessage(messages: ChatMessage[]) {
@@ -80,28 +128,19 @@ function inferSelectedTag(
   selectedTag?: string,
   constraints?: GuestChatConstraints,
 ) {
-  if (constraints?.vegetarian || constraints?.vegan) return "";
-  if (/არ\s+მინდა\s+ხორც|უხორც|no\s+meat|without\s+meat|без\s+мяс/i.test(message)) {
-    return "";
-  }
-  if (selectedTag?.trim()) return selectedTag.trim();
-  if (/ხორც|მწვად|steak|meat|мяс|говяд|kebab|ქაბაბ/i.test(message)) {
-    return "meat";
-  }
-  return "";
+  return inferChefSelectedTag({
+    message,
+    selectedTag,
+    vegetarian: constraints?.vegetarian,
+    vegan: constraints?.vegan,
+  });
 }
 
 function detectMessageLocale(
   message: string,
   fallback: "ka" | "en" | "ru",
 ): "ka" | "en" | "ru" {
-  const kaCount = (message.match(/[\u10A0-\u10FF]/g) ?? []).length;
-  const ruCount = (message.match(/[\u0400-\u04FF]/g) ?? []).length;
-  const enCount = (message.match(/[A-Za-z]/g) ?? []).length;
-  if (kaCount > 0 && kaCount >= ruCount && kaCount >= enCount) return "ka";
-  if (ruCount > 0 && ruCount >= kaCount && ruCount >= enCount) return "ru";
-  if (enCount >= 3 && enCount > kaCount && enCount > ruCount) return "en";
-  return fallback;
+  return chefGuestLocale(message, fallback);
 }
 
 function waiterPromptContext(body: {
@@ -117,7 +156,7 @@ function waiterPromptContext(body: {
   language?: "ka" | "en" | "ru";
   selectedTag?: string;
 }) {
-  const packedMessages = Array.isArray(body.messages) ? body.messages : [];
+  const packedMessages = sanitizeChatMessages(body.messages, MAX_HISTORY_TURN_CHARS);
   const fromMessages = lastUserMessage(packedMessages);
   const localeRaw = body.menuContext?.locale ?? body.locale ?? body.language;
   const uiLocale: "ka" | "en" | "ru" =
@@ -125,11 +164,12 @@ function waiterPromptContext(body: {
   const history = (
     fromMessages
       ? packedMessages.slice(0, fromMessages.index)
-      : (body.history ?? [])
-  )
-    .filter((item) => item.role === "user" || item.role === "assistant")
-    .slice(-12);
-  const message = fromMessages?.content || body.message?.trim() || "";
+      : sanitizeChatMessages(body.history, MAX_HISTORY_TURN_CHARS)
+  ).slice(-MAX_HISTORY_TURNS);
+  const message = (
+    fromMessages?.content ||
+    (typeof body.message === "string" ? body.message.trim() : "")
+  ).slice(0, MAX_MESSAGE_CHARS);
   const locale = detectMessageLocale(message, uiLocale);
   const rawActiveFilters = Array.isArray(body.activeFilters)
     ? body.activeFilters
@@ -189,6 +229,9 @@ function waiterPromptContext(body: {
       message,
       body.menuContext?.selectedTag ?? body.selectedTag,
       constraints,
+    ),
+    conversationState: parseChefConversationState(
+      body.menuContext?.conversationState,
     ),
   };
 }
@@ -259,9 +302,14 @@ function fallbackModelsFor(primary: string) {
 }
 
 function maxOutputTokensForRoute(route: "flash" | "lite") {
-  // Headroom so short replies finish with DISH_IDS (avoids dual Flash→Lite bills).
-  return route === "lite" ? 1024 : 1280;
+  // Replies are 2–4 sentences (~150–300 tokens incl. a short-ref DISH_IDS
+  // line). The cap stops runaway answers; ensureChefDishIdsTrailer recovers
+  // ids if a reply is ever cut, so no second model bill is needed.
+  return route === "lite" ? 448 : 512;
 }
+
+/** Model sees only the last 3 guest/chef exchanges; older turns are not resent. */
+const MODEL_HISTORY_MESSAGES = 6;
 
 function finalizeChefReply(raw: string) {
   const withIds = ensureChefDishIdsTrailer(raw);
@@ -276,13 +324,16 @@ async function* streamModel(
   systemInstruction: string,
   cachedContent?: string,
   maxOutputTokens = 320,
+  requestSignal?: AbortSignal,
 ) {
-  const signal = AbortSignal.timeout(MODEL_TIMEOUT_MS);
+  throwIfAborted(requestSignal);
+  const signal = combineChefAbortSignals(MODEL_TIMEOUT_MS, requestSignal);
   const config: GeminiConfig = {
     temperature: 0.2,
     maxOutputTokens,
-    // Thinking tokens inflate billed completion — keep budget at 0 for chat.
-    thinkingConfig: { thinkingBudget: 0 },
+    // Lite rejects thinkingBudget: 0 with INVALID_ARGUMENT. Flash accepts it
+    // and a zero budget keeps billed completion tokens off the thinking path.
+    ...(/lite/i.test(model) ? {} : { thinkingConfig: { thinkingBudget: 0 } }),
     automaticContinuation: true,
     abortSignal: signal,
     httpOptions: {
@@ -304,6 +355,7 @@ async function* streamModel(
       config,
     });
     for await (const chunk of stream) {
+      throwIfAborted(signal);
       yield chunk;
     }
     return;
@@ -324,23 +376,29 @@ async function completeChefReply(
   primaryModel: string,
   cachedContent?: string | null,
   maxOutputTokens = 320,
-): Promise<{ text: string; model: string }> {
+  requestSignal?: AbortSignal,
+  expandRefs: (text: string) => string = (text) => text,
+): Promise<{ text: string; model: string; attempts: number }> {
+  throwIfAborted(requestSignal);
   const ai = new GoogleGenAI({
     apiKey,
     httpOptions: {
       timeout: MODEL_TIMEOUT_MS,
+      // Permanent provider failures should not auto-amplify beyond our own chain.
       retryOptions: { attempts: 1 },
     },
   });
   const modelsApi = ai.models as unknown as GeminiModels;
   let assembled = "";
   let lastError: unknown = null;
+  let attempts = 0;
 
   async function runModel(
     model: string,
     useCache: boolean,
     emit: boolean,
   ) {
+    attempts += 1;
     const chunks: GeminiChunk[] = [];
     let text = "";
     let emitted = "";
@@ -351,6 +409,7 @@ async function completeChefReply(
       systemInstruction,
       useCache ? cachedContent || undefined : undefined,
       maxOutputTokens,
+      requestSignal,
     )) {
       chunks.push(chunk);
       const delta = chunk.text ?? "";
@@ -381,29 +440,40 @@ async function completeChefReply(
         usage,
       });
     }
-    return text;
+    // Prompt used short dish refs; parsers downstream expect full UUIDs.
+    return expandRefs(text);
   }
 
   try {
     assembled = await runModel(primaryModel, Boolean(cachedContent), true);
     const ok = finalizeChefReply(assembled);
-    if (ok) return { text: ok, model: primaryModel };
+    if (ok) return { text: ok, model: primaryModel, attempts };
     // Incomplete/leaky after DISH_IDS recovery: one same-model uncached retry,
     // then accept recovered prose — do NOT cross-bill Lite/Flash.
     if (cachedContent) {
       assembled = await runModel(primaryModel, false, false);
       const uncachedOk = finalizeChefReply(assembled);
-      if (uncachedOk) return { text: uncachedOk, model: primaryModel };
+      if (uncachedOk) return { text: uncachedOk, model: primaryModel, attempts };
     }
     const forced = finalizeChefReply(ensureChefDishIdsTrailer(assembled));
-    if (forced) return { text: forced, model: primaryModel };
+    if (forced) return { text: forced, model: primaryModel, attempts };
     lastError = new Error("gemini reply incomplete");
     throw lastError;
   } catch (error) {
     lastError = error;
     console.error("Gemini Failure Details:", error);
+    if (cachedContent) {
+      try {
+        assembled = await runModel(primaryModel, false, false);
+        const uncached = finalizeChefReply(assembled);
+        if (uncached) return { text: uncached, model: primaryModel, attempts };
+      } catch (retryError) {
+        lastError = retryError;
+        console.error("Gemini Failure Details:", retryError);
+      }
+    }
     const ok = finalizeChefReply(assembled);
-    if (ok) return { text: ok, model: primaryModel };
+    if (ok) return { text: ok, model: primaryModel, attempts };
   }
 
   // Retries stay silent on the wire; the final SSE `result` replaces any
@@ -412,7 +482,7 @@ async function completeChefReply(
     try {
       const fallbackText = await runModel(model, false, false);
       const ok = finalizeChefReply(fallbackText);
-      if (ok) return { text: ok, model };
+      if (ok) return { text: ok, model, attempts };
     } catch (error) {
       lastError = error;
       console.error("Gemini Failure Details:", error);
@@ -434,12 +504,13 @@ function chefDiagnosticsEnabled() {
 }
 
 function logChefTiming(event: {
-  path: "local_fact" | "local_recommend" | "gemini" | "empty_menu";
+  path: "local_fact" | "local_recommend" | "gemini" | "empty_menu" | "none_available" | "menu_unavailable";
   duration_ms: number;
   restaurantId: string;
   route?: "flash" | "lite";
   model?: string;
   cached?: boolean;
+  attempts?: number;
 }) {
   const payload = {
     ...event,
@@ -456,12 +527,23 @@ function emptyMenuReply(locale: "ka" | "en" | "ru") {
   return `${ui[locale].menuEmptyChat}\nDISH_IDS: none`;
 }
 
+const menuReadError = {
+  en: "I couldn’t load the current menu. Please try again.",
+  ru: "Не удалось загрузить актуальное меню. Пожалуйста, попробуйте ещё раз.",
+  ka: "მენიუს ჩატვირთვა ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა.",
+};
+const noneAvailable = {
+  en: "There are dishes on the menu, but none are currently available to order.",
+  ru: "В меню есть блюда, но сейчас ни одно из них нельзя заказать.",
+  ka: "მენიუში კერძები არის, მაგრამ ამჟამად ვერცერთს ვერ შეუკვეთავთ.",
+};
+
 function buildConversationTurns(
   history: ChatMessage[],
   message: string,
 ): GeminiTurn[] {
   const turns: GeminiTurn[] = [];
-  for (const item of history.slice(-4)) {
+  for (const item of history.slice(-MODEL_HISTORY_MESSAGES)) {
     const text = item.content.trim();
     if (!text) continue;
     const role: "user" | "model" =
@@ -526,35 +608,64 @@ export async function handleAiWaiterPost(request: Request) {
         { status: 400 },
       );
     }
-    if (!ctx.restaurantId) {
+    if (!ctx.restaurantId || !isUuid(ctx.restaurantId)) {
       return NextResponse.json(
         { error: "Restaurant is required." },
         { status: 400 },
       );
     }
+    if (ctx.tableId && !isUuid(ctx.tableId)) {
+      return NextResponse.json({ error: "Invalid table." }, { status: 400 });
+    }
 
+    // Per table (guests share the venue's NAT IP) plus a venue-wide ceiling
+    // so rotating table ids cannot multiply Gemini spend.
     const limited = rateLimitPublicApi(
       request,
       "ai-waiter",
       ctx.restaurantId,
       12,
+      { scope: ctx.tableId || ctx.sessionId.slice(0, 64) || null },
     );
     if (!limited.ok) return limited.response;
+    const venueLimited = rateLimitRestaurant("ai-waiter", ctx.restaurantId, 120);
+    if (!venueLimited.ok) return venueLimited.response;
 
     const encoder = new TextEncoder();
     const stream = new ReadableStream({
       async start(controller) {
         controller.enqueue(encoder.encode(": connected\n\n"));
         const turnStartedAt = Date.now();
+        const requestSignal = request.signal;
+        requestSignal.addEventListener(
+          "abort",
+          () => {
+            try {
+              controller.close();
+            } catch {
+              // Stream already closed.
+            }
+          },
+          { once: true },
+        );
         try {
+          throwIfAborted(requestSignal);
           const host = await ensureRestaurantAiHost(ctx.restaurantId);
           const hostId = host?.restaurantId || ctx.restaurantId;
-          const restaurant = await loadWaiterRestaurant(ctx.restaurantId);
-          let dishes: AssistantDish[] = [];
+          let restaurant: Awaited<ReturnType<typeof loadWaiterRestaurant>>;
+          let dishes: AssistantDish[];
           try {
-            dishes = await loadWaiterMenuDishes(ctx.restaurantId);
+            [restaurant, dishes] = await Promise.all([
+              loadWaiterRestaurant(ctx.restaurantId),
+              loadWaiterMenuDishes(ctx.restaurantId),
+            ]);
           } catch (error) {
             console.error("[ai-waiter] menu fetch failed", error);
+            logChefTiming({ path: "menu_unavailable", duration_ms: Date.now() - turnStartedAt, restaurantId: ctx.restaurantId });
+            controller.enqueue(encoder.encode(sseChunk({
+              error: menuReadError[ctx.locale], code: "MENU_UNAVAILABLE", retryable: true, done: true,
+            })));
+            return;
           }
           const available = dishes.filter((dish) => dish.is_available !== false);
           const availableIds = available
@@ -573,10 +684,13 @@ export async function handleAiWaiterPost(request: Request) {
             }
           }
           if (!available.length) {
-            const empty = emptyMenuReply(ctx.locale);
+            const path = dishes.length ? "none_available" : "empty_menu";
+            const empty = dishes.length
+              ? `${noneAvailable[ctx.locale]}\nDISH_IDS: none`
+              : emptyMenuReply(ctx.locale);
             const duration_ms = Date.now() - turnStartedAt;
             logChefTiming({
-              path: "empty_menu",
+              path,
               duration_ms,
               restaurantId: ctx.restaurantId,
             });
@@ -585,12 +699,13 @@ export async function handleAiWaiterPost(request: Request) {
               encoder.encode(
                 sseChunk({
                   result: empty,
+                  menuState: path,
                   done: true,
                   availableIds: [],
                   ...(chefDiagnosticsEnabled()
                     ? {
                         meta: {
-                          path: "empty_menu",
+                          path,
                           duration_ms,
                         },
                       }
@@ -601,173 +716,228 @@ export async function handleAiWaiterPost(request: Request) {
             return;
           }
 
-          dishes = await enrichDishesWithPopularity(ctx.restaurantId, available);
-          const tagged = filterMenuBySelectedTag(dishes, ctx.selectedTag);
+          dishes = await enrichDishesWithPopularity(ctx.restaurantId, dishes);
+          const orderable = dishes.filter((dish) => dish.is_available !== false);
+          const tagged = filterMenuBySelectedTag(orderable, ctx.selectedTag);
 
-          const serviceFeePercent =
-            restaurant.percent || ctx.constraints?.serviceFeePercent || 0;
+          const serviceFeePercent = restaurant.percent;
           const restaurantName = restaurant.name || "this restaurant";
+          const merged = mergeChefConstraints({
+            message: ctx.message,
+            previous: {
+              blockedAllergens: [
+                ...(ctx.conversationState.activeAllergens ?? []),
+                ...(ctx.constraints?.blockedAllergens ?? []),
+              ],
+              vegetarian:
+                ctx.conversationState.activeDiet === "vegetarian" ||
+                ctx.conversationState.activeDiet === "vegan" ||
+                ctx.conversationState.activeDiet === "fasting" ||
+                Boolean(ctx.constraints?.vegetarian),
+              vegan:
+                ctx.conversationState.activeDiet === "vegan" ||
+                Boolean(ctx.constraints?.vegan),
+              maxPrice:
+                ctx.constraints?.maxPrice ??
+                ctx.conversationState.activeMaxPrice ??
+                undefined,
+              partySize:
+                ctx.constraints?.partySize ??
+                ctx.conversationState.activePartySize ??
+                undefined,
+              noAlcohol: ctx.constraints?.noAlcohol,
+              serviceFeePercent,
+            },
+            blockedAllergens: ctx.constraints?.blockedAllergens,
+            vegetarian: ctx.constraints?.vegetarian,
+            vegan: ctx.constraints?.vegan,
+            maxPrice: ctx.constraints?.maxPrice,
+            partySize: ctx.constraints?.partySize,
+            noAlcohol: ctx.constraints?.noAlcohol,
+            serviceFeePercent,
+          });
+          const constrainedTagged = filterDishesForChefConstraints(
+            tagged,
+            merged,
+          );
+          const constrainedOrderable = filterDishesForChefConstraints(
+            orderable,
+            merged,
+          );
+          const emitLocal = (
+            reply: string,
+            path: "local_fact" | "local_recommend",
+            extra?: Record<string, unknown>,
+            budgetPlan?: ChefBudgetPlan | null,
+          ) => {
+            const duration_ms = Date.now() - turnStartedAt;
+            logChefTiming({
+              path,
+              duration_ms,
+              restaurantId: ctx.restaurantId,
+              route: path === "local_fact" ? "lite" : "flash",
+              cached: false,
+            });
+            const conversationState = nextChefConversationState({
+              previous: ctx.conversationState,
+              constraints: merged,
+              reply,
+              message: ctx.message,
+              subjectDishId: parseDishIdsFromReply(reply)[0] ?? null,
+              budgetPlan,
+            });
+            controller.enqueue(encoder.encode(sseChunk({ text: reply })));
+            controller.enqueue(
+              encoder.encode(
+                sseChunk({
+                  result: reply,
+                  done: true,
+                  availableIds,
+                  conversationState,
+                  ...(chefDiagnosticsEnabled()
+                    ? {
+                        meta: {
+                          path,
+                          duration_ms,
+                          route: path === "local_fact" ? "lite" : "flash",
+                          model: null,
+                          cached: false,
+                          ...extra,
+                        },
+                      }
+                    : {}),
+                }),
+              ),
+            );
+          };
 
-          const priorIds = extractHistoryDishIds(ctx.history);
+          if (isClearlyOffTopicQuestion(ctx.message)) {
+            emitLocal(offTopicRefusal(ctx.locale), "local_fact", {
+              offTopic: true,
+            });
+            return;
+          }
+
+          const priorIds = ctx.conversationState.lastReturnedDishIds.length
+            ? ctx.conversationState.lastReturnedDishIds
+            : (() => {
+                const fromTrailers = extractHistoryDishIds(ctx.history);
+                if (fromTrailers.length) return fromTrailers;
+                const spoken = lastResolvedDishFromHistory(tagged, ctx.history);
+                return spoken?.id ? [String(spoken.id)] : [];
+              })();
+          // The client sends spoken text only (no DISH_IDS), so recover the
+          // dishes named earlier in the chat. Newest turns first; this keeps
+          // "why does it pair?" follow-ups on the dishes actually discussed.
+          const focusPriorIds = (() => {
+            const ids = priorIds.map((id) => String(id).toLowerCase());
+            const nameKey = (dish?: AssistantDish) =>
+              String(dish?.name ?? "").trim().toLowerCase();
+            const byId = new Map(
+              tagged.map((dish) => [String(dish.id ?? "").toLowerCase(), dish] as const),
+            );
+            // Same-named items (two "საფერავი" pours) are ambiguous in text:
+            // keep the one the chat already resolved, skip its namesakes.
+            const names = new Set(ids.map((id) => nameKey(byId.get(id))).filter(Boolean));
+            for (let i = ctx.history.length - 1; i >= 0 && i >= ctx.history.length - 8; i -= 1) {
+              for (const dish of mentionedMenuDishes(tagged, ctx.history[i]?.content ?? "")) {
+                const id = String(dish.id ?? "").toLowerCase();
+                const key = nameKey(dish);
+                if (!id || ids.includes(id) || (key && names.has(key))) continue;
+                ids.push(id);
+                if (key) names.add(key);
+              }
+            }
+            return ids;
+          })();
           // Pairing before facts/Gemini — never stream an invented companion answer.
           const localPairing = buildLocalChefPairingReply({
             message: ctx.message,
-            dishes: tagged,
+            // Full menu: "ღვინო მირჩიე მწვადს" infers the meat tag, which would
+            // drop the curated wine from a tag-filtered list.
+            dishes: orderable,
             locale: ctx.locale,
             history: ctx.history,
+            constraints: merged,
+            state: ctx.conversationState,
           });
           if (localPairing) {
-            const duration_ms = Date.now() - turnStartedAt;
-            logChefTiming({
-              path: "local_recommend",
-              duration_ms,
-              restaurantId: ctx.restaurantId,
-              route: "flash",
-              cached: false,
-            });
-            controller.enqueue(
-              encoder.encode(sseChunk({ text: localPairing })),
-            );
-            controller.enqueue(
-              encoder.encode(
-                sseChunk({
-                  result: localPairing,
-                  done: true,
-                  availableIds,
-                  ...(chefDiagnosticsEnabled()
-                    ? {
-                        meta: {
-                          path: "local_recommend",
-                          duration_ms,
-                          route: "flash",
-                          model: null,
-                          cached: false,
-                          pairing: true,
-                        },
-                      }
-                    : {}),
-                }),
-              ),
-            );
+            emitLocal(localPairing, "local_recommend", { pairing: true });
             return;
           }
 
+          // Guest picked a drink type after a budget plan's offer.
+          const planDrink = buildLocalChefPlanDrinkReply({
+            message: ctx.message,
+            dishes: constrainedOrderable,
+            locale: ctx.locale,
+            state: ctx.conversationState,
+            constraints: merged,
+          });
+          if (planDrink) {
+            emitLocal(planDrink.reply, "local_recommend", { planDrink: true }, planDrink.plan);
+            return;
+          }
           const localFact = buildLocalChefFactReply({
             message: ctx.message,
-            dishes: tagged,
+            dishes,
             locale: ctx.locale,
             serviceFeePercent,
+            constraints: merged,
+            state: ctx.conversationState,
           });
           if (localFact) {
-            const duration_ms = Date.now() - turnStartedAt;
-            logChefTiming({
-              path: "local_fact",
-              duration_ms,
-              restaurantId: ctx.restaurantId,
-              route: "lite",
-              cached: false,
-            });
-            controller.enqueue(encoder.encode(sseChunk({ text: localFact })));
-            controller.enqueue(
-              encoder.encode(
-                sseChunk({
-                  result: localFact,
-                  done: true,
-                  availableIds,
-                  ...(chefDiagnosticsEnabled()
-                    ? {
-                        meta: {
-                          path: "local_fact",
-                          duration_ms,
-                          route: "lite",
-                          model: null,
-                          cached: false,
-                        },
-                      }
-                    : {}),
-                }),
-              ),
-            );
+            emitLocal(localFact, "local_fact");
+            return;
+          }
+          const localConstraint = buildLocalChefConstraintReply({
+            message: ctx.message,
+            dishes: constrainedOrderable,
+            locale: ctx.locale,
+            history: ctx.history,
+            serviceFeePercent,
+            constraints: merged,
+            state: ctx.conversationState,
+          });
+          if (localConstraint) {
+            emitLocal(localConstraint, "local_fact", { constraint: true });
+            return;
+          }
+          let budgetPlan: ChefBudgetPlan | null = null;
+          const localBudgetMenu = buildLocalChefBudgetMenuReply({
+            message: ctx.message,
+            dishes: constrainedOrderable,
+            locale: ctx.locale,
+            serviceFeePercent,
+            constraints: merged,
+            state: ctx.conversationState,
+            onPlan: (plan) => {
+              budgetPlan = plan;
+            },
+          });
+          if (localBudgetMenu) {
+            emitLocal(localBudgetMenu, "local_recommend", { budgetMenu: true }, budgetPlan);
             return;
           }
           const localCategory = buildLocalChefCategoryReply({
             message: ctx.message,
-            dishes: tagged,
+            dishes: constrainedTagged,
             locale: ctx.locale,
+            constraints: merged,
           });
           if (localCategory) {
-            const duration_ms = Date.now() - turnStartedAt;
-            logChefTiming({
-              path: "local_recommend",
-              duration_ms,
-              restaurantId: ctx.restaurantId,
-              route: "flash",
-              cached: false,
-            });
-            controller.enqueue(
-              encoder.encode(sseChunk({ text: localCategory })),
-            );
-            controller.enqueue(
-              encoder.encode(
-                sseChunk({
-                  result: localCategory,
-                  done: true,
-                  availableIds,
-                  ...(chefDiagnosticsEnabled()
-                    ? {
-                        meta: {
-                          path: "local_recommend",
-                          duration_ms,
-                          route: "flash",
-                          model: null,
-                          cached: false,
-                          category: true,
-                        },
-                      }
-                    : {}),
-                }),
-              ),
-            );
+            emitLocal(localCategory, "local_recommend", { category: true });
             return;
           }
           const localRecommend = buildLocalChefRecommendReply({
             message: ctx.message,
-            dishes: tagged,
+            dishes: constrainedTagged,
             locale: ctx.locale,
             priorIds,
+            constraints: merged,
           });
           if (localRecommend) {
-            const duration_ms = Date.now() - turnStartedAt;
-            logChefTiming({
-              path: "local_recommend",
-              duration_ms,
-              restaurantId: ctx.restaurantId,
-              route: "flash",
-              cached: false,
-            });
-            controller.enqueue(
-              encoder.encode(sseChunk({ text: localRecommend })),
-            );
-            controller.enqueue(
-              encoder.encode(
-                sseChunk({
-                  result: localRecommend,
-                  done: true,
-                  availableIds,
-                  ...(chefDiagnosticsEnabled()
-                    ? {
-                        meta: {
-                          path: "local_recommend",
-                          duration_ms,
-                          route: "flash",
-                          model: null,
-                          cached: false,
-                        },
-                      }
-                    : {}),
-                }),
-              ),
-            );
+            emitLocal(localRecommend, "local_recommend");
             return;
           }
 
@@ -787,12 +957,12 @@ export async function handleAiWaiterPost(request: Request) {
           const primaryModel = route === "lite" ? LITE_MODEL : FLASH_MODEL;
           const factDish =
             route === "lite"
-              ? matchNamedDishForFact(tagged, ctx.message)
+              ? matchNamedDishForFact(constrainedTagged, ctx.message)
               : null;
           const focusedBase =
             factDish != null
               ? [factDish]
-              : pickFocusedDishes(tagged, ctx.message, priorIds);
+              : pickFocusedDishes(constrainedTagged, ctx.message, focusPriorIds);
           // Always keep cart dishes in FULL cards so pairs_with companions are visible.
           const cartFocusIds = new Set(
             (ctx.constraints?.cartDishIds ?? [])
@@ -802,7 +972,7 @@ export async function handleAiWaiterPost(request: Request) {
           const focused = (() => {
             if (!cartFocusIds.size) return focusedBase;
             const byId = new Map(
-              tagged
+              constrainedTagged
                 .filter((dish) => dish.id)
                 .map((dish) => [String(dish.id).toLowerCase(), dish] as const),
             );
@@ -833,16 +1003,26 @@ export async function handleAiWaiterPost(request: Request) {
           const constraints = {
             ...ctx.constraints,
             serviceFeePercent,
+            blockedAllergens: merged.blockedAllergens,
+            maxPrice: merged.maxPrice,
+            partySize: merged.partySize,
             vegetarian:
-              Boolean(ctx.constraints?.vegetarian) || wantsVegOrFasting,
+              Boolean(merged.vegetarian) || wantsVegOrFasting,
             // "სამარხვო ან ვეგეტარიანული" must not force vegan (excludes cream soups).
-            vegan: Boolean(ctx.constraints?.vegan) || wantsVeganOnly,
+            vegan: Boolean(merged.vegan) || wantsVeganOnly,
             noAlcohol:
-              Boolean(ctx.constraints?.noAlcohol) || wantsVegOrFasting,
+              Boolean(merged.noAlcohol) || wantsVegOrFasting,
           };
-          // Cache rules + INDEX (when included). Lite keeps INDEX off for smaller prompts.
-          const includeIndex = route === "flash";
-          const cacheable = buildCacheableChefSystemPrompt(
+          // Both routes share one cached system prompt with the grouped INDEX.
+          // (Lite used to get a second, per-line compact index in the turn
+          // prompt as well: ~15k duplicate tokens on every lite call.)
+          const includeIndex = true;
+          const refs = buildDishRefCodec(dishes.map((dish) => dish.id));
+          const stateSummary = chefStatePromptSummary(
+            ctx.conversationState,
+            merged,
+          );
+          const cacheable = refs.compress(buildCacheableChefSystemPrompt(
             restaurantName,
             dishes,
             ctx.locale,
@@ -851,20 +1031,24 @@ export async function handleAiWaiterPost(request: Request) {
               serviceFeePercent,
               includeIndex,
             },
-          );
-          const turnPrompt = buildChefTurnPrompt(
-            tagged,
+          ));
+          const turnPrompt = refs.compress(buildChefTurnPrompt(
+            constrainedTagged,
             ctx.locale,
             constraints,
             focused,
             route === "lite"
               ? {
                   includeCartPairing: false,
-                  includeFilters: false,
+                  includeFilters: true,
+                  conversationState: stateSummary,
                   guestMessage: ctx.message,
                 }
-              : { guestMessage: ctx.message },
-          );
+              : {
+                  guestMessage: ctx.message,
+                  conversationState: stateSummary,
+                },
+          ));
           const menuHash = hashChefMenuCache({
             restaurantName,
             serviceFeePercent,
@@ -910,6 +1094,8 @@ export async function handleAiWaiterPost(request: Request) {
             primaryModel,
             cachedName,
             maxOutputTokensForRoute(route),
+            requestSignal,
+            refs.expand,
           );
           const duration_ms = Date.now() - turnStartedAt;
           logChefTiming({
@@ -919,6 +1105,7 @@ export async function handleAiWaiterPost(request: Request) {
             route,
             model: completed.model,
             cached: Boolean(cachedName),
+            attempts: completed.attempts,
           });
           if (!completed.text.trim()) {
             controller.enqueue(
@@ -928,8 +1115,16 @@ export async function handleAiWaiterPost(request: Request) {
             const cartIds = ctx.constraints?.cartDishIds ?? [];
             const pairingTurn = hasPairingIntent(ctx.message, ctx.history);
             const pairingSubject = pairingTurn
-              ? resolvePairingSubject(tagged, ctx.message)
+              ? resolvePairingSubject(
+                  tagged,
+                  ctx.message,
+                  ctx.history,
+                  ctx.conversationState,
+                )
               : null;
+            const recommendTurn =
+              pairingTurn ||
+              /recommend|suggest|მირჩი|посовет|what else|სხვა/i.test(ctx.message);
             let replyText = completed.text;
             if (pairingTurn && pairingSubject) {
               replyText = enforceCuratedPairingsInChefReply({
@@ -938,6 +1133,8 @@ export async function handleAiWaiterPost(request: Request) {
                 subjectDishId: String(pairingSubject.id ?? ""),
                 clearWhenEmpty: true,
                 noAlcohol: Boolean(constraints.noAlcohol),
+                locale: ctx.locale,
+                allowRewrite: true,
                 dishes: dishes.map((dish) => ({
                   id: String(dish.id ?? ""),
                   category_id: "",
@@ -952,12 +1149,14 @@ export async function handleAiWaiterPost(request: Request) {
                   category: dish.category ?? "",
                 })),
               });
-            } else if (!pairingTurn) {
+            } else if (recommendTurn) {
               replyText = enforceCuratedPairingsInChefReply({
                 text: completed.text,
                 cartIds,
                 lastAddedId: cartIds[cartIds.length - 1] ?? null,
                 noAlcohol: Boolean(constraints.noAlcohol),
+                locale: ctx.locale,
+                allowRewrite: true,
                 dishes: dishes.map((dish) => ({
                   id: String(dish.id ?? ""),
                   category_id: "",
@@ -973,13 +1172,24 @@ export async function handleAiWaiterPost(request: Request) {
                 })),
               });
             }
-            const polished = polishGeorgianGrammar(replyText);
+            const polished = polishGeorgianGrammar(replyText, ctx.locale);
+            const conversationState = nextChefConversationState({
+              previous: ctx.conversationState,
+              constraints: merged,
+              reply: polished,
+              message: ctx.message,
+              subjectDishId:
+                pairingSubject?.id ??
+                parseDishIdsFromReply(polished)[0] ??
+                null,
+            });
             controller.enqueue(
               encoder.encode(
                 sseChunk({
                   result: polished,
                   done: true,
                   availableIds,
+                  conversationState,
                   ...(chefDiagnosticsEnabled()
                     ? {
                         meta: {
@@ -988,6 +1198,7 @@ export async function handleAiWaiterPost(request: Request) {
                           route,
                           model: completed.model,
                           cached: Boolean(cachedName),
+                          attempts: completed.attempts,
                           maxOutputTokens: maxOutputTokensForRoute(route),
                         },
                       }
@@ -997,6 +1208,7 @@ export async function handleAiWaiterPost(request: Request) {
             );
           }
         } catch (error) {
+          if (requestSignal.aborted) return;
           console.error("Gemini Failure Details:", error);
           controller.enqueue(encoder.encode(sseChunk({ error: GUEST_ERROR })));
         } finally {

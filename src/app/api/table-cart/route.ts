@@ -54,7 +54,9 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const restaurantId = url.searchParams.get("restaurant_id")?.trim() ?? "";
   const tableId = url.searchParams.get("table_id")?.trim() ?? "";
-  const limited = rateLimitPublicApi(request, "table-cart-read", restaurantId, 240);
+  const limited = rateLimitPublicApi(request, "table-cart-read", restaurantId, 240, {
+    scope: tableId,
+  });
   if (!limited.ok) return limited.response;
   const table = await assertGuestTable(restaurantId, tableId);
   if (!table) {
@@ -78,7 +80,9 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const restaurantId = String(body?.restaurant_id ?? "").trim();
   const tableId = String(body?.table_id ?? "").trim();
-  const limited = rateLimitPublicApi(request, "table-cart-write", restaurantId, 80);
+  const limited = rateLimitPublicApi(request, "table-cart-write", restaurantId, 80, {
+    scope: tableId,
+  });
   if (!limited.ok) return limited.response;
   const table = await assertGuestTable(restaurantId, tableId);
   if (!table) {

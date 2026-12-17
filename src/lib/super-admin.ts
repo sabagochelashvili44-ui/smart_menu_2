@@ -35,11 +35,24 @@ export const isSuperAdminUser = cache(async (user: User) => {
   return Boolean(data);
 });
 
+/** Best-effort: keep DB `super_admins` in sync so RLS `is_super_admin()` allows writes. */
+export async function ensureSuperAdminDbRow(user: User) {
+  const email = user.email?.trim().toLowerCase();
+  if (!email) return;
+  try {
+    const supabase = createSupabaseAdminClient();
+    await supabase.from("super_admins").upsert({ email }, { onConflict: "email" });
+  } catch {
+    // Service-role may be unavailable; session RLS still works if the row already exists.
+  }
+}
+
 export async function requireSuperAdmin() {
   const user = await requireAdminUser();
   const allowed = await isSuperAdminUser(user);
   if (!allowed) {
     redirect("/admin");
   }
+  await ensureSuperAdminDbRow(user);
   return user;
 }

@@ -43,6 +43,8 @@ export type Dish = {
   name: string;
   description: string;
   price: number;
+  glass_price?: number | null;
+  bottle_price?: number | null;
   margin_score: number;
   image_url: string | null;
   allergens: string[];
@@ -69,6 +71,7 @@ export type OrderItem = {
   name: string;
   quantity: number;
   unit_price: number;
+  pour?: "glass" | "bottle";
 };
 
 export type Order = {

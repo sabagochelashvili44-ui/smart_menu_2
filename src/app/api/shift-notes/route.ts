@@ -5,6 +5,7 @@ import {
 } from "@/lib/shift-notes-query";
 import { createSupabaseAdminClient } from "@/lib/supabaseAdmin";
 import { requireTenantApi } from "@/lib/tenant";
+import { serverErrorResponse } from "@/lib/http-error";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -20,7 +21,7 @@ export async function GET() {
   );
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return serverErrorResponse("shift-notes:list", error, "Could not load notes.");
   }
 
   return NextResponse.json({
@@ -59,10 +60,7 @@ export async function POST(request: Request) {
     });
 
     if (error || !data) {
-      return NextResponse.json(
-        { error: error?.message ?? "Could not save the note." },
-        { status: 500 },
-      );
+      return serverErrorResponse("shift-notes:create", error, "Could not save the note.");
     }
 
     return NextResponse.json({

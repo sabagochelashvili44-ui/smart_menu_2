@@ -40,10 +40,8 @@ export async function PATCH(
     .single();
 
   if (error || !order) {
-    return NextResponse.json(
-      { error: error?.message ?? "Order not found" },
-      { status: 404 },
-    );
+    if (error) console.error("[orders:update]", error.message);
+    return NextResponse.json({ error: "Order not found" }, { status: 404 });
   }
 
   return NextResponse.json({ order });

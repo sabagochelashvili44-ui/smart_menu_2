@@ -17,7 +17,7 @@ export function isBarCategory(meta: {
 }
 
 export function parseMoney(value: unknown): number | null {
-  if (value === null || value === undefined || String(value).trim() === "") {
+  if ((typeof value !== "number" && typeof value !== "string") || String(value).trim() === "") {
     return null;
   }
   const amount = Number(value);
@@ -25,16 +25,36 @@ export function parseMoney(value: unknown): number | null {
   return Math.round(amount * 100) / 100;
 }
 
-export function canonicalDishPrice(input: {
-  price?: number | null;
-  glass_price?: number | null;
-  bottle_price?: number | null;
-}) {
-  const glass = parseMoney(input.glass_price);
-  const bottle = parseMoney(input.bottle_price);
-  if (glass != null && glass > 0) return glass;
-  if (bottle != null && bottle > 0) return bottle;
-  return Math.max(0, Number(input.price) || 0);
+type PriceFields = { price?: unknown; glass_price?: unknown; bottle_price?: unknown };
+export type MenuServing = { pour?: DrinkPour; price: number };
+
+/** Storage and wire representation. Never derive the base column from a pour. */
+export function normalizeDishPrices(input: PriceFields) {
+  return {
+    price: parseMoney(input.price) ?? 0,
+    glass_price: parseMoney(input.glass_price) || null,
+    bottle_price: parseMoney(input.bottle_price) || null,
+  };
+}
+
+/** Historical import copied the first listed pour into price. Do not invent
+ * another serving for that mirror; retain a distinct positive base price. */
+export function menuServings(input: PriceFields): MenuServing[] {
+  const { price, glass_price, bottle_price } = normalizeDishPrices(input);
+  const offers: MenuServing[] = [];
+  if (price > 0 && price !== (glass_price ?? bottle_price)) offers.push({ price });
+  if (glass_price) offers.push({ pour: "glass", price: glass_price });
+  if (bottle_price) offers.push({ pour: "bottle", price: bottle_price });
+  return offers;
+}
+
+export function resolveMenuServing(dish: PriceFields, pour?: DrinkPour | null) {
+  const offers = menuServings(dish);
+  return (pour ? offers.find((offer) => offer.pour === pour) : offers[0]) ?? null;
+}
+
+export function canonicalDishPrice(input: PriceFields) {
+  return resolveMenuServing(input)?.price ?? 0;
 }
 
 export function parseDrinkPour(value: unknown): DrinkPour | undefined {
@@ -49,23 +69,12 @@ export function priceForPour(
   },
   pour?: DrinkPour | null,
 ) {
-  if (pour === "glass") {
-    const glass = parseMoney(dish.glass_price);
-    if (glass != null) return glass;
-  }
-  if (pour === "bottle") {
-    const bottle = parseMoney(dish.bottle_price);
-    if (bottle != null) return bottle;
-  }
-  return canonicalDishPrice(dish);
+  return resolveMenuServing(dish, pour)?.price ?? null;
 }
 
 export function availablePours(dish: {
   glass_price?: number | null;
   bottle_price?: number | null;
 }): DrinkPour[] {
-  const pours: DrinkPour[] = [];
-  if (parseMoney(dish.glass_price) != null) pours.push("glass");
-  if (parseMoney(dish.bottle_price) != null) pours.push("bottle");
-  return pours;
+  return menuServings(dish).flatMap(({ pour }) => pour ? [pour] : []);
 }

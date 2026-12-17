@@ -123,6 +123,8 @@ export function CartDrawer({
   soldOutIds,
   actionsDisabled = false,
   shared = false,
+  lineTitle,
+  translateName,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -145,8 +147,12 @@ export function CartDrawer({
   soldOutIds?: Set<string>;
   actionsDisabled?: boolean;
   shared?: boolean;
+  lineTitle?: (line: CartLine) => string;
+  translateName?: (text: string) => string;
 }) {
   const itemCount = cart.reduce((sum, line) => sum + line.quantity, 0);
+  const titleFor = (line: CartLine) =>
+    lineTitle?.(line) ?? dishLabel(line.name, locale);
   const hasSent = cart.some((line) => line.status === "sent");
 
   return (
@@ -204,7 +210,7 @@ export function CartDrawer({
                         >
                           <div className="min-w-0 flex-1">
                             <p className="font-medium leading-snug">
-                              {dishLabel(line.name, locale)}
+                              {titleFor(line)}
                               {line.pour === "glass"
                                 ? ` · ${copy.priceGlass}`
                                 : line.pour === "bottle"
@@ -241,7 +247,7 @@ export function CartDrawer({
                               type="button"
                               size="icon-sm"
                               variant="ghost"
-                              aria-label={`${copy.remove} ${dishLabel(line.name, locale)}`}
+                              aria-label={`${copy.remove} ${titleFor(line)}`}
                               onClick={() => onRemove(line.id)}
                             >
                               <Trash2Icon className="size-4" />
@@ -262,6 +268,7 @@ export function CartDrawer({
               items={recommendations}
               locale={locale}
               copy={copy}
+              translateName={translateName}
               onAdd={onAddRecommendation}
               disabled={actionsDisabled}
             />

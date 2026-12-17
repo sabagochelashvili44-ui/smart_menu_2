@@ -1,5 +1,5 @@
 import { getPublicAppUrl } from "@/lib/app-url";
-import { errorMessage } from "@/lib/http-error";
+import { findAuthUserIdByEmail } from "@/lib/provision-platform-user";
 import { normalizeStaffEmail } from "@/lib/staff-role-shared";
 import {
   createStaffWriteClient,
@@ -25,10 +25,14 @@ function roleLabelKa(role: string) {
   return "მიმტანი";
 }
 
-function inviteHtml(roleKa: string, restaurantName: string, registerUrl: string) {
+function roleAssignedHtml(
+  roleKa: string,
+  restaurantName: string,
+  loginUrl: string,
+) {
   const role = escapeHtml(roleKa);
   const name = escapeHtml(restaurantName);
-  const href = escapeHtml(registerUrl);
+  const href = escapeHtml(loginUrl);
   return `<!doctype html>
 <html lang="ka">
   <body style="margin:0;padding:0;background:#f4f1ea;font-family:Arial,Helvetica,sans-serif;color:#1f1b16;">
@@ -41,9 +45,12 @@ function inviteHtml(roleKa: string, restaurantName: string, registerUrl: string)
                 <p style="margin:0 0 16px;font-size:16px;line-height:1.6;">
                   გამარჯობა, თქვენ მოგენიჭათ <b>${role}</b>-ის სტატუსი რესტორან <b>${name}</b>-ის სისტემაში.
                 </p>
+                <p style="margin:0 0 24px;font-size:14px;line-height:1.6;color:#5c564e;">
+                  გამოიყენეთ თქვენი არსებული Altatab ანგარიში შესასვლელად.
+                </p>
                 <p style="margin:24px 0 0;">
                   <a href="${href}" style="display:inline-block;background:#6d0808;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:700;">
-                    რეგისტრაციის გავლა
+                    პლატფორმაზე შესვლა
                   </a>
                 </p>
               </td>
@@ -81,6 +88,7 @@ async function upsertStaffRow(
         : null,
     };
   }
+
   const result = await supabase.from("restaurant_staff").insert({
     restaurant_id: restaurantId,
     email,
@@ -118,38 +126,53 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Forbidden." }, { status: 403 });
     }
 
-    const apiKey = process.env.RESEND_API_KEY?.trim();
-    if (!apiKey) {
+    let authUserId: string | null = null;
+    try {
+      authUserId = await findAuthUserIdByEmail(email);
+    } catch (err) {
       return NextResponse.json(
-        { error: "RESEND_API_KEY is not set on the server." },
+        { error: err instanceof Error ? err.message : "Auth lookup failed." },
         { status: 500 },
+      );
+    }
+    if (!authUserId) {
+      return NextResponse.json(
+        {
+          error:
+            "A super admin must add this email to the platform first.",
+          code: "NEEDS_SUPER_ADMIN",
+        },
+        { status: 403 },
       );
     }
 
     const { error } = await upsertStaffRow(tenant.restaurant.id, email, role);
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      console.error("[staff:invite] upsert", error.message);
+      return NextResponse.json({ error: "Could not save the staff member." }, { status: 500 });
     }
 
-    const resend = new Resend(apiKey);
-    const fromEmail =
-      process.env.RESEND_FROM_EMAIL?.trim() || "onboarding@resend.dev";
-    const registerUrl = `${getPublicAppUrl()}/register?email=${encodeURIComponent(email)}`;
-    const { error: emailError } = await resend.emails.send({
-      from: fromEmail,
-      to: email,
-      subject: "მოწვევა: Smart Menu-ს სამართავი პანელი",
-      html: inviteHtml(roleLabelKa(role), restaurantName, registerUrl),
-    });
-
-    if (emailError) {
-      throw emailError;
+    const apiKey = process.env.RESEND_API_KEY?.trim();
+    if (apiKey) {
+      const resend = new Resend(apiKey);
+      const fromEmail =
+        process.env.RESEND_FROM_EMAIL?.trim() || "Altatab <menu@altatab.com>";
+      const loginUrl = `${getPublicAppUrl()}/login`;
+      const { error: emailError } = await resend.emails.send({
+        from: fromEmail,
+        to: email,
+        subject: "Altatab: დაგემატათ როლი",
+        html: roleAssignedHtml(roleLabelKa(role), restaurantName, loginUrl),
+      });
+      if (emailError) {
+        console.error("Staff role email error:", emailError);
+      }
     }
 
     revalidatePath("/admin/staff");
     return NextResponse.json({ ok: true });
   } catch (error) {
-    console.error("Resend error:", error);
-    return NextResponse.json({ error: errorMessage(error) }, { status: 500 });
+    console.error("Staff invite error:", error);
+    return NextResponse.json({ error: "Could not send the invite." }, { status: 500 });
   }
 }

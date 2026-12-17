@@ -1,7 +1,7 @@
 "use client";
 
 import type { CartLine } from "@/components/menu/cart-drawer";
-import { applyQuantityDelta, setCartLineNote } from "@/components/menu/guest-cart";
+import { setCartLineNote } from "@/components/menu/guest-cart";
 import type { DrinkPour } from "@/lib/menu-lane";
 import {
   applyCartMutation,
@@ -11,7 +11,8 @@ import {
 } from "@/lib/table-cart-lines";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const POLL_MS = 2000;
+// 5 s keeps the table in sync without hammering the API; hidden tabs skip polls.
+const POLL_MS = 5000;
 const NOTE_DEBOUNCE_MS = 450;
 
 function overlayPendingNotes(
@@ -120,6 +121,8 @@ export function useSharedTableCart(
     if (!tableId || !shared) return;
     void refresh();
     const timer = window.setInterval(() => {
+      // Hidden tabs skip polling; visibilitychange refreshes on return.
+      if (document.visibilityState === "hidden") return;
       void refresh();
     }, POLL_MS);
     const onVisible = () => {
@@ -212,17 +215,10 @@ export function useSharedTableCart(
     (dish: { id: string; name: string; price: number; pour?: DrinkPour }) => {
       if (!sharedRef.current) {
         setLines((current) => {
-          const next = applyQuantityDelta(current, dish.id, 1, {
-            id: dish.id,
-            name: dish.name,
-            price: dish.price,
-            pour: dish.pour,
-          }).map((line) => ({
-            ...line,
-            dishId: line.dishId ?? line.id,
-            status: line.status ?? "draft",
-            pour: line.pour ?? dish.pour,
-          }));
+          const next = applyCartMutation(current.map(fromCartLine), {
+            op: "add", dish_id: dish.id, name: dish.name,
+            unit_price: dish.price, pour: dish.pour,
+          }, () => crypto.randomUUID()).map(toCartLine);
           linesRef.current = next;
           return next;
         });
@@ -246,7 +242,7 @@ export function useSharedTableCart(
           const match = current.find(
             (line) =>
               (line.dishId ?? line.id) === dishId &&
-              (pour ? line.pour === pour : true),
+              line.pour === pour && line.status !== "sent",
           );
           const next = match
             ? current.flatMap((line) => {
@@ -254,7 +250,7 @@ export function useSharedTableCart(
                 if (line.quantity <= 1) return [];
                 return [{ ...line, quantity: line.quantity - 1 }];
               })
-            : applyQuantityDelta(current, dishId, -1);
+            : current;
           linesRef.current = next;
           return next;
         });

@@ -51,6 +51,8 @@ export function WaiterRequestDialog({
   recommendationHeading = "together",
   onAddRecommendation,
   actionsDisabled = false,
+  lineTitle,
+  translateName,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -65,7 +67,11 @@ export function WaiterRequestDialog({
   recommendationHeading?: UpsellHeading;
   onAddRecommendation: (dish: CrossSellDish) => void;
   actionsDisabled?: boolean;
+  lineTitle?: (line: CartLine) => string;
+  translateName?: (text: string) => string;
 }) {
+  const titleFor = (line: CartLine) =>
+    lineTitle?.(line) ?? dishLabel(line.name, locale);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="top-auto bottom-(--vv-bottom,0px) left-0 flex max-h-[min(40rem,calc(100dvh-var(--vv-bottom,0px)))] w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-t-2xl rounded-b-none p-0 sm:left-1/2 sm:max-w-md sm:-translate-x-1/2 sm:translate-y-0 sm:rounded-2xl">
@@ -80,7 +86,7 @@ export function WaiterRequestDialog({
                 <li key={line.id} className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="min-w-0">
                     <span className="font-medium">
-                      {line.quantity}× {dishLabel(line.name, locale)}
+                      {line.quantity}× {titleFor(line)}
                     </span>
                     {line.status === "sent" ? (
                       <span className="text-muted-foreground mt-0.5 block text-xs">
@@ -123,6 +129,7 @@ export function WaiterRequestDialog({
               items={recommendations}
               locale={locale}
               copy={copy}
+              translateName={translateName}
               onAdd={onAddRecommendation}
               disabled={actionsDisabled || sending}
             />

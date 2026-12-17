@@ -70,6 +70,37 @@ export type SuperAdminKpis = {
   ai_cost_usd: number;
   ai_monthly_projected_usd: number;
   ai_alert_count: number;
+  trialCount: number;
+  suspendedCount: number;
+};
+
+export type SuperAdminSiteStats = {
+  sessionsToday: number;
+  sessionsTotal: number;
+  viewsToday: number;
+  viewsTotal: number;
+  cartsToday: number;
+  cartsTotal: number;
+  dishDwellsToday: number;
+  categoryDwellsToday: number;
+  reviewCount: number;
+  reviewAvg: number | null;
+  aiCallsToday: number;
+};
+
+export type SuperAdminCmsInventory = {
+  restaurantId: string;
+  name: string;
+  slug: string | null;
+  hasLogo: boolean;
+  categoryCount: number;
+  dishCount: number;
+  tableCount: number;
+};
+
+export type SuperAdminLoadError = {
+  source: string;
+  message: string;
 };
 
 const NETWORK_RESTAURANT_SELECT =
@@ -79,43 +110,69 @@ const NETWORK_RESTAURANT_SELECT_BRAND =
 const NETWORK_RESTAURANT_SELECT_CORE =
   "id, name, slug, logo, logo_url, primary_color, secondary_color, bg_color, font, subscription_status, subscription_fee, valid_until, manager_email";
 
-async function fetchRestaurantRows(
-  supabase: { from: (table: string) => { select: (columns: string) => any } },
-) {
+type AnySupabase = {
+  from: (table: string) => {
+    select: (
+      columns: string,
+      options?: { count?: "exact"; head?: boolean },
+    ) => any;
+  };
+};
+
+async function fetchRestaurantRows(supabase: AnySupabase) {
   const full = await fetchAllRows(supabase, "restaurants", NETWORK_RESTAURANT_SELECT);
-  if (full.ok) return full.rows;
+  if (full.ok) return full;
   const brand = await fetchAllRows(
     supabase,
     "restaurants",
     NETWORK_RESTAURANT_SELECT_BRAND,
   );
-  if (brand.ok) return brand.rows;
-  const core = await fetchAllRows(
-    supabase,
-    "restaurants",
-    NETWORK_RESTAURANT_SELECT_CORE,
-  );
-  return core.rows;
+  if (brand.ok) return brand;
+  return fetchAllRows(supabase, "restaurants", NETWORK_RESTAURANT_SELECT_CORE);
 }
 
 async function fetchAllRows(
-  supabase: { from: (table: string) => { select: (columns: string) => any } },
+  supabase: AnySupabase,
   table: string,
   columns: string,
+  filter?: (query: any) => any,
 ) {
   const pageSize = 1000;
   const rows: Record<string, unknown>[] = [];
   for (let from = 0; from < 50_000; from += pageSize) {
-    const { data, error } = await supabase
-      .from(table)
-      .select(columns)
-      .range(from, from + pageSize - 1);
-    if (error) return { ok: false as const, rows: [] as Record<string, unknown>[] };
+    let query = supabase.from(table).select(columns);
+    if (filter) query = filter(query);
+    const { data, error } = await query.range(from, from + pageSize - 1);
+    if (error) {
+      return {
+        ok: false as const,
+        rows: [] as Record<string, unknown>[],
+        error: error.message || `${table} query failed`,
+      };
+    }
     const page = (data ?? []) as Record<string, unknown>[];
     rows.push(...page);
     if (page.length < pageSize) break;
   }
-  return { ok: true as const, rows };
+  return { ok: true as const, rows, error: null as string | null };
+}
+
+function startOfUtcDayIso(now = new Date()) {
+  return new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+  ).toISOString();
+}
+
+function pushError(
+  errors: SuperAdminLoadError[],
+  source: string,
+  message: string | null | undefined,
+) {
+  if (!message) return;
+  if (errors.some((row) => row.source === source && row.message === message)) {
+    return;
+  }
+  errors.push({ source, message });
 }
 
 function mergeById(groups: Record<string, unknown>[][]) {
@@ -547,6 +604,8 @@ export async function loadSuperAdminNetwork() {
 
   const sessionClient = await createSupabaseServerClient();
   const serviceClient = createSupabaseAdminClient();
+  const loadErrors: SuperAdminLoadError[] = [];
+  const dayStart = startOfUtcDayIso();
 
   const [
     sessionRestaurants,
@@ -567,65 +626,103 @@ export async function loadSuperAdminNetwork() {
     serviceHourly,
     sessionAiEvents,
     serviceAiEvents,
+    serviceIntent,
+    sessionIntent,
+    serviceReviews,
+    sessionReviews,
+    serviceTables,
+    serviceCategories,
+    serviceDishes,
   ] = await Promise.all([
-      fetchRestaurantRows(sessionClient),
-      fetchRestaurantRows(serviceClient),
-      fetchAllRows(sessionClient, "waiter_calls", "id, restaurant_id").then(
-        (result) => result.rows,
-      ),
-      fetchAllRows(serviceClient, "waiter_calls", "id, restaurant_id").then(
-        (result) => result.rows,
-      ),
-      fetchAllRows(sessionClient, "orders", "id, restaurant_id").then(
-        (result) => result.rows,
-      ),
-      fetchAllRows(serviceClient, "orders", "id, restaurant_id").then(
-        (result) => result.rows,
-      ),
-      fetchAiUsageTotals(sessionClient),
-      fetchAiUsageTotals(serviceClient),
-      fetchAiUsageModels(sessionClient),
-      fetchAiUsageModels(serviceClient),
-      fetchAllRows(
-        sessionClient,
-        "restaurant_ai_usage_today",
-        "restaurant_id, total_tokens",
-      ).then((result) => result.rows),
-      fetchAllRows(
-        serviceClient,
-        "restaurant_ai_usage_today",
-        "restaurant_id, total_tokens",
-      ).then((result) => result.rows),
-      fetchAllRows(
-        sessionClient,
-        "restaurant_ai_usage_week",
-        "restaurant_id, total_tokens",
-      ).then((result) => result.rows),
-      fetchAllRows(
-        serviceClient,
-        "restaurant_ai_usage_week",
-        "restaurant_id, total_tokens",
-      ).then((result) => result.rows),
-      fetchAllRows(
-        sessionClient,
-        "restaurant_ai_usage_hourly",
-        "hour, chat_calls, all_calls, chat_tokens, total_tokens",
-      ).then((result) => result.rows),
-      fetchAllRows(
-        serviceClient,
-        "restaurant_ai_usage_hourly",
-        "hour, chat_calls, all_calls, chat_tokens, total_tokens",
-      ).then((result) => result.rows),
-      fetchAiUsageEvents(sessionClient),
-      fetchAiUsageEvents(serviceClient),
-    ]);
+    fetchRestaurantRows(sessionClient),
+    fetchRestaurantRows(serviceClient),
+    fetchAllRows(sessionClient, "waiter_calls", "id, restaurant_id"),
+    fetchAllRows(serviceClient, "waiter_calls", "id, restaurant_id"),
+    fetchAllRows(sessionClient, "orders", "id, restaurant_id"),
+    fetchAllRows(serviceClient, "orders", "id, restaurant_id"),
+    fetchAiUsageTotals(sessionClient),
+    fetchAiUsageTotals(serviceClient),
+    fetchAiUsageModels(sessionClient),
+    fetchAiUsageModels(serviceClient),
+    fetchAllRows(
+      sessionClient,
+      "restaurant_ai_usage_today",
+      "restaurant_id, total_tokens",
+    ),
+    fetchAllRows(
+      serviceClient,
+      "restaurant_ai_usage_today",
+      "restaurant_id, total_tokens",
+    ),
+    fetchAllRows(
+      sessionClient,
+      "restaurant_ai_usage_week",
+      "restaurant_id, total_tokens",
+    ),
+    fetchAllRows(
+      serviceClient,
+      "restaurant_ai_usage_week",
+      "restaurant_id, total_tokens",
+    ),
+    fetchAllRows(
+      sessionClient,
+      "restaurant_ai_usage_hourly",
+      "hour, chat_calls, all_calls, chat_tokens, total_tokens",
+    ),
+    fetchAllRows(
+      serviceClient,
+      "restaurant_ai_usage_hourly",
+      "hour, chat_calls, all_calls, chat_tokens, total_tokens",
+    ),
+    fetchAiUsageEvents(sessionClient),
+    fetchAiUsageEvents(serviceClient),
+    fetchAllRows(
+      serviceClient,
+      "guest_intent_events",
+      "id, restaurant_id, event_type, created_at",
+    ),
+    fetchAllRows(
+      sessionClient,
+      "guest_intent_events",
+      "id, restaurant_id, event_type, created_at",
+    ),
+    fetchAllRows(serviceClient, "reviews", "id, restaurant_id, rating"),
+    fetchAllRows(sessionClient, "reviews", "id, restaurant_id, rating"),
+    fetchAllRows(serviceClient, "tables", "id, restaurant_id"),
+    fetchAllRows(serviceClient, "categories", "id, restaurant_id"),
+    fetchAllRows(serviceClient, "dishes", "id, restaurant_id, category_id"),
+  ]);
 
-  const restaurantRows = mergeById([sessionRestaurants, serviceRestaurants]);
+  pushError(loadErrors, "restaurants", serviceRestaurants.error || sessionRestaurants.error);
+  pushError(loadErrors, "waiter_calls", serviceCalls.error || sessionCalls.error);
+  pushError(loadErrors, "orders", serviceOrders.error || sessionOrders.error);
+  pushError(loadErrors, "guest_intent_events", serviceIntent.error || sessionIntent.error);
+  pushError(loadErrors, "reviews", serviceReviews.error || sessionReviews.error);
+  pushError(loadErrors, "tables", serviceTables.error);
+  pushError(loadErrors, "categories", serviceCategories.error);
+  pushError(loadErrors, "dishes", serviceDishes.error);
+  pushError(loadErrors, "restaurant_ai_usage_hourly", serviceHourly.error || sessionHourly.error);
+
+  let dishRows = serviceDishes.rows;
+  if (!serviceDishes.ok) {
+    const viaCategory = await fetchAllRows(
+      serviceClient,
+      "dishes",
+      "id, category_id",
+    );
+    pushError(loadErrors, "dishes", viaCategory.error);
+    if (viaCategory.ok) dishRows = viaCategory.rows;
+  }
+
+  const restaurantRows = mergeById([
+    sessionRestaurants.rows,
+    serviceRestaurants.rows,
+  ]);
   const callCounts = orderCountsByRestaurant(
-    mergeById([sessionCalls, serviceCalls]),
+    mergeById([sessionCalls.rows, serviceCalls.rows]),
   );
   const orderTableCounts = orderCountsByRestaurant(
-    mergeById([sessionOrders, serviceOrders]),
+    mergeById([sessionOrders.rows, serviceOrders.rows]),
   );
   const aiUsage = aiUsageByRestaurant(
     mergeByRestaurantId([sessionAiUsage, serviceAiUsage]),
@@ -634,13 +731,13 @@ export async function loadSuperAdminNetwork() {
     mergeModelRows([sessionAiModels, serviceAiModels]),
   );
   const todayTokens = tokenSumByRestaurant(
-    mergeByRestaurantId([sessionAiToday, serviceAiToday]),
+    mergeByRestaurantId([sessionAiToday.rows, serviceAiToday.rows]),
   );
   const weekTokens = tokenSumByRestaurant(
-    mergeByRestaurantId([sessionAiWeek, serviceAiWeek]),
+    mergeByRestaurantId([sessionAiWeek.rows, serviceAiWeek.rows]),
   );
   const hourly = fillHourlyBuckets(
-    serviceHourly.length ? serviceHourly : sessionHourly,
+    serviceHourly.rows.length ? serviceHourly.rows : sessionHourly.rows,
   );
   const usageEvents = serviceAiEvents.length ? serviceAiEvents : sessionAiEvents;
   const projections = projectionByRestaurant(usageEvents);
@@ -663,6 +760,10 @@ export async function loadSuperAdminNetwork() {
     .sort((a, b) => a.name.localeCompare(b.name));
 
   const active = restaurants.filter((row) => row.subscription_status === "active");
+  const trial = restaurants.filter((row) => row.subscription_status === "trial");
+  const suspended = restaurants.filter(
+    (row) => row.subscription_status === "suspended",
+  );
   const kpis: SuperAdminKpis = {
     totalRestaurants: restaurants.length,
     activeSubscribers: active.length,
@@ -678,7 +779,131 @@ export async function loadSuperAdminNetwork() {
       0,
     ),
     ai_alert_count: restaurants.filter((row) => row.ai_alert !== "ok").length,
+    trialCount: trial.length,
+    suspendedCount: suspended.length,
   };
 
-  return { restaurants, kpis, hourly };
+  const intentRows = mergeById([sessionIntent.rows, serviceIntent.rows]);
+  const siteStats = aggregateSiteStats(intentRows, dayStart, hourly);
+  const reviewRows = mergeById([sessionReviews.rows, serviceReviews.rows]);
+  const reviewAgg = aggregateReviews(reviewRows);
+  siteStats.reviewCount = reviewAgg.count;
+  siteStats.reviewAvg = reviewAgg.avg;
+
+  const categoryByRestaurant = countByRestaurantId(serviceCategories.rows);
+  const tableByRestaurant = countByRestaurantId(serviceTables.rows);
+  const dishByRestaurant = countDishesByRestaurant(
+    dishRows,
+    serviceCategories.rows,
+  );
+
+  const cmsInventory: SuperAdminCmsInventory[] = restaurants.map((row) => ({
+    restaurantId: row.id,
+    name: row.name,
+    slug: row.slug,
+    hasLogo: Boolean(row.logo || row.logo_url),
+    categoryCount: categoryByRestaurant.get(row.id) ?? 0,
+    dishCount: dishByRestaurant.get(row.id) ?? 0,
+    tableCount: tableByRestaurant.get(row.id) ?? 0,
+  }));
+
+  return { restaurants, kpis, hourly, siteStats, cmsInventory, loadErrors };
+}
+
+function aggregateSiteStats(
+  rows: Record<string, unknown>[],
+  dayStart: string,
+  hourly: SuperAdminHourlyBucket[],
+): SuperAdminSiteStats {
+  const dayMs = Date.parse(dayStart);
+  let sessionsToday = 0;
+  let sessionsTotal = 0;
+  let viewsToday = 0;
+  let viewsTotal = 0;
+  let cartsToday = 0;
+  let cartsTotal = 0;
+  let dishDwellsToday = 0;
+  let categoryDwellsToday = 0;
+
+  for (const row of rows) {
+    const type = String(row.event_type ?? "");
+    const created = row.created_at ? Date.parse(String(row.created_at)) : NaN;
+    const isToday = Number.isFinite(created) && created >= dayMs;
+    if (type === "session_start") {
+      sessionsTotal += 1;
+      if (isToday) sessionsToday += 1;
+    } else if (type === "view") {
+      viewsTotal += 1;
+      if (isToday) viewsToday += 1;
+    } else if (type === "cart_add") {
+      cartsTotal += 1;
+      if (isToday) cartsToday += 1;
+    } else if (type === "dish_dwell") {
+      if (isToday) dishDwellsToday += 1;
+    } else if (type === "category_dwell") {
+      if (isToday) categoryDwellsToday += 1;
+    }
+  }
+
+  return {
+    sessionsToday,
+    sessionsTotal,
+    viewsToday,
+    viewsTotal,
+    cartsToday,
+    cartsTotal,
+    dishDwellsToday,
+    categoryDwellsToday,
+    reviewCount: 0,
+    reviewAvg: null,
+    aiCallsToday: hourly.reduce((sum, row) => sum + (row.allCalls || 0), 0),
+  };
+}
+
+function aggregateReviews(rows: Record<string, unknown>[]) {
+  let count = 0;
+  let sum = 0;
+  for (const row of rows) {
+    const rating = Number(row.rating);
+    if (!Number.isFinite(rating)) continue;
+    count += 1;
+    sum += rating;
+  }
+  return {
+    count,
+    avg: count > 0 ? Math.round((sum / count) * 10) / 10 : null,
+  };
+}
+
+function countByRestaurantId(rows: Record<string, unknown>[]) {
+  const map = new Map<string, number>();
+  for (const row of rows) {
+    const id = String(row.restaurant_id ?? "");
+    if (!id) continue;
+    map.set(id, (map.get(id) ?? 0) + 1);
+  }
+  return map;
+}
+
+function countDishesByRestaurant(
+  dishes: Record<string, unknown>[],
+  categories: Record<string, unknown>[],
+) {
+  const categoryRestaurant = new Map<string, string>();
+  for (const row of categories) {
+    const categoryId = String(row.id ?? "");
+    const restaurantId = String(row.restaurant_id ?? "");
+    if (categoryId && restaurantId) {
+      categoryRestaurant.set(categoryId, restaurantId);
+    }
+  }
+  const map = new Map<string, number>();
+  for (const row of dishes) {
+    const direct = String(row.restaurant_id ?? "");
+    const viaCategory = categoryRestaurant.get(String(row.category_id ?? ""));
+    const restaurantId = direct || viaCategory || "";
+    if (!restaurantId) continue;
+    map.set(restaurantId, (map.get(restaurantId) ?? 0) + 1);
+  }
+  return map;
 }

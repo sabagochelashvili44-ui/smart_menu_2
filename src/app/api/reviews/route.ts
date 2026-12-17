@@ -5,6 +5,7 @@ import {
 } from "@/lib/public-api-guard";
 import { createSupabaseAdminClient } from "@/lib/supabaseAdmin";
 import { requireTenantApi } from "@/lib/tenant";
+import { serverErrorResponse } from "@/lib/http-error";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -50,7 +51,7 @@ export async function GET() {
     .limit(100);
 
   if (fallback.error) {
-    return NextResponse.json({ error: fallback.error.message }, { status: 500 });
+    return serverErrorResponse("reviews:list", fallback.error, "Could not load reviews.");
   }
 
   return NextResponse.json({
@@ -108,10 +109,7 @@ export async function POST(request: Request) {
   }
 
   if (result.error || !result.data) {
-    return NextResponse.json(
-      { error: result.error?.message ?? "Could not save review" },
-      { status: 500 },
-    );
+    return serverErrorResponse("reviews:create", result.error, "Could not save review");
   }
 
   return NextResponse.json({

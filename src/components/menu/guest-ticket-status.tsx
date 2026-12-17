@@ -19,7 +19,8 @@ export type GuestTicket = {
   stage: "sent" | "seen" | "ready" | "done";
 };
 
-const POLL_MS = 2000;
+// 5 s keeps the table in sync without hammering the API; hidden tabs skip polls.
+const POLL_MS = 5000;
 const DONE_HIDE_MS = 8000;
 
 function stageFromStatus(status: string): GuestTicket["stage"] {
@@ -141,6 +142,8 @@ export function GuestTicketStatus({
 
     void refresh();
     const timer = window.setInterval(() => {
+      // Hidden tabs skip polling; visibilitychange refreshes on return.
+      if (document.visibilityState === "hidden") return;
       void refresh();
     }, POLL_MS);
     const onVisible = () => {

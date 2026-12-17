@@ -5,7 +5,11 @@ export type WaiterStreamHandlers = {
 type WaiterStreamState = {
   full: string;
   failed: boolean;
+  done: boolean;
+  code?: string;
+  resolvedDishIds?: string[];
   availableIds?: string[];
+  conversationState?: unknown;
 };
 
 function asAvailableIds(value: unknown) {
@@ -28,15 +32,25 @@ function parseSseEvent(
       result?: string;
       error?: string;
       done?: boolean;
+      code?: string;
+      resolvedDishIds?: unknown;
       availableIds?: unknown;
+      conversationState?: unknown;
     };
+    if (state.failed) return;
     if (json.error) {
       state.failed = true;
+      state.code = json.code;
       return;
     }
+    if (json.done === true) state.done = true;
+    if (Array.isArray(json.resolvedDishIds)) state.resolvedDishIds = asAvailableIds(json.resolvedDishIds);
     const availableIds = asAvailableIds(json.availableIds);
     if (availableIds !== undefined) {
       state.availableIds = availableIds;
+    }
+    if (json.conversationState) {
+      state.conversationState = json.conversationState;
     }
     if (json.text) {
       state.failed = false;
@@ -62,7 +76,7 @@ export async function readAiWaiterReply(
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
-    const state: WaiterStreamState = { full: "", failed: false };
+    const state: WaiterStreamState = { full: "", failed: false, done: false };
     while (true) {
       const { done, value } = await reader.read();
       if (done) {
@@ -83,9 +97,12 @@ export async function readAiWaiterReply(
     }
     const result = state.full.trim();
     return {
-      ok: Boolean(result) && !state.failed && res.ok,
+      ok: Boolean(result) && state.done && !state.failed && res.ok,
       result,
+      code: state.code,
+      resolvedDishIds: state.resolvedDishIds,
       availableIds: state.availableIds,
+      conversationState: state.conversationState,
     };
   }
 
@@ -93,16 +110,21 @@ export async function readAiWaiterReply(
     result?: string;
     message?: string;
     error?: string;
+    code?: string;
+    resolvedDishIds?: unknown;
     availableIds?: unknown;
+    conversationState?: unknown;
   } | null;
   const result = json?.result?.trim() || json?.message?.trim() || "";
   if (!res.ok || json?.error || !result) {
-    return { ok: false, result: "", availableIds: asAvailableIds(json?.availableIds) };
+    return { ok: false, result: "", code: json?.code, availableIds: asAvailableIds(json?.availableIds) };
   }
   handlers.onDelta?.(result);
   return {
     ok: true,
     result,
+    resolvedDishIds: asAvailableIds(json?.resolvedDishIds),
     availableIds: asAvailableIds(json?.availableIds),
+    conversationState: json?.conversationState,
   };
 }

@@ -32,19 +32,15 @@ function normalizeEmail(value: string | null | undefined) {
   return (value ?? "").trim().toLowerCase();
 }
 
+/**
+ * Only the verified auth email may link a user to a restaurant.
+ * `user_metadata` is writable by the user (`auth.updateUser({ data })`) and
+ * identity data can come from other providers, so neither is trusted here.
+ */
 function emailsForUser(user: User) {
-  const metadata = user.user_metadata as { email?: string } | undefined;
-  const fromIdentities = (user.identities ?? []).map((identity) => {
-    const data = identity.identity_data as { email?: string } | undefined;
-    return data?.email;
-  });
-  return [
-    ...new Set(
-      [user.email, metadata?.email, ...fromIdentities]
-        .map((value) => normalizeEmail(value))
-        .filter(Boolean),
-    ),
-  ];
+  const email = normalizeEmail(user.email);
+  if (!email || !user.email_confirmed_at) return [] as string[];
+  return [email];
 }
 
 async function loadRestaurantsByIds(ids: string[]) {
@@ -402,17 +398,12 @@ export const requireTenantRestaurant = cache(async () => {
     const user = await getSessionUser();
     if (!user) return emptyTenantAccess();
 
-    let isSuperAdmin = false;
-    try {
-      isSuperAdmin = await isSuperAdminUser(user);
-    } catch {
-      isSuperAdmin = false;
-    }
+    const memberAccess = restaurantForAccess(user, false);
+    const isSuperAdmin = await isSuperAdminUser(user).catch(() => false);
 
-    const { restaurant, restaurants, viewingAs } = await restaurantForAccess(
-      user,
-      isSuperAdmin,
-    );
+    const { restaurant, restaurants, viewingAs } = isSuperAdmin
+      ? await restaurantForAccess(user, true)
+      : await memberAccess;
     const staffRole = restaurant
       ? await resolveStaffRole({
           email: user.email,
@@ -538,8 +529,9 @@ export async function clearTenantSession() {
 
 async function loadRestaurantById(id: string) {
   if (!RESTAURANT_ID_RE.test(id)) return null;
-  try {
-    const supabase = createSupabaseAdminClient();
+  const selectCore =
+    "id, name, slug, logo, logo_url, primary_color, secondary_color, bg_color, font, subscription_status, manager_email";
+  async function fromClient(supabase: ReturnType<typeof createSupabaseAdminClient>) {
     const branded = await supabase
       .from("restaurants")
       .select(RESTAURANT_BRAND_SELECT)
@@ -550,15 +542,24 @@ async function loadRestaurantById(id: string) {
     }
     const fallback = await supabase
       .from("restaurants")
-      .select(
-        "id, name, slug, logo, logo_url, primary_color, secondary_color, bg_color, font, subscription_status, manager_email",
-      )
+      .select(selectCore)
       .eq("id", id)
       .maybeSingle();
     if (fallback.error || !fallback.data) return null;
     return fallback.data as AdminRestaurant;
+  }
+  try {
+    const { createSupabaseServerClient } = await import("@/lib/supabase/server");
+    const session = await createSupabaseServerClient();
+    const viaSession = await fromClient(session);
+    if (viaSession) return viaSession;
+    return await fromClient(createSupabaseAdminClient());
   } catch {
-    return null;
+    try {
+      return await fromClient(createSupabaseAdminClient());
+    } catch {
+      return null;
+    }
   }
 }
 

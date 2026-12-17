@@ -70,11 +70,13 @@ export function AdminLanguageSwitcher() {
   const { locale, setLocale, t } = useAdminLocale();
 
   return (
-    <label className="flex items-center gap-2 text-sm">
-      <span className="text-muted-foreground hidden sm:inline">{t.language}</span>
+    <label className="auth-lang flex items-center gap-2 text-sm">
+      <span className="auth-lang-label text-muted-foreground hidden sm:inline">
+        {t.language}
+      </span>
       <select
         aria-label={t.language}
-        className="border-input bg-background h-8 rounded-lg border px-2 text-sm font-medium"
+        className="auth-lang-select border-input bg-background text-foreground h-9 rounded-lg border px-2.5 text-sm font-medium outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
         value={locale}
         onChange={(event) => setLocale(event.target.value as AdminLocale)}
       >

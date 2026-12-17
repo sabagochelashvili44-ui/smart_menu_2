@@ -279,6 +279,45 @@ export async function saveDishRecipe(
   return resolved;
 }
 
+export async function saveImportedRecipes(
+  supabase: SupabaseClient,
+  restaurantId: string,
+  dishes: Array<{ dishId: string; lines: RecipeInputLine[] }>,
+) {
+  const withLines = dishes.filter((row) => normalizeRecipeInput(row.lines).length);
+  if (!withLines.length) return;
+
+  const catalog = await loadRestaurantIngredients(supabase, restaurantId);
+  const recipeRows: Array<{
+    dish_id: string;
+    ingredient_id: string;
+    quantity: number;
+  }> = [];
+
+  for (const dish of withLines) {
+    for (const line of normalizeRecipeInput(dish.lines)) {
+      const ingredient = await upsertIngredient(
+        supabase,
+        restaurantId,
+        catalog,
+        line,
+      );
+      if (!ingredient) continue;
+      recipeRows.push({
+        dish_id: dish.dishId,
+        ingredient_id: ingredient.id,
+        quantity: line.quantity,
+      });
+    }
+  }
+
+  if (!recipeRows.length) return;
+  const inserted = await supabase.from("dish_recipes").insert(recipeRows);
+  if (inserted.error && !isMissingRecipeTable(inserted.error.message)) {
+    throw new Error(inserted.error.message);
+  }
+}
+
 export function isMissingRecipeSchema(error: { message: string } | null) {
   return Boolean(error && isMissingRecipeTable(error.message));
 }

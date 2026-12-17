@@ -5,7 +5,14 @@ import type { StaffRole } from "@/lib/staff-role-shared";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+
+function linkIsCurrent(pathname: string, href: string) {
+  if (href === "/admin") {
+    return pathname === "/admin" || pathname === "/admin/overview";
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 const links = [
   {
@@ -69,6 +76,11 @@ export function AdminNav({
 }) {
   const pathname = usePathname();
   const { t } = useAdminLocale();
+  const [clickedHref, setClickedHref] = useState<string | null>(null);
+  const pendingHref =
+    clickedHref && !linkIsCurrent(pathname, clickedHref) ? clickedHref : null;
+  const isSuperAdminPage =
+    pathname === "/admin/super-admin" || pathname.startsWith("/admin/super-admin/");
 
   const items = useMemo(
     () =>
@@ -81,24 +93,41 @@ export function AdminNav({
     [showRestaurantTabs, showSuperAdmin, staffRole],
   );
 
+  // Super-admin dashboard has its own chrome; hide the single redundant tab.
+  if (isSuperAdminPage && !showRestaurantTabs) {
+    return null;
+  }
+
   return (
-    <nav className="flex flex-wrap gap-2 border-b border-secondary/30 pb-4 print:hidden">
+    <nav
+      className={cn(
+        "flex flex-wrap gap-2 print:hidden",
+        isSuperAdminPage
+          ? "rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm"
+          : "border-b border-secondary/30 pb-4",
+      )}
+    >
       {items.map((link) => {
-        const active =
-          link.href === "/admin"
-            ? pathname === "/admin" || pathname === "/admin/overview"
-            : pathname === link.href || pathname.startsWith(`${link.href}/`);
+        const active = pendingHref
+          ? pendingHref === link.href
+          : linkIsCurrent(pathname, link.href);
 
         return (
           <Link
             key={link.href}
             href={link.href}
             prefetch
+            onClick={() => setClickedHref(link.href)}
+            aria-current={active ? "page" : undefined}
             className={cn(
               "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
-              active
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              isSuperAdminPage
+                ? active
+                  ? "bg-[#2563eb] text-white shadow-sm"
+                  : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                : active
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
             {t[link.key]}

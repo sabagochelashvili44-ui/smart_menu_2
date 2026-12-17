@@ -68,7 +68,7 @@ export function ServiceFeedbackDialog({
   }
 
   async function persistReview(stars: number, note: string) {
-    await fetch("/api/reviews", {
+    const res = await fetch("/api/reviews", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -79,6 +79,8 @@ export function ServiceFeedbackDialog({
         feedback: note.trim() || "—",
       }),
     });
+    // A lost review must not look saved: the guest gets the error and can retry.
+    if (!res.ok) throw new Error(`review ${res.status}`);
   }
 
   async function submitFeedback() {

@@ -136,17 +136,17 @@ export function MenuReadingSection({
             {t.menuReadingHint}
           </p>
           <div className="grid gap-3 sm:grid-cols-3">
-            <div>
+            <div className="bg-muted/60 rounded-lg px-3 py-2.5">
               <p className="text-muted-foreground text-xs">{t.menuReadingSessions}</p>
-              <p className="text-lg font-semibold tabular-nums">{report.sessionCount}</p>
+              <p className="text-2xl font-semibold tabular-nums">{report.sessionCount}</p>
             </div>
-            <div>
+            <div className="bg-muted/60 rounded-lg px-3 py-2.5">
               <p className="text-muted-foreground text-xs">{t.opsDecision}</p>
-              <p className="text-lg font-semibold tabular-nums">{decision}</p>
+              <p className="text-2xl font-semibold tabular-nums">{decision}</p>
             </div>
-            <div>
+            <div className="bg-muted/60 rounded-lg px-3 py-2.5">
               <p className="text-muted-foreground text-xs">{t.opsStuck}</p>
-              <p className="text-lg font-semibold">
+              <p className="truncate text-2xl font-semibold">
                 {report.stuckCategory
                   ? categoryLabel(report.stuckCategory, locale)
                   : "—"}
@@ -159,6 +159,9 @@ export function MenuReadingSection({
       <Card>
         <CardHeader>
           <CardTitle>{t.menuReadingHeat}</CardTitle>
+          <p className="text-muted-foreground text-sm leading-relaxed">
+            {t.menuReadingHeatHint}
+          </p>
         </CardHeader>
         <CardContent>
           {report.heat.every((row) => row.looks === 0 && row.totalSeconds === 0) ? (
@@ -193,6 +196,9 @@ export function MenuReadingSection({
       <Card>
         <CardHeader>
           <CardTitle>{t.menuReadingPath}</CardTitle>
+          <p className="text-muted-foreground text-sm leading-relaxed">
+            {t.menuReadingPathHint}
+          </p>
         </CardHeader>
         <CardContent>
           {report.path.length === 0 ? (

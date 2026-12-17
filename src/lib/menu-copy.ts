@@ -120,6 +120,14 @@ const ALLERGENS: Record<string, Record<MenuLocale, string>> = {
   eggs: { ka: "კვერცხი", en: "eggs", ru: "яйца" },
   "კვერცხი": { ka: "კვერცხი", en: "eggs", ru: "яйца" },
   nuts: { ka: "თხილეული", en: "tree nuts", ru: "орехи" },
+  "თხილეული": { ka: "თხილეული", en: "tree nuts", ru: "орехи" },
+  "რძის პროდუქტები": { ka: "რძის პროდუქტები", en: "dairy", ru: "молочные продукты" },
+  "სოია": { ka: "სოია", en: "soy", ru: "соя" },
+  "სეზამი": { ka: "სეზამი", en: "sesame", ru: "кунжут" },
+  "მდოგვი": { ka: "მდოგვი", en: "mustard", ru: "горчица" },
+  "მოლუსკები": { ka: "მოლუსკები", en: "mollusks", ru: "моллюски" },
+  "კიბოსნაირები": { ka: "კიბოსნაირები", en: "crustaceans", ru: "ракообразные" },
+  "თევზი": { ka: "თევზი", en: "fish", ru: "рыба" },
   "თხილეული და კაკლოვნები (ნიგოზი)": {
     ka: "თხილეული და კაკლოვნები (ნიგოზი)",
     en: "tree nuts (walnuts)",
@@ -476,7 +484,7 @@ export const ui = {
     thinking: "Thinking…",
     sendChat: "Send",
     apiError:
-      "შეფ-ასისტენტი ამჟამად მიუწვდომელია. გთხოვთ სცადოთ ოდნავ მოგვიანებით.",
+      "The Chef Assistant is unavailable right now. Please try again.",
     vegetarian: "🌱 Suggest fasting / vegetarian",
     wine: "🍷 What wine pairs with khinkali?",
     spicy: "🌶️ What's most popular?",
@@ -658,7 +666,7 @@ export const ui = {
     thinking: "Думаю…",
     sendChat: "Отправить",
     apiError:
-      "შეფ-ასისტენტი ამჟამად მიუწვდომელია. გთხოვთ სცადოთ ოდნავ მოგვიანებით.",
+      "Шеф-помощник сейчас недоступен. Пожалуйста, попробуйте ещё раз.",
     vegetarian: "🌱 Постный / вегетарианский",
     wine: "🍷 Какое вино к хинкали?",
     spicy: "🌶️ Что самое популярное?",
@@ -886,6 +894,19 @@ export function dishNameFromFields(
     storedLocaleText(locale, dish.name_en, dish.name_ru) ||
     dishLabel(dish.name, locale)
   );
+}
+
+/** Guest-visible dish title. Stored translations win, then the static dictionary, then a live overlay. */
+export function guestFacingDishName(
+  dish: { name: string; name_en?: string | null; name_ru?: string | null },
+  locale: MenuLocale,
+  translate?: (text: string) => string,
+) {
+  const stored = storedLocaleText(locale, dish.name_en, dish.name_ru);
+  if (stored) return stored;
+  const labeled = dishLabel(dish.name, locale);
+  if (locale === "ka" || labeled !== dish.name) return labeled;
+  return translate ? translate(dish.name) : dish.name;
 }
 
 export function dishDescriptionFromFields(

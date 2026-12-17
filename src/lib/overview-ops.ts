@@ -239,21 +239,39 @@ export type OverviewReviewRow = {
   created_at: string;
 };
 
-export function reviewsForLane(
-  reviews: OverviewReviewRow[],
-  laneCalls: WaiterCallMetric[],
-) {
+function tableKeys(calls: WaiterCallMetric[]) {
   const tables = new Set<string>();
-  for (const call of laneCalls) {
+  for (const call of calls) {
     if (call.table_id) tables.add(`id:${call.table_id}`);
     const number = String(call.table_number ?? "").trim();
     if (number) tables.add(`n:${number}`);
   }
-  if (!tables.size) return [];
+  return tables;
+}
+
+function reviewOnTables(review: OverviewReviewRow, tables: Set<string>) {
+  return Boolean(
+    (review.tableId && tables.has(`id:${review.tableId}`)) ||
+      (review.tableNumber && tables.has(`n:${review.tableNumber}`)),
+  );
+}
+
+/**
+ * A review belongs to the lane(s) its table ordered from. A review from a
+ * table with no order in the window (or without a table) still has to be
+ * visible somewhere, so it falls back to the lane marked `fallback`.
+ */
+export function reviewsForLane(
+  reviews: OverviewReviewRow[],
+  laneCalls: WaiterCallMetric[],
+  options: { allSaleCalls?: WaiterCallMetric[]; fallback?: boolean } = {},
+) {
+  const laneTables = tableKeys(laneCalls);
+  const anyTables = tableKeys(options.allSaleCalls ?? laneCalls);
   return reviews.filter((review) => {
-    if (review.tableId && tables.has(`id:${review.tableId}`)) return true;
-    if (review.tableNumber && tables.has(`n:${review.tableNumber}`)) return true;
-    return !review.tableId && !review.tableNumber;
+    if (reviewOnTables(review, laneTables)) return true;
+    if (reviewOnTables(review, anyTables)) return false;
+    return options.fallback ?? true;
   });
 }
 

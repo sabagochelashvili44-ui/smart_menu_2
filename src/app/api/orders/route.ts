@@ -1,5 +1,7 @@
 import { createSupabaseAdminClient } from "@/lib/supabaseAdmin";
 import { requireTenantApi } from "@/lib/tenant";
+import { parseDrinkPour, type DrinkPour } from "@/lib/menu-lane";
+import { serverErrorResponse } from "@/lib/http-error";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -9,6 +11,7 @@ export type OrderItemJson = {
   name: string;
   quantity: number;
   unit_price: number;
+  pour?: DrinkPour;
 };
 
 function toItemsJson(raw: unknown): OrderItemJson[] {
@@ -17,11 +20,13 @@ function toItemsJson(raw: unknown): OrderItemJson[] {
   return raw
     .map((item) => {
       const row = item as Record<string, unknown>;
+      const pour = parseDrinkPour(row.pour);
       return {
         dish_id: String(row.dish_id ?? ""),
         name: String(row.name ?? "Item"),
         quantity: Number(row.quantity) || 0,
         unit_price: Number(row.unit_price) || 0,
+        ...(pour ? { pour } : {}),
       };
     })
     .filter((item) => item.quantity > 0);
@@ -50,7 +55,7 @@ export async function GET(request: Request) {
 
   const { data, error } = await query;
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return serverErrorResponse("orders:list", error, "Could not load orders.");
   }
 
   const orders = (data ?? []).map((order) => ({

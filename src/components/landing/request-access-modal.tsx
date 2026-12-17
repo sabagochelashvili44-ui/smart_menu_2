@@ -11,6 +11,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useLandingLocale } from "@/components/landing/landing-locale";
+import { landingAccessT } from "@/lib/landing-access-i18n";
 import { cn } from "@/lib/utils";
 
 type RequestAccessModalProps = {
@@ -20,10 +22,15 @@ type RequestAccessModalProps = {
 
 type FormStatus = "idle" | "submitting" | "sent" | "error";
 
+const fieldClass =
+  "h-10 border-[#f3ebe0]/18 bg-[#f3ebe0]/06 text-[#f6e7c1] placeholder:text-[#f3ebe0]/35 focus-visible:border-[#f6e7c1]/50 focus-visible:ring-[#f6e7c1]/20";
+
 export function RequestAccessModal({
   open,
   onOpenChange,
 }: RequestAccessModalProps) {
+  const { locale } = useLandingLocale();
+  const copy = landingAccessT(locale);
   const [status, setStatus] = useState<FormStatus>("idle");
   const [error, setError] = useState<string | null>(null);
 
@@ -50,13 +57,13 @@ export function RequestAccessModal({
         error?: string;
       } | null;
       if (!response.ok) {
-        throw new Error(payload?.error || "Could not send your request.");
+        throw new Error(payload?.error || copy.errorGeneric);
       }
       setStatus("sent");
       form.reset();
     } catch (err) {
       setStatus("error");
-      setError(err instanceof Error ? err.message : "Could not send your request.");
+      setError(err instanceof Error ? err.message : copy.errorGeneric);
     }
   }
 
@@ -72,29 +79,28 @@ export function RequestAccessModal({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         className={cn(
-          "max-w-md border border-white/10 bg-[#0c0d10]/95 text-white shadow-[0_24px_80px_rgba(0,0,0,0.55)] ring-0 backdrop-blur-xl sm:max-w-md",
+          "max-h-[min(90dvh,40rem)] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto border border-[#f3ebe0]/12 bg-[#120e0d]/96 p-4 text-[#f6e7c1] shadow-[0_24px_80px_rgba(0,0,0,0.55)] ring-0 backdrop-blur-xl sm:w-full sm:p-6",
         )}
         overlayClassName="bg-black/60 supports-backdrop-filter:backdrop-blur-md"
       >
         <DialogHeader>
-          <DialogTitle className="text-lg font-semibold tracking-[-0.02em] text-white">
-            Request access
+          <DialogTitle className="text-lg font-semibold tracking-[-0.02em] text-[#f6e7c1]">
+            {copy.title}
           </DialogTitle>
-          <DialogDescription className="text-sm text-white/60">
-            Altatab is invitation-only for restaurants. Tell us about your venue
-            and we&apos;ll follow up with membership details.
+          <DialogDescription className="text-sm text-[#f3ebe0]/62">
+            {copy.body}
           </DialogDescription>
         </DialogHeader>
 
         {status === "sent" ? (
-          <div className="rounded-xl border border-cyan-400/20 bg-cyan-400/10 px-4 py-5 text-sm leading-relaxed text-white/90">
-            Thanks — your request was sent. Our team will reach out shortly.
+          <div className="rounded-xl border border-[#f6e7c1]/20 bg-[#f6e7c1]/10 px-4 py-5 text-sm leading-relaxed text-[#f3ebe0]/90">
+            {copy.success}
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="grid gap-4">
             <div className="grid gap-1.5">
-              <Label htmlFor="access-name" className="text-white/80">
-                Full name
+              <Label htmlFor="access-name" className="text-[#f3ebe0]/80">
+                {copy.nameLabel}
               </Label>
               <Input
                 id="access-name"
@@ -102,13 +108,13 @@ export function RequestAccessModal({
                 required
                 autoComplete="name"
                 disabled={status === "submitting"}
-                className="h-10 border-white/15 bg-white/5 text-white placeholder:text-white/35 focus-visible:border-cyan-400/50 focus-visible:ring-cyan-400/25"
-                placeholder="Alex Rivera"
+                className={fieldClass}
+                placeholder={copy.namePlaceholder}
               />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="access-email" className="text-white/80">
-                Work email
+              <Label htmlFor="access-email" className="text-[#f3ebe0]/80">
+                {copy.emailLabel}
               </Label>
               <Input
                 id="access-email"
@@ -117,48 +123,53 @@ export function RequestAccessModal({
                 required
                 autoComplete="email"
                 disabled={status === "submitting"}
-                className="h-10 border-white/15 bg-white/5 text-white placeholder:text-white/35 focus-visible:border-cyan-400/50 focus-visible:ring-cyan-400/25"
-                placeholder="you@restaurant.com"
+                className={fieldClass}
+                placeholder={copy.emailPlaceholder}
               />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="access-restaurant" className="text-white/80">
-                Restaurant / group
+              <Label htmlFor="access-restaurant" className="text-[#f3ebe0]/80">
+                {copy.restaurantLabel}
               </Label>
               <Input
                 id="access-restaurant"
                 name="restaurant"
                 required
                 disabled={status === "submitting"}
-                className="h-10 border-white/15 bg-white/5 text-white placeholder:text-white/35 focus-visible:border-cyan-400/50 focus-visible:ring-cyan-400/25"
-                placeholder="Aurora Bistro"
+                className={fieldClass}
+                placeholder={copy.restaurantPlaceholder}
               />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="access-note" className="text-white/80">
-                Notes{" "}
-                <span className="font-normal text-white/40">(optional)</span>
+              <Label htmlFor="access-note" className="text-[#f3ebe0]/80">
+                {copy.noteLabel}{" "}
+                <span className="font-normal text-[#f3ebe0]/40">
+                  {copy.noteOptional}
+                </span>
               </Label>
               <Textarea
                 id="access-note"
                 name="note"
                 rows={3}
                 disabled={status === "submitting"}
-                className="min-h-20 border-white/15 bg-white/5 text-white placeholder:text-white/35 focus-visible:border-cyan-400/50 focus-visible:ring-cyan-400/25"
-                placeholder="Locations, timeline, or questions…"
+                className={cn(
+                  "min-h-20",
+                  fieldClass.replace("h-10 ", ""),
+                )}
+                placeholder={copy.notePlaceholder}
               />
             </div>
             {error ? (
-              <p className="text-sm text-red-300" role="alert">
+              <p className="text-sm text-[#f0b4a8]" role="alert">
                 {error}
               </p>
             ) : null}
             <button
               type="submit"
               disabled={status === "submitting"}
-              className="mt-1 inline-flex h-11 items-center justify-center rounded-xl bg-cyan-400 px-4 text-sm font-semibold text-[#041016] transition hover:bg-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-1 inline-flex h-11 items-center justify-center rounded-xl bg-[#f6e7c1] px-4 text-sm font-semibold text-[#3a0a0a] transition hover:bg-[#ebe3d4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f6e7c1]/50 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {status === "submitting" ? "Sending…" : "Submit request"}
+              {status === "submitting" ? copy.submitting : copy.submit}
             </button>
           </form>
         )}

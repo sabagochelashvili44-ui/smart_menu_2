@@ -77,9 +77,18 @@ function laneSnapshot(
     from,
     to,
   );
+  const otherLane: OverviewLane = lane === "food" ? "bar" : "food";
   const reviews = reviewsForLane(
     computeTodayReviews(context.reviews, context.waiterCalls, from, to),
     laneCalls,
+    {
+      allSaleCalls: [
+        ...laneCalls,
+        ...callsForLane(context.waiterCalls, context.dishes, categories, otherLane),
+      ],
+      // Reviews from tables that ordered nothing show on the default tab.
+      fallback: lane === "food",
+    },
   );
   const pending = countPendingBreakdown(laneCalls, from, to);
   return {

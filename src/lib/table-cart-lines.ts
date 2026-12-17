@@ -88,6 +88,7 @@ export function applyCartMutation(
     );
     if (draft) {
       draft.quantity = Math.min(MAX_QTY, draft.quantity + 1);
+      draft.unit_price = Math.max(0, Number(mutation.unit_price) || 0);
       return next;
     }
     if (next.length >= MAX_LINES) return next;
@@ -112,14 +113,14 @@ export function applyCartMutation(
         (line) =>
           line.status === "draft" &&
           line.dish_id === dishId &&
-          (pour ? line.pour === pour : true) &&
+          line.pour === pour &&
           noteOf(line) === "",
       ) ??
       next.find(
         (line) =>
           line.status === "draft" &&
           line.dish_id === dishId &&
-          (pour ? line.pour === pour : true),
+          line.pour === pour,
       );
     if (!draft) return next;
     if (draft.quantity <= 1) {
@@ -174,6 +175,7 @@ export function markDraftsSent(
     quantity: number;
     unit_price: number;
     note?: string;
+    pour?: DrinkPour;
   }>,
   batch: number,
 ): TableCartLine[] {
@@ -184,6 +186,7 @@ export function markDraftsSent(
       (item) =>
         !item.used &&
         item.dish_id === line.dish_id &&
+        (!line.pour || item.pour === line.pour) &&
         (item.note ?? "") === (line.note ?? "") &&
         item.quantity === line.quantity,
     );
@@ -193,6 +196,7 @@ export function markDraftsSent(
       ...line,
       name: match.name,
       unit_price: match.unit_price,
+      pour: match.pour,
       status: "sent",
       batch,
     };

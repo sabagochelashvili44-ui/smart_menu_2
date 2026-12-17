@@ -2,6 +2,7 @@
  * Local chef-chat scenario suite (≥100). No Gemini calls — cost paths stay $0.
  * Run: npx tsx --tsconfig tsconfig.json scripts/chef-chat-scenarios.ts
  */
+import { buildDishRefCodec } from "../src/lib/chef-dish-refs";
 import {
   buildCacheableChefSystemPrompt,
   buildChefTurnPrompt,
@@ -10,9 +11,14 @@ import {
   type AssistantDish,
 } from "../src/lib/ai-assistant";
 import {
+  buildLocalChefConstraintReply,
+  buildLocalChefBudgetMenuReply,
+  buildLocalChefPlanDrinkReply,
   buildLocalChefFactReply,
   buildLocalChefRecommendReply,
+  buildLocalChefPairingReply,
   detectChefFactKind,
+  drinkForDishSubject,
   matchNamedDishForFact,
 } from "../src/lib/chef-local-facts";
 import {
@@ -26,6 +32,7 @@ import {
   menuHasDrink,
   menuHasKids,
   menuHasKhinkali,
+  isNotOnMenuReply,
   pairingLine,
   parseChefReply,
   pickQuizDishes,
@@ -42,6 +49,8 @@ import {
   emptyDietFilter,
   inferDietFromText,
 } from "../src/lib/guest-diet";
+import { partySizeFromText } from "../src/lib/chef-constraints";
+import { emptyChefConversationState } from "../src/lib/chef-chat-state";
 import { readAiWaiterReply } from "../src/lib/ai-waiter-client";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -335,15 +344,14 @@ function add(id: string, name: string, run: () => void) {
 // ─── Routing ───────────────────────────────────────────────────────────────
 const flashMsgs = [
   "მირჩიე სამარხვო ან ვეგეტარიანული კერძები, რომლებიც ახლა მენიუშია.",
-  "რა არის დღეს ყველაზე პოპულარული კერძები მენიუში?",
   "მირჩიეთ სწრაფი ლანჩი",
   "რომელია ტოპ 3 ბესტსელერი?",
-  "რა ღვინო შევუხამო ხინკალს?",
   "სხვა რამე მირჩიე",
   "recommend something hearty",
   "посоветуй блюда",
-  "what's good tonight?",
   "მირჩიე დესერტი",
+  "dinner for two please",
+  "lunch under 25 gel please",
 ];
 flashMsgs.forEach((m, i) =>
   add(`route-flash-${i + 1}`, `route flash: ${m.slice(0, 40)}`, () => {
@@ -369,8 +377,8 @@ liteMsgs.forEach((m, i) =>
   }),
 );
 
-add("route-ambiguous-hello", "greeting stays flash", () => {
-  eq(routeChefModel("გამარჯობა"), "flash", "route");
+add("route-ambiguous-hello", "greeting uses cheaper lite until local/open intent", () => {
+  eq(routeChefModel("გამარჯობა"), "lite", "route");
 });
 
 // ─── Scrub / leak ──────────────────────────────────────────────────────────
@@ -549,6 +557,18 @@ factCases.forEach((c) =>
     excludes(reply, /CART &/i, "no cart");
   }),
 );
+
+for (const [key, message] of [
+  ["partial-name", "ხინკალი გაქვთ?"],
+  ["category-ask", "რა ძირითადი კერძი გაქვთ?"],
+  ["personal-allergy", "თხილზე ალერგია მაქვს, რა ძირითადი კერძი შემიძლია?"],
+  ["personal-allergy-en", "I'm allergic to nuts, what main can I have?"],
+] as const) {
+  add(`fact-no-false-missing-${key}`, `no "not on menu" for: ${message}`, () => {
+    const reply = buildLocalChefFactReply({ message, dishes: menu, locale: "ka" }) ?? "";
+    eq(/ვერ მოიძებნა|can't find|нет позиции/i.test(reply), false, reply.slice(0, 80));
+  });
+}
 
 add("fact-fee-included", "price fact mentions service fee", () => {
   const reply = buildLocalChefFactReply({
@@ -737,6 +757,17 @@ add("focus-skips-unavailable", "focus never picks sold out", () => {
   );
 });
 
+add("dish-refs-roundtrip", "short prompt refs expand back to UUIDs", () => {
+  const a = "a1b2c3d4-0000-4000-8000-000000000001";
+  const b = "a1b2c3ff-0000-4000-8000-000000000002";
+  const refs = buildDishRefCodec([a, b]);
+  const prompt = refs.compress(`[id:${a}] x\npairs_with: y [id:${b}]`);
+  eq(prompt.includes(a), false, "uuid removed from prompt");
+  const reply = refs.expand(`გირჩევთ.\nDISH_IDS: ${prompt.match(/\[id:([0-9a-f]+)\]/)![1]}, ${prompt.match(/y \[id:([0-9a-f]+)\]/)![1]}`);
+  eq(reply.endsWith(`DISH_IDS: ${a},${b}`), true, "ids expanded");
+  eq(refs.expand("ok\nDISH_IDS: none").endsWith("none"), true, "none kept");
+});
+
 add("focus-prior-ids", "focus keeps prior history ids first", () => {
   const focused = pickFocusedDishes(menu, "სხვა", [ID.lobio]);
   eq(focused[0]?.id, ID.lobio, "prior first");
@@ -849,9 +880,9 @@ add("from-ids-limit", "dishesFromIds limit 2", () => {
 });
 
 // ─── Prompts / cost invariants (static) ────────────────────────────────────
-add("ttl-4h", "menu cache TTL is 4h", () => {
+add("ttl-30m", "menu cache TTL is 30m safety net", () => {
   const src = readFileSync(resolve("src/lib/gemini-menu-cache.ts"), "utf8");
-  includes(src, "GEMINI_MENU_CACHE_TTL_SECONDS = 14_400", "ttl 4h");
+  includes(src, "GEMINI_MENU_CACHE_TTL_SECONDS = 1_800", "ttl 30m");
 });
 
 add("turn-prompt-has-cards", "turn prompt embeds focused cards", () => {
@@ -890,20 +921,21 @@ add("handler-cost-invariants", "handler keeps cost design", () => {
   );
   includes(src, "buildLocalChefFactReply", "local facts");
   includes(src, "buildLocalChefRecommendReply", "local recommend");
-  includes(src, "warmGeminiMenuCache", "warm only");
-  includes(src, "null,\n            maxOutputTokensForRoute", "uncached generate");
-  includes(src, 'route === "lite" ? 360 : 768', "token caps");
+  includes(src, "buildLocalChefConstraintReply", "local constraints");
+  includes(src, "warmGeminiMenuCache", "background warm");
+  includes(src, "peekGeminiMenuCache", "cache peek");
+  includes(src, "maxOutputTokensForRoute(route)", "token caps");
   includes(src, "gemini-3.6-flash", "flash model");
   includes(src, "gemini-3.5-flash-lite", "lite model");
-  excludes(src, "peekGeminiMenuCache", "peek removed from generate path");
-  // guest-only turns: message alone in buildConversationTurns
-  includes(src, "buildConversationTurns(\n            ctx.history,\n            ctx.message", "guest-only turns");
-  includes(src, "const fullSystem = `${cacheable}\\n${turnPrompt}`", "rules in system");
+  includes(src, "attempts", "provider attempt count");
+  includes(src, "buildConversationTurns(", "guest-only turns");
+  includes(src, "ctx.history", "history window");
+  includes(src, "systemForGenerate", "rules in system");
 });
 
 add("cache-module-ttl", "gemini-menu-cache TTL export", () => {
   const src = readFileSync(resolve("src/lib/gemini-menu-cache.ts"), "utf8");
-  includes(src, "14_400", "4h");
+  includes(src, "1_800", "30m");
   includes(src, "export function warmGeminiMenuCache", "warm");
   includes(src, "export function peekGeminiMenuCache", "peek still exists");
 });
@@ -1164,6 +1196,133 @@ add("infer-vegetarian-only", "inferDietFromText vegetarian", () => {
   assert(d.vegetarian && !d.vegan, "veg only");
 });
 
+for (const [key, text, want] of [
+  ["dishes-word", "100 ლარში მირჩიე კერძები სასმელთან ერთად", []],
+  ["dish-genitive", "რა კერძის გასინჯვას მირჩევთ?", []],
+  ["wants-nuts", "ნიგვზიანი რამე მირჩიე", []],
+  ["nut-allergy-clause", "თხილზე ალერგია მაქვს, თევზი მინდა", ["nuts"]],
+  ["two-without", "ნიგვზის და რძის გარეშე მირჩიე", ["dairy", "nuts"]],
+  ["cheese-wanted", "something with cheese", []],
+  ["ru-no-nuts", "без орехов, пожалуйста", ["nuts"]],
+] as const) {
+  add(`infer-allergen-${key}`, `allergens from: ${text}`, () => {
+    eq(JSON.stringify(inferDietFromText(text).blockedAllergens.sort()), JSON.stringify([...want].sort()), text);
+  });
+}
+
+for (const [text, want] of [
+  ["100 ლარში 3 პერსონაზე", 3],
+  ["სამ კაცზე მირჩიე", 3],
+  ["ოთხნი ვართ", 4],
+  ["ორ ადამიანზე", 2],
+  ["dinner for two", 2],
+  ["we are 5 people", 5],
+  ["на троих", 3],
+  ["сасмели ერთად მირჩიე", null],
+  ["for 100 GEL", null],
+] as const) {
+  add(`party-size-${text}`, `party size: ${text}`, () => {
+    eq(partySizeFromText(text), want, text);
+  });
+}
+
+add("budget-party-meal", "budget meal feeds every guest and stays within budget", () => {
+  const reply = buildLocalChefBudgetMenuReply({
+    message: "100 ლარში მირჩიე კერძები სასმელთან ერთად 3 პერსონაზე",
+    dishes: menu,
+    locale: "ka",
+    serviceFeePercent: 10,
+  });
+  assert(reply, "planner reply");
+  includes(reply!, "3 პერსონაზე", "party named");
+  const grand = Number(reply!.match(/ჩათვლით ₾(\d+(?:\.\d+)?)/)?.[1]);
+  assert(grand > 0 && grand <= 100, `grand ${grand} within budget`);
+  const portions = [...reply!.matchAll(/^- .*$/gm)].reduce((sum, m) => sum + Number(m[0].match(/(\d+) ×/)?.[1] ?? 1), 0);
+  assert(portions >= 3, `at least 3 portions, got ${portions}`);
+});
+
+for (const message of [
+  "1100ლარი მაქვს ბიუჯეტი 3 პერსონაზე სასმელთან ერთად  შემირჩიე მენიუ",
+  "ბიუჯეტი 60 ლარი, მენიუ შემირჩიე",
+  "50 ლარში სასმელთან ერთად მირჩიე რამე",
+]) {
+  add(`budget-meal-not-category-${message.slice(0, 20)}`, `meal request is planned, not a category list: ${message}`, () => {
+    eq(buildLocalChefConstraintReply({ message, dishes: menu, locale: "ka", serviceFeePercent: 10 }), null, "no category list");
+    assert(buildLocalChefBudgetMenuReply({ message, dishes: menu, locale: "ka", serviceFeePercent: 10 }), "planner answers");
+  });
+}
+
+add("budget-category-still-list", "single-category price filter stays a list", () => {
+  assert(buildLocalChefConstraintReply({ message: "დესერტები 15 ლარამდე", dishes: menu, locale: "ka", serviceFeePercent: 10 }), "category list");
+});
+
+add("plan-drink-pairs-only-chosen-type", "drink follow-up lists only paired drinks of the chosen type", () => {
+  const food = menu.find((d) => !/სასმელ|ღვინ/.test(d.category ?? "") && (d.price ?? 0) > 5)!;
+  const wine = menu.find((d) => /ღვინ/.test(d.category ?? ""))!;
+  assert(food && wine, "fixture dishes");
+  const paired = menu.map((d) => (d === food ? { ...d, pairing_dish_ids: [wine.id!] } : d));
+  const state = {
+    ...emptyChefConversationState(),
+    budgetPlan: { budget: 500, party: 2, feePercent: 10, strict: false, items: [{ id: food.id!.toLowerCase(), qty: 2, unit: food.price ?? 10 }], awaitingDrink: true },
+  };
+  const wineReply = buildLocalChefPlanDrinkReply({ message: "ღვინო", dishes: paired, locale: "ka", state })?.reply ?? "";
+  includes(wineReply, wine.name, "paired wine named");
+  includes(wineReply, wine.id!, "wine card id");
+  const beerReply = buildLocalChefPlanDrinkReply({ message: "ლუდი", dishes: paired, locale: "ka", state })?.reply ?? "";
+  eq(beerReply.includes(wine.name), false, "no wine under beer");
+  includes(beerReply, /DISH_IDS: none/, "no unpaired beer cards");
+  const yes = buildLocalChefPlanDrinkReply({ message: "კი", dishes: paired, locale: "ka", state })?.reply ?? "";
+  includes(yes, /რას ისურვებდით/, "asks for the type");
+  eq(buildLocalChefPlanDrinkReply({ message: "საფერავი რა ღირს?", dishes: paired, locale: "ka", state }), null, "fact question passes through");
+  eq(buildLocalChefPlanDrinkReply({ message: "ღვინო", dishes: paired, locale: "ka", state: emptyChefConversationState() }), null, "no plan, no takeover");
+});
+
+add("not-on-menu-no-cards", "not-on-menu replies are detected so the chat shows no cards", () => {
+  eq(isNotOnMenuReply("ამ სახელით მენიუში პოზიცია ვერ მოიძებნა: „სუში“."), true, "ka local");
+  eq(isNotOnMenuReply("I can't find “sushi” by that name on this menu."), true, "en local");
+  eq(isNotOnMenuReply("В меню нет позиции с таким названием: «суши»."), true, "ru local");
+  eq(isNotOnMenuReply("სამწუხაროდ, სუში არ გვაქვს."), true, "ka model");
+  eq(isNotOnMenuReply("გირჩევთ **ხარჩოს** — ცხარე და სურნელოვანია."), false, "recommendation");
+});
+
+add("drink-for-named-dish", "wine ask about a named dish returns its curated pairing (ka/en/ru)", () => {
+  const caesar = "11111111-1111-4111-8111-111111111111";
+  const tsinandali = "22222222-2222-4222-8222-222222222222";
+  const mussels = "33333333-3333-4333-8333-333333333333";
+  const ojakhuri = "44444444-4444-4444-8444-444444444444";
+  const pairMenu: AssistantDish[] = [
+    { id: caesar, name: "ცეზარი ქათმით", name_en: "Chicken Caesar Salad", name_ru: "Цезарь с курицей", price: 22, category: "სალათები", ingredients: [], allergens: [], is_available: true, pairing_dish_ids: [tsinandali] },
+    { id: mussels, name: "მიდიები თეთრ ღვინოში", name_en: "Mussels in White Wine", price: 32, category: "ზღვის პროდუქტები", ingredients: [], allergens: [], is_available: true, pairing_dish_ids: [tsinandali] },
+    { id: ojakhuri, name: "ოჯახური ღორის ხორცით", name_en: "Pork Ojakhuri", price: 26, category: "ძირითადი", ingredients: [], allergens: [], is_available: true },
+    { id: tsinandali, name: "წინანდალი", name_en: "Tsinandali", name_ru: "Цинандали", price: 52, category: "ღვინო", ingredients: [], allergens: [], is_available: true },
+    { id: ID.wine, name: "საფერავი", name_en: "Saperavi", price: 45, category: "ღვინო", ingredients: [], allergens: [], is_available: true },
+  ];
+  for (const [message, locale] of [
+    ["ღვინო მირჩიე ცეზარს", "ka"],
+    ["which wine goes with the caesar salad?", "en"],
+    ["какое вино подойдет к цезарю?", "ru"],
+  ] as const) {
+    eq(drinkForDishSubject(pairMenu, message)?.id, caesar, `subject ${locale}`);
+    const reply = buildLocalChefPairingReply({ message, dishes: pairMenu, locale }) ?? "";
+    includes(reply, new RegExp(`DISH_IDS: ${tsinandali}$`), `only Tsinandali ${locale}`);
+  }
+  // Drink and protein words alone never pick a dish.
+  eq(drinkForDishSubject(pairMenu, "ღვინო მირჩიე"), null, "bare wine ask");
+  eq(drinkForDishSubject(pairMenu, "recommend a wine for the pork shashlik"), null, "protein only");
+  eq(drinkForDishSubject(pairMenu, "რა ღირს ცეზარი ღვინით?"), null, "price question");
+});
+
+add("budget-party-too-small", "tiny budget for a party is declined honestly", () => {
+  const reply = buildLocalChefBudgetMenuReply({
+    message: "5 ლარში 4 პერსონაზე მირჩიე",
+    dishes: menu,
+    locale: "ka",
+    serviceFeePercent: 10,
+  });
+  includes(reply ?? "", /არ არის საკმარისი/, "declined");
+  includes(reply ?? "", /DISH_IDS: none/, "no cards");
+});
+
 add("infer-gluten", "inferDietFromText gluten", () => {
   assert(
     inferDietFromText("გლუტენი მაქვს").blockedAllergens.includes("gluten"),
@@ -1249,17 +1408,26 @@ moreFacts.forEach((c, i) =>
   }),
 );
 
-const geminiOnlyChips = [
+const localCatalogChips = [
   "რომელია დღეს თქვენი მენიუს ტოპ 3 ყველაზე პოპულარული კერძი?",
-  "მირჩიეთ სწრაფი ლანჩი — კერძი, რომელიც სწრაფად მზადდება და ნოყიერია.",
   "რა არის დღეს ყველაზე პოპულარული კერძები მენიუში?",
+];
+localCatalogChips.forEach((m, i) =>
+  add(`local-popular-chip-${i + 1}`, `local catalog popular chip ${i + 1}`, () => {
+    const reply = buildLocalChefFactReply({ message: m, dishes: menu, locale: "ka" });
+    assert(reply, "local popular ranking");
+    includes(reply!, "DISH_IDS:", "ids");
+  }),
+);
+
+const geminiOnlyChips = [
+  "მირჩიეთ სწრაფი ლანჩი — კერძი, რომელიც სწრაფად მზადდება და ნოყიერია.",
   "რა ღვინო შევუხამო ხინკალს? თუ ხინკალი არ არის, მირჩიე ღვინო ძირითად კერძებთან.",
   "მირჩიე საფირმო დესერტი",
   "მირჩიე საბავშვო კერძები",
   "სხვა რამე მირჩიე მენიუდან",
   "recommend spicy food",
   "what's good for dinner for two?",
-  "lunch under 25 gel please",
 ];
 geminiOnlyChips.forEach((m, i) =>
   add(`gemini-chip-${i + 1}`, `gemini path chip ${i + 1}`, () => {
@@ -1276,6 +1444,18 @@ geminiOnlyChips.forEach((m, i) =>
     eq(routeChefModel(m), "flash", "flash");
   }),
 );
+
+add("local-budget-chip", "lunch under 25 uses local constraint when possible", () => {
+  const reply = buildLocalChefConstraintReply({
+    message: "lunch under 25 gel please",
+    dishes: menu,
+    locale: "en",
+  });
+  // May be null if the tiny scenario menu has no matching main/drink pair —
+  // in that case Flash remains eligible.
+  if (reply) includes(reply, "DISH_IDS:", "ids");
+  else eq(routeChefModel("lunch under 25 gel please"), "flash", "flash fallback");
+});
 
 add("quiz-veg-hearty", "pickQuizDishes veg hearty", () => {
   const picked = pickQuizDishes(
@@ -1609,10 +1789,12 @@ add("cost-local-before-gemini", "handler still short-circuits local first", () =
   assert(factIdx < geminiIdx && vegIdx < geminiIdx, "local before gemini");
 });
 
-add("cost-warm-not-blocking-generate", "generate passes null cache", () => {
+add("cost-warm-not-blocking-generate", "generate can run with peeked or null cache", () => {
   const src = readFileSync(resolve("src/lib/ai-waiter-handler.ts"), "utf8");
-  includes(src, "completeChefReply(\n            turnContents,\n            fullSystem,", "call");
-  includes(src, "null,\n            maxOutputTokensForRoute(route)", "null cache");
+  includes(src, "completeChefReply(", "call");
+  includes(src, "cachedName", "peeked cache name");
+  includes(src, "maxOutputTokensForRoute(route)", "route token cap");
+  includes(src, "warmGeminiMenuCache", "warm stays background");
 });
 
 // Run (supports async scenarios)

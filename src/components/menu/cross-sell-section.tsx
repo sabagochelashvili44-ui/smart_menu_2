@@ -2,14 +2,22 @@
 
 import { Button } from "@/components/ui/button";
 import {
-  dishLabel,
   formatGel,
+  guestFacingDishName,
   type MenuLocale,
   ui,
 } from "@/lib/menu-copy";
+import { resolveMenuServing } from "@/lib/menu-lane";
 import type { CrossSellDish } from "@/lib/cross-sell";
 import { PlusIcon } from "lucide-react";
 import Image from "next/image";
+
+function defaultOfferLabel(dish: CrossSellDish, copy: (typeof ui)[MenuLocale]) {
+  const serving = resolveMenuServing(dish);
+  if (!serving) return null;
+  const label = serving.pour === "glass" ? copy.priceGlass : serving.pour === "bottle" ? copy.priceBottle : "";
+  return [label, formatGel(serving.price)].filter(Boolean).join(" ");
+}
 
 export function CrossSellSection({
   items,
@@ -20,6 +28,7 @@ export function CrossSellSection({
   heading = "together",
   layout = "cards",
   disabled = false,
+  translateName,
 }: {
   items: CrossSellDish[];
   locale: MenuLocale;
@@ -29,6 +38,7 @@ export function CrossSellSection({
   heading?: "together" | "chef";
   layout?: "cards" | "bar";
   disabled?: boolean;
+  translateName?: (text: string) => string;
 }) {
   if (items.length === 0) return null;
   const title = heading === "chef" ? copy.chefTip : copy.boughtTogether;
@@ -42,7 +52,8 @@ export function CrossSellSection({
         <ul className="space-y-2">
           {items.map((dish) => {
             const src = dish.image_url?.trim() || "";
-            const name = dishLabel(dish.name, locale);
+            const name = guestFacingDishName(dish, locale, translateName);
+            const priceLabel = defaultOfferLabel(dish, copy);
             return (
               <li
                 key={dish.id}
@@ -75,7 +86,7 @@ export function CrossSellSection({
                     </p>
                   ) : null}
                   <p className="text-brand-price text-xs font-semibold tabular-nums">
-                    {formatGel(dish.price)}
+                    {priceLabel ?? "—"}
                   </p>
                 </div>
                 <Button
@@ -84,7 +95,7 @@ export function CrossSellSection({
                   variant="outline"
                   className="shrink-0 px-2 text-xs"
                   aria-label={`${copy.addUpsell}: ${name}`}
-                  disabled={disabled}
+                  disabled={disabled || !priceLabel}
                   onClick={() => onAdd(dish)}
                 >
                   {copy.addUpsell}
@@ -105,7 +116,8 @@ export function CrossSellSection({
       <ul className="grid grid-cols-3 gap-2">
         {items.map((dish) => {
           const src = dish.image_url?.trim() || "";
-          const name = dishLabel(dish.name, locale);
+          const name = guestFacingDishName(dish, locale, translateName);
+          const priceLabel = defaultOfferLabel(dish, copy);
           return (
             <li
               key={dish.id}
@@ -139,14 +151,14 @@ export function CrossSellSection({
                 ) : null}
                 <div className="flex items-center justify-between gap-1">
                   <p className="text-brand-price text-xs font-semibold tabular-nums">
-                    {formatGel(dish.price)}
+                    {priceLabel ?? "—"}
                   </p>
                   <Button
                     type="button"
                     size="icon-xs"
                     className="size-7 shrink-0"
                     aria-label={`${copy.addUpsell}: ${name}`}
-                    disabled={disabled}
+                    disabled={disabled || !priceLabel}
                     onClick={() => onAdd(dish)}
                   >
                     <PlusIcon className="size-3.5" />

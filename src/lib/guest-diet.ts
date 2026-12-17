@@ -10,31 +10,43 @@ const EMPTY: DietFilter = {
   vegetarian: false,
 };
 
-const ALLERGEN_HINTS: Array<{ tag: string; pattern: RegExp }> = [
+// Georgian has no \b: an allergen stem must start a word, or "კერძები" (dishes)
+// reads as "რძე" (milk) and "კერძის" as "რძის" — that silently blocked dairy for
+// every guest who wrote "კერძები".
+const KA_WORD = "(?<![ა-ჰ])";
+const ka = (stems: string) => `${KA_WORD}(?:${stems})`;
+
+/** Mentioning an allergen is not avoiding it: "ნიგვზიანი რამე მირჩიე" wants nuts. */
+const AVOID_CUE =
+  /ალერგ|გარეშე|არ მინდა|არ ვჭამ|არ შემიძლია|არ მიყვარს|მავნებს|ულაქტოზო|უგლუტენო|უნიგვზო|ცელიაკ|allerg|intoleran|celiac|coeliac|[- ]free\b|without|\bno\s|avoid|can'?t (?:eat|have)|cannot (?:eat|have)|don'?t eat|аллерг|без\s|непереносим|не ем|нельзя/i;
+
+const ALLERGEN_HINTS: Array<{ tag: string; word: RegExp; strong?: RegExp }> = [
   {
     tag: "nuts",
-    pattern:
-      /nut allerg|walnut|ნიგვზ|თხილ|орех|без орех|nut[- ]free|არ მინდა ნიგოზ/i,
+    word: new RegExp(`${ka("ნიგვზ|ნიგოზ|თხილ|კაკალ|არაქის|ფისტ")}|\\bnuts?\\b|walnut|hazelnut|almond|peanut|pistachio|орех|арахис|миндал`, "i"),
+    strong: /nut allerg|nut[- ]free|უნიგვზო/i,
   },
   {
     tag: "gluten",
-    pattern: /gluten|გლუტენ|глютен|celiac|ცელიაკ/i,
+    word: new RegExp(`${ka("გლუტენ|ხორბალ|ფქვილ")}|gluten|wheat|глютен|пшениц`, "i"),
+    strong: /celiac|coeliac|ცელიაკ|უგლუტენო|გლუტენ\S*\s+მაქვს|gluten[- ]free|без глютена/i,
   },
   {
     tag: "dairy",
-    pattern: /dairy|lactose|რძის|რძე|лактоз|молочн|არ მინდა ყველ/i,
+    word: new RegExp(`${ka("რძ|ლაქტოზ|ყველ|მაწონ|ნაღებ|კარაქ")}|dairy|lactose|milk|cheese|лактоз|молок|молочн|сыр`, "i"),
+    strong: /lactose intoleran|dairy[- ]free|ულაქტოზო|ლაქტოზ\S*\s+მაქვს|без лактозы/i,
   },
   {
     tag: "eggs",
-    pattern: /egg allerg|კვერცხის ალერგ|аллерг.*яиц/i,
+    word: new RegExp(`${ka("კვერცხ")}|\\beggs?\\b|яйц`, "i"),
   },
   {
     tag: "fish",
-    pattern: /fish allerg|თევზის ალერგ|аллерг.*рыб/i,
+    word: new RegExp(`${ka("თევზ")}|\\bfish\\b|рыб`, "i"),
   },
   {
     tag: "shellfish",
-    pattern: /shellfish|კრევეტ|моллюск/i,
+    word: new RegExp(`${ka("კრევეტ|მიდი|კალმარ|ზღვის პროდუქტ")}|shellfish|shrimp|prawn|mussel|моллюск|кревет|морепродукт`, "i"),
   },
 ];
 
@@ -66,8 +78,13 @@ export function inferDietFromText(text: string, current = emptyDietFilter()) {
     next.vegetarian = true;
   }
 
+  // "თხილზე ალერგია მაქვს, თევზი მინდა": the cue only covers its own clause.
+  const clauses = blob.split(/[,.;!?\n]+|\s(?:მაგრამ|თუმცა|but|however|но|однако)\s/i);
   for (const hint of ALLERGEN_HINTS) {
-    if (hint.pattern.test(blob) && !next.blockedAllergens.includes(hint.tag)) {
+    const hit =
+      hint.strong?.test(blob) ||
+      clauses.some((clause) => AVOID_CUE.test(clause) && hint.word.test(clause));
+    if (hit && !next.blockedAllergens.includes(hint.tag)) {
       next.blockedAllergens.push(hint.tag);
     }
   }
@@ -107,7 +124,7 @@ function allergenBlocked(blob: string, blocked: string[]) {
 function plantBasedBlocked(blob: string, diet: DietFilter) {
   if (
     (diet.vegan || diet.vegetarian) &&
-    /მწვად|ხინკალ|ქაბაბ|სტეიკ|ჩაშუშულ|შქმერულ|ხარჩო|ჩაქაფულ|ოჯახურ|ჩანახ|ოსტრ|კუპატ|კუბდარ|chashushuli|shkmeruli|kharcho|chakapuli|ojakhuri|chanakhi|ostri|kupati|kubdari|მწვადი|mtsvadi|pork|beef|veal|lamb|chicken|turkey|meat|ხორც|საქონლ|ღორ|ხბო|ცხვრ|ქათამ|ქათმ|ინდაურ|სუკ|ბეკონ|ლორ|говяд|свин|баран|телят|куриц|курин|мяс/.test(
+    /მწვად|ხინკალ|ქაბაბ|სტეიკ|ჩაშუშულ|შქმერულ|ხარჩო|ჩაქაფულ|ოჯახურ|ჩანახ|ოსტრ|კუპატ|კუბდარ|chashushuli|shkmeruli|kharcho|chakapuli|ojakhuri|chanakhi|ostri|kupati|kubdari|მწვადი|mtsvadi|pork|beef|veal|lamb|chicken|turkey|meat|ხორც|საქონლ|ღორ|ხბო|ცხვრ|ქათამ|ქათმ|ინდაურ|სუკ|ბეკონ|ლორ|სოსის|ძეხვ|სალამ|პროშუტ|ფარშ|ბურგერ|ბასტურმ|sausage|salami|prosciutto|bacon|ham\b|burger|pepperoni|говяд|свин|баран|телят|куриц|курин|мяс|колбас|ветчин|бекон|салями|фарш|бургер/i.test(
       blob,
     )
   ) {
@@ -123,7 +140,7 @@ function plantBasedBlocked(blob: string, diet: DietFilter) {
   }
   return (
     (diet.vegetarian || diet.vegan) &&
-    /თევზ|კალმახ|ორაგულ|კრევეტ|მიდი|კალმარ|ზღვის პროდუქტ|fish|trout|salmon|shrimp|mussel|calamari|seafood|рыб|форел|лосос|кревет|миди|кальмар|морепродукт/.test(
+    /თევზ|კალმახ|ორაგულ|კრევეტ|მიდი|კალმარ|ზღვის პროდუქტ|ტუნ|თინუს|სიბას|დორად|ანჩოუს|სარდინ|სკუმბრი|ქაშაყ|ხიზილალ|ზუთხ|ლოქო|რვაფეხ|ხამანწკ|fish|trout|salmon|shrimp|prawn|mussel|calamari|squid|octopus|oyster|seafood|tuna|sea ?bass|dorado|anchov|sardine|mackerel|herring|caviar|cod\b|рыб|форел|лосос|кревет|миди|кальмар|морепродукт|тунец|тунц|сибас|дорадо|анчоус|сардин|скумбри|сельд|икр|осьмин|устриц/i.test(
       blob,
     )
   );

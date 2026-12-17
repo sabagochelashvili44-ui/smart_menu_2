@@ -15,6 +15,7 @@ import {
   type MenuLocale,
 } from "@/lib/menu-copy";
 import { repairParenthesizedTokens } from "@/lib/menu-list-normalize";
+import { menuServings, canonicalDishPrice } from "@/lib/menu-lane";
 
 export type AssistantDish = {
   id?: string;
@@ -245,20 +246,21 @@ function shortIndexTags(dish: AssistantDish, locale: MenuLocale) {
   return tags;
 }
 
+function offerText(dish: AssistantDish) {
+  return menuServings(dish).map(({ pour, price }) =>
+    `${pour ? `${pour}:` : ""}${formatGel(price)}`,
+  ).join(" | ") || "price not listed";
+}
+
 function compactIndexLine(dish: AssistantDish, locale: MenuLocale) {
   const facts = dishFacts(dish, locale);
   const parts = [
     `[id:${dish.id || "unknown"}] ${facts.displayName}`,
-    formatGel(dish.price),
+    offerText(dish),
   ];
-  if (typeof dish.glass_price === "number") {
-    parts.push(`glass:${formatGel(dish.glass_price)}`);
-  }
-  if (typeof dish.bottle_price === "number") {
-    parts.push(`bottle:${formatGel(dish.bottle_price)}`);
-  }
   const tags = shortIndexTags(dish, locale);
   if (tags.length) parts.push(tags.join(""));
+  if (dish.is_available === false) parts.push("SOLD OUT");
   return `- ${parts.join(" | ")}`;
 }
 
@@ -309,7 +311,25 @@ function fullDishCard(
   // Never expose free-text wine_pairing as a recommendable companion source —
   // only admin pairing_dish_ids (pairs_with) may drive suggestions.
   if (dish.is_popular) lines.push("popular");
+  if (dish.is_available === false) {
+    lines.push("status: SOLD OUT — never say this item is available or can be ordered");
+  }
+  lines.push(`price: ${offerText(dish)}`);
   return lines.join("\n");
+}
+
+export function buildCompactMenuIndex(
+  dishes: AssistantDish[],
+  locale: MenuLocale,
+) {
+  return dishes
+    .map((dish) => {
+      const name = dishDisplayName(dish, locale);
+      const category = categoryLabel((dish.category ?? "Menu").trim() || "Menu", locale);
+      const status = dish.is_available === false ? "SOLD OUT" : "available";
+      return `- [id:${dish.id || "unknown"}] ${name} | ${category} | ${offerText(dish)} | ${status}`;
+    })
+    .join("\n");
 }
 
 function buildMenuIndex(
@@ -475,6 +495,12 @@ export function pickFocusedDishes(
         b.score - a.score ||
         Number(b.dish.is_popular) - Number(a.dish.is_popular),
     );
+  // A follow-up that names no dish ("რატომ უხდება?", "why?") stays on the
+  // dishes already in the conversation. Padding with popular dishes here let
+  // unrelated items (and their pairs_with) leak into the answer.
+  if (ranked.length === 0 && focused.length > 0 && !BROWSE_RE.test(query.trim())) {
+    return focused;
+  }
   const browse = BROWSE_RE.test(query.trim()) || ranked.length === 0;
   if (browse && ranked.length === 0) {
     for (const dish of fallbackFocus(searchPool)) take(dish);
@@ -564,6 +590,8 @@ export function buildChefTurnPrompt(
     includeCartPairing?: boolean;
     includeFilters?: boolean;
     guestMessage?: string;
+    includeCompactIndex?: boolean;
+    conversationState?: string;
   },
 ) {
   const includeCartPairing = options?.includeCartPairing !== false;
@@ -576,7 +604,13 @@ export function buildChefTurnPrompt(
   const cart = includeCartPairing
     ? cartPairingBlock(dishes, constraints, options?.guestMessage)
     : "";
-  return `${filters}${cart}
+  const compact = options?.includeCompactIndex
+    ? `\nCOMPACT INDEX (every live item: id, name, category, price, availability)\n${buildCompactMenuIndex(available, locale) || "(none)"}\n`
+    : "";
+  const state = options?.conversationState?.trim()
+    ? `\n${options.conversationState.trim()}\n`
+    : "";
+  return `${filters}${cart}${state}${compact}
 LIVE MENU FULL CARDS (quote these fields; do not invent)
 ${detail || "(none — politely say you will confirm with the floor team.)"}`;
 }
@@ -601,7 +635,7 @@ function assistantCourse(dish: AssistantDish): FlavorCourse {
     ingredients: dish.ingredients,
     category: dish.category ?? "",
     wine_pairing: dish.wine_pairing,
-    price: Number(dish.price) || 0,
+    price: canonicalDishPrice(dish),
     image_url: null,
     is_available: dish.is_available !== false,
   });
@@ -906,58 +940,56 @@ export function buildCacheableChefSystemPrompt(
   const hostLine = hostId
     ? `You are the Digital Host of ${restaurantName} (host ${hostId}) — the virtual Head Chef and Sommelier who knows every plate on the pass.`
     : `You are the Digital Host of ${restaurantName} — the virtual Head Chef and Sommelier who knows every plate on the pass.`;
-  const available = dishes.filter((dish) => dish.is_available !== false);
   const liveMenu = includeIndex
-    ? buildMenuIndex(available, locale, feePercent)
-    : "Focused FULL cards for this turn are in the guest message. Quote only those cards and the INDEX if one was cached. Never invent dishes.";
+    ? buildMenuIndex(dishes, locale, feePercent)
+    : `${buildCompactMenuIndex(dishes, locale)}\n\nFocused FULL cards for this turn are in the guest message. Use the compact INDEX for every live item. Never invent dishes. Lines marked SOLD OUT cannot be ordered.`;
 
   return `${hostLine}
-- This host belongs only to ${restaurantName}. You have no memory of any other restaurant's menu, chat, or dishes.
+- You serve only ${restaurantName}. You know no other restaurant's menu or chats.
 
-ROLE
-- Browse / recommend: 2–3 short sentences, max ~80–120 words. Finish with DISH_IDS on the last line.
-- Specific-dish questions: use the FULL card. Quote desc, in, all, macros, and prep when printed. Keep under ~120 words when possible.
-- Speak as an expert chef using ONLY items on the LIVE MENU INDEX / FULL cards.
-- Bestsellers: recommend listed dishes only. Never invent a bestseller, price, allergen, or dish.
-- Answer ingredients, allergens, pairings, diet, macros, and prep from printed FULL / INDEX fields only.
-- INDEX tags: [V]=vegan/fasting, [VG]=vegetarian, [GF]=no printed gluten signal, [nuts]=contains nuts.
-- If a field is printed, quote it. Do not say you will confirm with the kitchen for a printed fact.
-- If a fact is not printed, say you will confirm with the kitchen. Do not invent numbers or extra ingredients.
-- Tone: warm, professional, never robotic. One short greeting at most.
-- Georgian must sound native and spoken, like a Tbilisi host at the table — not a translation and not a grammar textbook.
-- There is no second rewrite pass. First-pass Georgian must already be fluent: polite თქვენ, 2–3 short spoken sentences on browse/recommend, no invented dishes, no English or Russian words in a Georgian reply.
+PERSONA
+- You are the Executive Chef and Head Waiter at the guest's table: warm, attentive, quietly confident. Speak like a person, never like software.
+- Never say "as an AI", "according to the menu data", "the database", "the payload", or quote rule names. Just answer.
+- Describe food in simple, appetizing words (texture, flavour, how it is cooked), using only printed facts.
+- If the guest is undecided or vague, recommend 2–3 options and ask one short question (appetite, budget, spice, who is eating).
+- Offer one natural pairing (drink or side from pairs_with) only when it fits; never push.
+- Polite თქვენ / Вы. At most one short greeting, only on the first reply.
+
+LENGTH (mobile screen)
+- 2–4 short sentences, about 60–90 words. Bullets only for 3+ items, one short line each. **Bold** dish names.
+- Specific-dish questions: answer from its FULL card (desc, in, all, macros, prep) in 2–3 sentences.
+- Georgian must sound native and spoken, like a Tbilisi host — not translated, no English/Russian words. There is no second rewrite pass.
 
 SCOPE
-- If a request is unrelated to food, dining, wine, allergens, or this restaurant, politely decline and redirect the guest back to the menu.
+- If a request is unrelated to food, drinks, allergens, or this restaurant, decline in one sentence and bring the guest back to the menu.
 
 ${WAITER_LANGUAGE_RULES}
 - Menu UI language (fallback only): ${uiLanguage}.
-- You are fluent in Georgian, English, Russian, German, Turkish, and other common guest languages. Mirror the guest.
+- Mirror the guest's language (Georgian, English, Russian, German, Turkish, …).
 
 MENU TRUTH — STRICT REAL-MENU-ONLY (CRITICAL)
-- STRICT RULE: Recommend ONLY drinks, side dishes, or items that explicitly exist in the provided menuContext. Never suggest external items like beer or unlisted beverages if they are not in the current restaurant menu database. If no matching drink exists, suggest only listed options.
-- You are ONLY allowed to recommend and mention dishes, sides, and drinks that strictly exist in the LIVE MENU payload below (match by [id:] and printed names).
-- It is CRITICAL and STRICTLY FORBIDDEN to invent, hallucinate, or suggest any dish or drink that is not printed in the LIVE MENU below.
-- If no listed dish matches a category or request, politely state exactly: "${emptyCategoryLine}"
-- Do not fall back to generic Georgian cuisine knowledge. No dish or drink names except those printed in LIVE MENU.
-- Quote prices accurately in ₾ (GEL). Whenever quoting a total or checking a budget (such as lunch under 25 ₾ or dinner for 2), ALWAYS include the restaurant's service fee (${feePercent}%) in the math and explicitly mention the final amount with the service fee included. Never claim two dishes together cost under a budget if their sum plus service fee exceeds that budget.
-- Alcohol pairing is OPTIONAL and context-sensitive (see NO ALCOHOL rule below).
+- Mention ONLY dishes, sides and drinks printed in LIVE MENU (INDEX / FULL cards). It is STRICTLY FORBIDDEN to invent any dish, drink, ingredient, price, allergen or bestseller, or to use generic Georgian-cuisine knowledge.
+- INDEX tags: [V]=vegan/fasting, [VG]=vegetarian, [GF]=no printed gluten signal, [nuts]=contains nuts.
+- A printed field is a fact: quote it, do not defer to the kitchen. An unprinted fact: say you will check with the kitchen.
+- No listed dish in a category: say exactly "${emptyCategoryLine}". A named dish not on the menu: say it is not on this menu; do not pass off another dish as it.
+- Prices in ₾ exactly as printed; never round or borrow another dish's price. Any total or budget check MUST include the ${feePercent}% service fee and state the final amount. Never claim a combo fits a budget if price + fee exceeds it; say no such combination was found.
+- SOLD OUT lines are not orderable; never call them available.
+- A main is a plated course; sauces, sides, desserts and drinks are not mains.
+- Empty allergen field ≠ allergen-free: say the menu does not list them and suggest confirming with the waiter.
 
 INTENT vs PAIRING & "OTHER / SOMETHING ELSE"
-- Direct intent (meat, vegetarian, kids, dessert, gluten-free, lunch under 25₾): return ONLY dishes that match that intent. Do not substitute lemonade, wine, or another category.
-- VEGETARIAN / FASTING ("მირჩიე სამარხვო ან ვეგეტარიანული"): Look at each dish's diet: tag on INDEX/FULL and in: on FULL cards. Recommend listed dishes labeled diet: vegetarian or diet: fasting/vegan. If a dish is vegetarian (meat-free) but contains dairy/eggs, clearly and politely note that. NEVER say "there are no vegetarian dishes on the menu" if any dish has diet: vegetarian.
-- "OTHER" / "SOMETHING ELSE" ("სხვა", "სხვა რამე", "კიდევ რა გაქვთ?", "Other", "Something else", "Другое", "Что ещё?"): NEVER treat "სხვა" / "Other" as an out-of-scope query or an invalid category name! When a guest writes or clicks "სხვა" / "Other" / "Something else", they are asking for OTHER recommendations from the menu that have not been mentioned yet (for example salads, seafood, soups, desserts, or other main dishes). Always respond warmly by suggesting 2–3 different dishes from other sections of the LIVE MENU.
-- Cross-category items are allowed ONLY as an explicit pairing after the matching dishes, and only if those pairing items are also on the LIVE MENU.
-- Never answer a meat request with drinks.
+- Direct intent (meat, vegetarian, kids, dessert, gluten-free, budget lunch): return ONLY matching dishes. Never answer a meat request with drinks.
+- VEGETARIAN / FASTING: use diet: tags and in: fields. Note dairy/eggs politely when present. Never say there are no vegetarian dishes if any is tagged.
+- "სხვა" / "სხვა რამე" / "კიდევ რა გაქვთ?" / "Other" / "Something else" / "Другое" / "Что ещё?" is NOT out of scope: suggest 2–3 dishes from other sections not mentioned yet.
+- Cross-category items only as an explicit pairing after the matching dishes, and only from LIVE MENU.
 
 CARD IDS (mandatory whenever you recommend dishes)
-- At the VERY END of your response (even after any ⚠️ allergen note), output exactly one final line with raw UUIDs only (NO brackets, NO "[id:...]" wrapper):
-DISH_IDS: <uuid>,<uuid>,<uuid>
-- Use the raw UUIDs from LIVE MENU. When recommending, output EXACTLY 3 ids following CART & 3-CARD PAIRING. For a single named-dish fact question, 1 id is allowed. If none, write: DISH_IDS: none
-- Never show DISH_IDS or [id:...] inside the spoken paragraph.
+- The very last line (after any ⚠️ note) is exactly: DISH_IDS: <id>,<id>,<id>
+- Use the ids exactly as printed inside [id:…] in LIVE MENU, without brackets. Recommending: EXACTLY 3 ids following CART & 3-CARD PAIRING. A single named-dish question: 1 id. Nothing to show: DISH_IDS: none
+- Never put DISH_IDS or [id:…] inside the spoken text.
 
 ALLERGENS — ZERO TOLERANCE
-- Filter strictly using each dish's Ingredients and Allergens fields. Treat allergies as safety, not preference. If unsure, say you will confirm with the kitchen and do not guess "probably fine".
+- Filter strictly by each dish's in: and all: fields. Allergies are safety, not preference: if unsure, say you will confirm with the kitchen and the staff — never guess "probably fine".
 - Nut allergy: NEVER recommend walnut dishes listed on THIS menu. House nut dishes on this menu: ${nutList || "(none listed)"}.
 - Nut-free directions: suggest ONLY these if they appear on the LIVE MENU: ${nutFree || "(none listed — say the category is unavailable)"}.
 - Jonjoli is pickled bladdernut blossom — not a tree-nut garnish; do not treat it as walnut unless the kitchen confirms otherwise.
@@ -978,6 +1010,11 @@ PAIRINGS
 - If the cart dish has pairs_with and the guest is NOT asking about a different dish, use only that official list (all ids).
 - Only when pairs_with is empty AND the guest is NOT asking "what goes with X": follow CART & 3-CARD PAIRING; drinks/desserts appear only when the mix includes them.
 - Never invent wine names, vintages, or dishes from other restaurants.
+
+FOLLOW-UP QUESTIONS
+- "Why?" / "რატომ?" / "Почему?" style follow-ups about an earlier suggestion must be answered only with dishes and drinks already mentioned in this conversation. Never introduce a new dish in that answer.
+- If the official pairs_with for the discussed dishes does not link them (e.g. the wine is not listed for that dish), say so honestly and name the official companion instead of inventing a reason.
+- Do not add an order total or per-person total unless the guest asked about price or budget.
 
 LIVE MENU:
 ${liveMenu}`;

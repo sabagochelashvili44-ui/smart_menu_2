@@ -75,7 +75,28 @@ export function offMenuDishQuery(raw: string): string | null {
     /^(?:do you have|have you got|is there|got any|can i (?:get|have)|გაქვთ(?:\s+თუ)?|არის(?:\s+თუ\s+არა)?|მინდა|გინდა|მომეცით|есть ли|у вас есть|можно|хочу)\s+(.+)$/i,
   );
   let text = (extracted?.[1] ?? original).replace(/[?؟!.,!;:]+$/g, "").trim();
+  // Georgian and Russian usually put the verb last: "სუში გაქვთ?", "суши есть?".
+  // Without this the same dish is counted under two keys and never reaches
+  // the off-menu threshold.
+  if (!extracted) {
+    const trailing = text.match(
+      /^(.+?)\s+(?:ხომ\s+არ\s+გაქვთ|თუ\s+გაქვთ|გაქვთ(?:\s+თუ\s+არა)?|გაქვს|გექნებათ|არის|მაქვს|у\s+вас\s+есть|есть|имеется)$/i,
+    );
+    if (trailing) {
+      // "რა სალათები გაქვთ?" browses the menu; it is not an ask for a dish.
+      if (/^(?:რა|რომელი|რამე|what|which|any|что|какие|какой)(?:\s|$)/i.test(trailing[1])) return null;
+      text = trailing[1].trim();
+    }
+  }
   if (SKIP_WHOLE.test(text)) return null;
+  // Asking for advice ("რომელი სალათი მირჩიე", "ღვინო მირჩიე ცეზარს") is not
+  // an ask for a dish the menu lacks; logging it pollutes the demand report.
+  if (
+    /(?:მირჩი|გვირჩი|შემირჩი|შეგვირჩი|მირჩევ|რეკომენდ|recommend|suggest|advise|посовет|порекоменд|подбери|подскаж|ღირს|ფასი|how much|price|cost|сколько стоит|цена)/i.test(text) ||
+    /^(?:რა|რომელი|რამე|what|which|any|что|какие|какой)(?:\s|$)/i.test(text)
+  ) {
+    return null;
+  }
 
   const words = text.split(/\s+/).filter(Boolean);
   if (words.length === 0) return null;
@@ -235,19 +256,24 @@ function isMissingDemandTable(message: string) {
   );
 }
 
-export async function insertOffMenuRequest(input: {
-  restaurantId: string;
-  tableId?: string | null;
-  sessionId?: string | null;
-  source: OffMenuSource;
-  query: string;
-}) {
+export async function insertOffMenuRequest(
+  input: {
+    restaurantId: string;
+    tableId?: string | null;
+    sessionId?: string | null;
+    source: OffMenuSource;
+    query: string;
+  },
+  options?: { dedupe?: boolean; timeoutMs?: number },
+) {
   const query = input.query.trim().slice(0, 80);
   const key = demandQueryKey(query);
-  if (key.length < 3) return;
-  const supabase = createSupabaseAdminClient();
+  if (key.length < 3) return { ok: true as const, skipped: true as const };
+  const supabase = createSupabaseAdminClient(
+    options?.timeoutMs ? { timeoutMs: options.timeoutMs } : undefined,
+  );
   const sessionId = String(input.sessionId ?? "").trim().slice(0, 80);
-  if (sessionId) {
+  if (options?.dedupe !== false && sessionId) {
     const since = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
     const existing = await supabase
       .from("off_menu_requests")
@@ -258,7 +284,9 @@ export async function insertOffMenuRequest(input: {
       .gte("created_at", since)
       .limit(1)
       .maybeSingle();
-    if (!existing.error && existing.data) return;
+    if (!existing.error && existing.data) {
+      return { ok: true as const, duplicate: true as const };
+    }
   }
 
   const inserted = await supabase.from("off_menu_requests").insert({
@@ -269,9 +297,15 @@ export async function insertOffMenuRequest(input: {
     query_raw: query,
     query_key: key,
   });
-  if (inserted.error && !isMissingDemandTable(inserted.error.message)) {
-    console.error("[demand] insert failed", inserted.error.message);
+  if (!inserted.error) return { ok: true as const };
+  if (isMissingDemandTable(inserted.error.message)) {
+    return { ok: true as const, skipped: true as const };
   }
+  if (/foreign key|restaurants/i.test(inserted.error.message)) {
+    return { ok: false as const, status: 400, error: "restaurant_id required" };
+  }
+  console.error("[demand] insert failed", inserted.error.message);
+  return { ok: false as const, status: 503, error: "Demand could not be saved." };
 }
 
 export async function loadOffMenuRequests(

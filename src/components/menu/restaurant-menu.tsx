@@ -22,8 +22,8 @@ import {
   categoryNameFromFields,
   dishDescriptionFromFields,
   dishLabel,
-  dishNameFromFields,
   formatGel,
+  guestFacingDishName,
   formatGuestTableLabel,
   ingredientLabel,
   storedLocaleText,
@@ -33,10 +33,12 @@ import {
 import { useMenuTranslations } from "@/lib/use-menu-translations";
 import { type CrossSellDish } from "@/lib/cross-sell";
 import {
-  availablePours,
-  priceForPour,
+  menuServings,
+  canonicalDishPrice,
+  resolveMenuServing,
   type DrinkPour,
 } from "@/lib/menu-lane";
+import { landingLangToMenuLocale } from "@/lib/demo-showcase-i18n";
 import { emptyDietFilter, type DietFilter } from "@/lib/guest-diet";
 import { pickContextUpsells } from "@/lib/recommendations";
 import { looksLikeCulinaryQuestion } from "@/lib/host-query";
@@ -175,6 +177,14 @@ export function RestaurantMenu({
   const [vvBottom, setVvBottom] = useState(0);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = landingLangToMenuLocale(params.get("lang"));
+    // Prefer landing CTA lang so Explore Sample Menu matches home locale.
+    if (fromQuery) {
+      setLocaleState(fromQuery);
+      window.localStorage.setItem("smart-ai-menu-guest-lang", fromQuery);
+      return;
+    }
     const stored = window.localStorage.getItem("smart-ai-menu-guest-lang");
     if (stored === "ka" || stored === "en" || stored === "ru") {
       setLocaleState(stored);
@@ -307,7 +317,6 @@ export function RestaurantMenu({
         tableId: table?.id,
         source: "search",
         query,
-        dishes,
       });
     }, 900);
     return () => window.clearTimeout(timer);
@@ -345,13 +354,24 @@ export function RestaurantMenu({
       ),
     [dishes],
   );
+  const dishById = useMemo(
+    () => new Map(dishes.map((dish) => [dish.id, dish])),
+    [dishes],
+  );
+  const lineTitle = useCallback(
+    (line: { id: string; dishId?: string; name: string }) => {
+      const dish = dishById.get(line.dishId ?? line.id);
+      return guestFacingDishName(dish ?? { name: line.name }, locale, translate);
+    },
+    [dishById, locale, translate],
+  );
 
   function quantityFor(dishId: string, pour?: DrinkPour) {
     return cart
       .filter(
         (line) =>
           (line.dishId ?? line.id) === dishId &&
-          (pour ? line.pour === pour : true),
+          line.pour === pour,
       )
       .reduce((sum, line) => sum + line.quantity, 0);
   }
@@ -362,14 +382,16 @@ export function RestaurantMenu({
         (line) =>
           (line.dishId ?? line.id) === dishId &&
           line.status !== "sent" &&
-          (pour ? line.pour === pour : true),
+          line.pour === pour,
       )
       .reduce((sum, line) => sum + line.quantity, 0);
   }
 
   function addToCart(dish: MenuDish, pour?: DrinkPour) {
     if (!dish.is_available || offline) return;
-    const unitPrice = priceForPour(dish, pour);
+    const serving = resolveMenuServing(dish, pour);
+    if (!serving) return;
+    const unitPrice = serving.price;
     trackGuestIntent({
       restaurantId: restaurant.id,
       tableId: table?.id,
@@ -383,7 +405,7 @@ export function RestaurantMenu({
       id: dish.id,
       name: dish.name,
       price: unitPrice,
-      pour,
+      pour: serving.pour,
     });
     setLastAddedId(dish.id);
   }
@@ -409,7 +431,8 @@ export function RestaurantMenu({
       return;
     }
     tableCart.decreaseDish(dishId, pour);
-    if (quantityFor(dishId) + delta < 1) {
+    if (cart.filter(line => (line.dishId ?? line.id) === dishId)
+      .reduce((sum, line) => sum + line.quantity, 0) + delta < 1) {
       setLastAddedId((current) => (current === dishId ? null : current));
     }
     setNotice(null);
@@ -422,7 +445,8 @@ export function RestaurantMenu({
   function removeFromCart(lineId: string) {
     const line = cart.find((item) => item.id === lineId);
     tableCart.removeLine(lineId);
-    if (line && quantityFor(line.dishId ?? line.id) <= line.quantity) {
+    if (line && !cart.some(other => other.id !== lineId &&
+      (other.dishId ?? other.id) === (line.dishId ?? line.id))) {
       setLastAddedId((current) =>
         current === (line.dishId ?? line.id) ? null : current,
       );
@@ -734,22 +758,11 @@ export function RestaurantMenu({
                     {guestDishTitle(dish, locale, translate)}
                   </h2>
                   <div className="text-brand-price shrink-0 text-right text-base font-semibold tabular-nums">
-                    {availablePours(dish).length ? (
-                      <div className="space-y-0.5">
-                        {dish.glass_price != null ? (
-                          <p>
-                            {copy.priceGlass} {formatGel(dish.glass_price)}
-                          </p>
-                        ) : null}
-                        {dish.bottle_price != null ? (
-                          <p>
-                            {copy.priceBottle} {formatGel(dish.bottle_price)}
-                          </p>
-                        ) : null}
-                      </div>
-                    ) : (
-                      <p>{formatGel(dish.price)}</p>
-                    )}
+                    {menuServings(dish).map(({ pour, price }) => (
+                      <p key={pour ?? "base"}>
+                        {pour === "glass" ? copy.priceGlass : pour === "bottle" ? copy.priceBottle : ""} {formatGel(price)}
+                      </p>
+                    ))}
                   </div>
                 </div>
                 {dish.prep_minutes ? (
@@ -794,13 +807,12 @@ export function RestaurantMenu({
                   heading={copy.nutritionHeading}
                   labels={copy}
                 />
-                {availablePours(dish).length ? (
                   <div className="grid gap-2">
-                    {availablePours(dish).map((pour) =>
+                    {menuServings(dish).map(({ pour, price }) =>
                       quantityFor(dish.id, pour) > 0 ? (
-                        <div key={pour} className="space-y-1">
+                        <div key={pour ?? "base"} className="space-y-1">
                           <p className="text-muted-foreground text-xs">
-                            {pour === "glass" ? copy.addGlass : copy.addBottle}
+                            {pour === "glass" ? copy.addGlass : pour === "bottle" ? copy.addBottle : ""}
                           </p>
                           <QuantityStepper
                             value={quantityFor(dish.id, pour)}
@@ -818,50 +830,19 @@ export function RestaurantMenu({
                         </div>
                       ) : (
                         <Button
-                          key={pour}
+                          key={pour ?? "base"}
                           type="button"
                           className="w-full"
                           disabled={!dish.is_available || offline}
                           onClick={() => addToCart(dish, pour)}
                         >
                           {dish.is_available
-                            ? `${pour === "glass" ? copy.addGlass : copy.addBottle} · ${formatGel(priceForPour(dish, pour))}`
+                            ? pour ? `${pour === "glass" ? copy.addGlass : copy.addBottle} · ${formatGel(price)}` : copy.addToCart
                             : copy.soldOut}
                         </Button>
                       ),
                     )}
                   </div>
-                ) : quantityFor(dish.id) > 0 ? (
-                  <QuantityStepper
-                    value={quantityFor(dish.id)}
-                    onDecrease={() => changeQuantity(dish.id, -1)}
-                    onIncrease={() => {
-                      trackGuestIntent({
-                        restaurantId: restaurant.id,
-                        tableId: table?.id,
-                        eventType: "cart_add",
-                        dishId: dish.id,
-                        dishName: dish.name,
-                        categoryId: dish.category_id,
-                        unitPrice: Number(dish.price),
-                      });
-                      changeQuantity(dish.id, 1, dish);
-                    }}
-                    decreaseLabel={copy.decreaseQty}
-                    increaseLabel={copy.increaseQty}
-                    disabledIncrease={!dish.is_available || offline}
-                    disabledDecrease={draftQuantityFor(dish.id) < 1}
-                  />
-                ) : (
-                  <Button
-                    type="button"
-                    className="w-full"
-                    disabled={!dish.is_available || offline}
-                    onClick={() => addToCart(dish)}
-                  >
-                    {dish.is_available ? copy.addToCart : copy.soldOut}
-                  </Button>
-                )}
               </div>
             </article>
               {lastAddedId === dish.id && recommendations.length > 0 ? (
@@ -872,6 +853,7 @@ export function RestaurantMenu({
                     items={recommendations}
                     locale={locale}
                     copy={copy}
+                    translateName={translate}
                     onAdd={addRecommendation}
                     disabled={offline}
                   />
@@ -926,7 +908,7 @@ export function RestaurantMenu({
                   ? cart
                       .map(
                         (line) =>
-                          `${line.quantity}× ${translate(line.name)}`,
+                          `${line.quantity}× ${lineTitle(line)}`,
                       )
                       .join(" · ")
                   : copy.cartHint}
@@ -1010,6 +992,8 @@ export function RestaurantMenu({
         recommendations={recommendations}
         recommendationHeading={upsell.heading}
         onAddRecommendation={addRecommendation}
+        lineTitle={lineTitle}
+        translateName={translate}
       />
 
       <WaiterRequestDialog
@@ -1026,6 +1010,8 @@ export function RestaurantMenu({
         recommendationHeading={upsell.heading}
         onAddRecommendation={addRecommendation}
         actionsDisabled={offline}
+        lineTitle={lineTitle}
+        translateName={translate}
       />
 
       {table ? (
@@ -1052,6 +1038,7 @@ export function RestaurantMenu({
         serviceFeePercent={totals.percent}
         dishes={dishes.map((dish) => ({
           ...dish,
+          price: canonicalDishPrice(dish),
           category:
             categories.find((category) => category.id === dish.category_id)
               ?.name ?? "",
@@ -1059,7 +1046,7 @@ export function RestaurantMenu({
         locale={locale}
         pendingPrompt={chatPrompt}
         onPendingPromptConsumed={clearChatPrompt}
-        quantityFor={quantityFor}
+        quantityFor={(id) => quantityFor(id, resolveMenuServing(dishById.get(id) ?? {})?.pour)}
         cartIds={cart.map((line) => line.dishId ?? line.id)}
         lastAddedId={lastAddedId}
         companionSuggestions={recommendations}
@@ -1070,7 +1057,7 @@ export function RestaurantMenu({
         }}
         onChangeQuantity={(dish, delta) => {
           const full = dishes.find((item) => item.id === dish.id);
-          if (full) changeQuantity(full.id, delta, full);
+          if (full) changeQuantity(full.id, delta, full, resolveMenuServing(full)?.pour);
         }}
         onRemoveFromCart={removeFromCart}
       />
@@ -1087,11 +1074,7 @@ function guestDishTitle(
   locale: MenuLocale,
   translate: (text: string) => string,
 ) {
-  const stored = storedLocaleText(locale, dish.name_en, dish.name_ru);
-  if (stored) return stored;
-  const labeled = dishNameFromFields(dish, locale);
-  if (locale === "ka" || labeled !== dish.name) return labeled;
-  return translate(dish.name);
+  return guestFacingDishName(dish, locale, translate);
 }
 
 function guestDishDescription(
@@ -1169,6 +1152,7 @@ function DishIntentCard({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const attentionPrice = canonicalDishPrice(dish);
 
   useEffect(() => {
     const node = ref.current;
@@ -1179,7 +1163,7 @@ function DishIntentCard({
           dishId: dish.id,
           dishName: dish.name,
           categoryId: dish.category_id,
-          unitPrice: Number(dish.price),
+          unitPrice: attentionPrice,
           visible: Boolean(entry?.isIntersecting),
         });
       },
@@ -1195,7 +1179,7 @@ function DishIntentCard({
       });
       observer.disconnect();
     };
-  }, [dish.category_id, dish.id, dish.name, dish.price, restaurantId, tableId]);
+  }, [dish.category_id, dish.id, dish.name, attentionPrice, restaurantId, tableId]);
 
   return <div ref={ref}>{children}</div>;
 }

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 type AltatabLogoProps = {
@@ -5,49 +6,40 @@ type AltatabLogoProps = {
   markClassName?: string;
   wordmarkClassName?: string;
   showWordmark?: boolean;
+  /** Brand mark image next to the wordmark. On by default. */
+  showMark?: boolean;
+  priority?: boolean;
 };
 
-/** Minimal geometric mark: nested squares suggesting a table + digital tab. */
+/** AltaTab brand mark + wordmark for header/footer. */
 export function AltatabLogo({
   className,
   markClassName,
   wordmarkClassName,
   showWordmark = true,
+  showMark = true,
+  priority = false,
 }: AltatabLogoProps) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <svg
-        viewBox="0 0 32 32"
-        aria-hidden
-        className={cn("size-7 shrink-0", markClassName)}
-      >
-        <rect
-          x="3"
-          y="3"
-          width="26"
-          height="26"
-          rx="6"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          opacity="0.9"
-        />
-        <rect
-          x="9"
-          y="9"
-          width="14"
-          height="14"
-          rx="3"
-          fill="currentColor"
-          opacity="0.95"
-        />
-        <path
-          d="M13 16h6M16 13v6"
-          stroke="#0a0a0b"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-        />
-      </svg>
+      {showMark ? (
+        <span
+          className={cn(
+            "relative inline-block size-9 shrink-0 overflow-hidden rounded-md bg-[#F3E6D5] sm:size-10",
+            markClassName,
+          )}
+        >
+          <Image
+            src="/landing/altatab-mark.png"
+            alt=""
+            fill
+            sizes="40px"
+            className="object-contain object-center p-[18%] [filter:contrast(1.08)_saturate(1.06)]"
+            priority={priority}
+            unoptimized
+          />
+        </span>
+      ) : null}
       {showWordmark ? (
         <span
           className={cn(
@@ -55,7 +47,7 @@ export function AltatabLogo({
             wordmarkClassName,
           )}
         >
-          Altatab
+          AltaTab
         </span>
       ) : null}
     </span>

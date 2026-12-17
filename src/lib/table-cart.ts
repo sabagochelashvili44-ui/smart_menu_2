@@ -1,6 +1,6 @@
 import "server-only";
 
-import { priceWaiterCallItems } from "@/lib/price-waiter-call-items";
+import { priceTableCartAdd, priceWaiterCallItems } from "@/lib/price-waiter-call-items";
 import type { GuestTable } from "@/lib/public-api-guard";
 import { ui } from "@/lib/menu-copy";
 import { isServiceFeeItem, parseServiceFeePercent, syncServiceFeeLine } from "@/lib/service-fee";
@@ -241,6 +241,7 @@ export async function readTableCart(table: GuestTable) {
 
 export async function mutateTableCart(table: GuestTable, mutation: CartMutation) {
   const supabase = createSupabaseAdminClient();
+  let pricedMutation: CartMutation | undefined;
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const opened = await ensureOpenCart(supabase, table);
     if (opened.missing) {
@@ -249,7 +250,12 @@ export async function mutateTableCart(table: GuestTable, mutation: CartMutation)
     if (!opened.cart) {
       return { shared: true as const, lines: [] as TableCartLine[], error: opened.error };
     }
-    const lines = applyCartMutation(opened.cart.lines, mutation, newLineId);
+    if (!pricedMutation && mutation.op === "add") {
+      const serving = await priceTableCartAdd(table.restaurant_id, mutation.dish_id, mutation.pour);
+      if (!serving) return { shared: true as const, lines: opened.cart.lines, error: "Serving unavailable." };
+      pricedMutation = { ...mutation, ...serving };
+    }
+    const lines = applyCartMutation(opened.cart.lines, pricedMutation ?? mutation, newLineId);
     if (sameCartLines(lines, opened.cart.lines)) {
       return {
         shared: true as const,
@@ -345,8 +351,30 @@ async function loadFoodCalls(
     .map(toFoodCall)
     .filter(
       (call) =>
-        call.call_type === "call_waiter" && isAfterBill(call.created_at, billAt),
+        call.call_type === "call_waiter" &&
+        isAfterBill(call.created_at, billAt) &&
+        isLiveTicket(call),
     );
+}
+
+/** Newest of the ticket's creation and its last appended batch. */
+function lastTicketActivity(call: FoodCall) {
+  let latest = Date.parse(call.created_at);
+  for (const item of call.items) {
+    const added = Date.parse(String((item as { added_at?: string }).added_at ?? ""));
+    if (Number.isFinite(added) && (!Number.isFinite(latest) || added > latest)) latest = added;
+  }
+  return latest;
+}
+
+/**
+ * A ticket left open from an earlier visit (no bill, never cleared) must not
+ * absorb a new guest's order: the new items would inherit the old created_at
+ * and the old dishes would be re-counted as today's sale on acknowledgement.
+ */
+function isLiveTicket(call: FoodCall, now = Date.now()) {
+  const last = lastTicketActivity(call);
+  return Number.isFinite(last) && now - last <= IDLE_MS;
 }
 
 function pickFoodCall(calls: FoodCall[], preferredId: string | null) {
@@ -436,11 +464,7 @@ async function foodFromClientItems(restaurantId: string, raw: unknown) {
   const priced = await priceWaiterCallItems(restaurantId, raw, {
     allowUnavailable: false,
   });
-  const pricedFood = priced.filter((item) => !isServiceFeeItem(item));
-  if (pricedFood.length) return pricedFood;
-  return (sanitizeWaiterCallItems(raw) ?? []).filter(
-    (item) => !isServiceFeeItem(item),
-  );
+  return priced.filter((item) => !isServiceFeeItem(item));
 }
 
 function draftLinesForFood(

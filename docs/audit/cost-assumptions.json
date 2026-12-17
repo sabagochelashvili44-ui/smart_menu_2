@@ -1,0 +1,16 @@
+{
+  "monthDays": 30,
+  "restaurants": [1, 10, 50],
+  "dailyVolumes": [10, 30, 100],
+  "sessionSharesByLength": {"1": 0.35, "3": 0.45, "6": 0.20},
+  "messageShares": {"local": 0.60, "lite": 0.30, "flash": 0.10},
+  "rateUSDperM": {
+    "flash": {"input": 0.75, "cached": 0.075, "output": 3.75, "storagePerHour": 0.5},
+    "lite": {"input": 0.3, "cached": 0.03, "output": 2.5, "storagePerHour": 1.0}
+  },
+  "explicitHitShareOfPrimary": 0,
+  "fullUncachedRetryPerPrimary": 0,
+  "cacheCreatesPerRestaurantPerDay": {"flash": 0, "lite": 0},
+  "cacheHoursPerCreate": 0.5,
+  "billedOutputMultiplier": 1
+}

@@ -2,33 +2,47 @@ import { loadAdminAiPrompts } from "@/app/admin/ai-prompts/actions";
 import { loadAdminBranding } from "@/app/admin/actions";
 import { AdminEmptyRestaurant } from "@/components/admin/admin-empty-restaurant";
 import { AdminPageIntro } from "@/components/admin/admin-page-intro";
+import { AdminSectionFallback } from "@/components/admin/admin-section-fallback";
 import { AiPromptsManager } from "@/components/admin/ai-prompts-manager";
 import { BrandingSettings } from "@/components/admin/branding-settings";
+import { ServiceFeeSettings } from "@/components/admin/service-fee-settings";
 import { requireTenantRestaurant } from "@/lib/tenant";
+import { Suspense } from "react";
 
 export default async function AdminSettingsPage() {
-  const [{ restaurant }, access, prompts] = await Promise.all([
-    loadAdminBranding(),
-    requireTenantRestaurant(),
-    loadAdminAiPrompts(),
-  ]);
-  const canEditBrand =
-    access.isSuperAdmin || access.staffRole === "owner";
+  const access = await requireTenantRestaurant();
+  const canEditBrand = access.isSuperAdmin || access.staffRole === "owner";
 
   return (
     <section className="space-y-4">
       <AdminPageIntro titleKey="settings" subtitleKey="settingsSubtitle" />
-      {restaurant ? (
-        <div className="space-y-6">
-          {canEditBrand ? <BrandingSettings restaurant={restaurant} /> : null}
-          <AiPromptsManager
-            prompts={prompts.prompts}
-            tableReady={prompts.tableReady}
-          />
-        </div>
+      {access.restaurant ? (
+        <Suspense fallback={<AdminSectionFallback />}>
+          <SettingsSection canEditBrand={canEditBrand} />
+        </Suspense>
       ) : (
         <AdminEmptyRestaurant />
       )}
     </section>
+  );
+}
+
+async function SettingsSection({ canEditBrand }: { canEditBrand: boolean }) {
+  const [{ restaurant }, prompts] = await Promise.all([
+    loadAdminBranding(),
+    loadAdminAiPrompts(),
+  ]);
+  if (!restaurant) return <AdminEmptyRestaurant />;
+  return (
+    <div className="space-y-6">
+      {canEditBrand ? (
+        <ServiceFeeSettings initialPercent={restaurant.service_fee_percent ?? 0} />
+      ) : null}
+      {canEditBrand ? <BrandingSettings restaurant={restaurant} /> : null}
+      <AiPromptsManager
+        prompts={prompts.prompts}
+        tableReady={prompts.tableReady}
+      />
+    </div>
   );
 }

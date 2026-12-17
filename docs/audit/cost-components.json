@@ -1,0 +1,32 @@
+{
+  "1": {
+    "sha": "5f81759c39e22d5818074854ab91189e3c30cbbf48ad13647bf5384bd143f4b2",
+    "counts": {
+      "rules": 2590,
+      "menu_index_or_lite_notice": 14801,
+      "cards_and_constraints": 1639,
+      "prior_chat": 0,
+      "guest": 13
+    }
+  },
+  "3": {
+    "sha": "bc6ea707e561a6aeaa2ed55ea495f1ee2191f0755c6e09069404c6488360c9d7",
+    "counts": {
+      "rules": 2600,
+      "menu_index_or_lite_notice": 36,
+      "cards_and_constraints": 517,
+      "prior_chat": 195,
+      "guest": 19
+    }
+  },
+  "6": {
+    "sha": "29db00f4a5bb228809013f9a206cafb36412a3072602150238923d42ac4c7e36",
+    "counts": {
+      "rules": 2590,
+      "menu_index_or_lite_notice": 14801,
+      "cards_and_constraints": 1549,
+      "prior_chat": 64,
+      "guest": 11
+    }
+  }
+}

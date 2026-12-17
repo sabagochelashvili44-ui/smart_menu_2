@@ -4,12 +4,15 @@ import type {
   MenuCategory,
   MenuDish,
 } from "@/components/menu/restaurant-menu";
+import { normalizeDishPrices } from "@/lib/menu-lane";
+import { parseNutritionInput } from "@/lib/dish-nutrition";
 import { useEffect, useState } from "react";
 
-const POLL_MS = 5000;
+// Full menu payload: poll gently; sold-out changes also arrive on focus.
+const POLL_MS = 15_000;
 const STORAGE_PREFIX = "smart-ai-menu-guest:";
 
-function asDish(row: Record<string, unknown>): MenuDish | null {
+export function parseGuestMenuSnapshotDish(row: Record<string, unknown>): MenuDish | null {
   const id = String(row.id ?? "").trim();
   if (!id) return null;
   return {
@@ -17,7 +20,7 @@ function asDish(row: Record<string, unknown>): MenuDish | null {
     category_id: String(row.category_id ?? ""),
     name: String(row.name ?? ""),
     description: String(row.description ?? ""),
-    price: Number(row.price) || 0,
+    ...normalizeDishPrices(row),
     image_url: row.image_url ? String(row.image_url) : null,
     allergens: Array.isArray(row.allergens)
       ? row.allergens.map((item) => String(item))
@@ -30,10 +33,10 @@ function asDish(row: Record<string, unknown>): MenuDish | null {
     pairing_dish_ids: Array.isArray(row.pairing_dish_ids)
       ? row.pairing_dish_ids.map((item) => String(item)).filter(Boolean)
       : null,
-    calories: row.calories == null ? null : Number(row.calories) || null,
-    protein: row.protein == null ? null : Number(row.protein) || null,
-    carbs: row.carbs == null ? null : Number(row.carbs) || null,
-    fat: row.fat == null ? null : Number(row.fat) || null,
+    calories: parseNutritionInput(row.calories),
+    protein: parseNutritionInput(row.protein),
+    carbs: parseNutritionInput(row.carbs),
+    fat: parseNutritionInput(row.fat),
     prep_minutes:
       row.prep_minutes == null ? null : Number(row.prep_minutes) || null,
     name_en: row.name_en ? String(row.name_en) : null,
@@ -75,7 +78,7 @@ function readCache(restaurantId: string): {
       .map(asCategory)
       .filter((row): row is MenuCategory => Boolean(row));
     const dishes = (parsed.dishes ?? [])
-      .map(asDish)
+      .map(parseGuestMenuSnapshotDish)
       .filter((row): row is MenuDish => Boolean(row));
     if (!categories.length && !dishes.length) return null;
     return { categories, dishes };
@@ -150,7 +153,7 @@ export function useLiveGuestMenu(
           .map(asCategory)
           .filter((row): row is MenuCategory => Boolean(row));
         const nextDishes = (json.dishes ?? [])
-          .map(asDish)
+          .map(parseGuestMenuSnapshotDish)
           .filter((row): row is MenuDish => Boolean(row));
         if (nextCategories.length) setCategories(nextCategories);
         setDishes(nextDishes);
@@ -178,15 +181,22 @@ export function useLiveGuestMenu(
       void refresh();
     };
 
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void refresh();
+    };
+
     void refresh();
     const timer = window.setInterval(() => {
+      if (document.visibilityState === "hidden") return;
       void refresh();
     }, POLL_MS);
     window.addEventListener("online", onOnline);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       cancelled = true;
       window.clearInterval(timer);
       window.removeEventListener("online", onOnline);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [restaurantId]);
 

@@ -193,6 +193,154 @@
   }
 }
 
+/* Analytics board — DashboardKit-style cards in the restaurant palette. */
+.dk-analytics {
+  --dk-success: #3d7a4a;
+}
+
+.dk-analytics [data-slot="card"] {
+  border-color: transparent;
+  border-radius: 10px;
+  box-shadow: 0 1px 20px 0 rgba(45, 0, 0, 0.07);
+}
+
+.dk-analytics [data-slot="card-header"] {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: var(--card-spacing);
+}
+
+.dk-analytics [data-slot="card-title"] {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.dk-analytics .dk-solid {
+  --card: #6d0808;
+  --card-foreground: #eeead7;
+  --foreground: #eeead7;
+  --background: #2d0000;
+  --primary: #eeead7;
+  --primary-foreground: #6d0808;
+  --muted: rgba(238, 234, 215, 0.16);
+  --muted-foreground: rgba(238, 234, 215, 0.78);
+  --border: rgba(238, 234, 215, 0.18);
+  --secondary: rgba(238, 234, 215, 0.35);
+  --accent: rgba(238, 234, 215, 0.16);
+  --accent-foreground: #eeead7;
+  --dk-success: #eeead7;
+  --destructive: #eeead7;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+/* Super-admin SKODASH chrome — blue SaaS tokens, scoped away from restaurant admin. */
+.sa-shell {
+  --background: #f4f7fb;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --secondary: #e2e8f0;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #eff6ff;
+  --accent-foreground: #1d4ed8;
+  --destructive: #e11d48;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #2563eb;
+  --chart-1: #2563eb;
+  --chart-2: #10b981;
+  --chart-3: #f43f5e;
+  --chart-4: #8b5cf6;
+  --chart-5: #94a3b8;
+  color: var(--foreground);
+}
+
+.sa-shell [data-slot="button"][data-variant="outline"] {
+  border-color: #e2e8f0;
+  background: #ffffff;
+  color: #334155;
+}
+
+.sa-shell [data-slot="button"][data-variant="outline"]:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.sa-shell [data-slot="button"][data-variant="ghost"] {
+  color: #475569;
+}
+
+.sa-shell [data-slot="button"][data-variant="ghost"]:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.sa-shell [data-slot="button"][data-variant="default"] {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.sa-shell [data-slot="button"][data-variant="default"]:hover {
+  background: #1d4ed8;
+}
+
+.sa-shell .auth-lang-label {
+  color: #64748b;
+}
+
+.sa-shell .auth-lang-select {
+  border-color: #e2e8f0;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.sa-shell .auth-lang-select:focus-visible {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px color-mix(in srgb, #2563eb 25%, transparent);
+}
+
+.sa-shell .auth-lang-select option {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+/* Keep browser autofill on auth fields in brand colors (not Chrome blue). */
+.auth-page input:-webkit-autofill,
+.auth-page input:-webkit-autofill:hover,
+.auth-page input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #2d0000;
+  caret-color: #2d0000;
+  box-shadow: 0 0 0 1000px #f3ebe0 inset;
+  transition: background-color 99999s ease-out 0s;
+}
+
+.auth-page .auth-lang-label {
+  color: color-mix(in srgb, #f3ebe0 62%, transparent);
+}
+
+.auth-page .auth-lang-select {
+  border-color: color-mix(in srgb, #f3ebe0 22%, transparent);
+  background: color-mix(in srgb, #f3ebe0 8%, transparent);
+  color: #f6e7c1;
+}
+
+.auth-page .auth-lang-select:focus-visible {
+  border-color: color-mix(in srgb, #f6e7c1 45%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, #f6e7c1 20%, transparent);
+}
+
+.auth-page .auth-lang-select option {
+  background: #120e0d;
+  color: #f6e7c1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .host-glow,
   .host-fab {

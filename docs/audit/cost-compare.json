@@ -1,0 +1,306 @@
+{
+  "pricing": {
+    "source": "https://ai.google.dev/gemini-api/docs/pricing",
+    "checked": "2026-12-03",
+    "currency": "USD",
+    "note": "December standard paid rates. Flash doubles on 2027-01-01. No live calls in this comparison."
+  },
+  "largestDriver": "Flash full-catalog INDEX (~14,801 tokens in the baseline receipt) remains the largest paid-input driver for open meal-planning turns. Local fact/budget/pairing/global paths now avoid that call entirely.",
+  "baselineWeightedUSD": 0.019084385,
+  "candidateWeightedUSD": 0.01820565,
+  "savingsPct": 4.604471142245341,
+  "sessions": [
+    {
+      "kind": "recommend-baseline",
+      "messages": 1,
+      "calls": 1,
+      "input": 19048,
+      "output": 247,
+      "usd": 0.01521225
+    },
+    {
+      "kind": "recommend-baseline",
+      "messages": 3,
+      "calls": 2,
+      "input": 22421,
+      "output": 383,
+      "usd": 0.01656415
+    },
+    {
+      "kind": "recommend-baseline",
+      "messages": 6,
+      "calls": 3,
+      "input": 41442,
+      "output": 570,
+      "usd": 0.03153115
+    },
+    {
+      "kind": "recommend-candidate",
+      "messages": 1,
+      "calls": 1,
+      "input": 19048,
+      "output": 247,
+      "usd": 0.01521225
+    },
+    {
+      "kind": "recommend-candidate",
+      "messages": 3,
+      "calls": 1,
+      "input": 19048,
+      "output": 247,
+      "usd": 0.01521225
+    },
+    {
+      "kind": "recommend-candidate",
+      "messages": 6,
+      "calls": 2,
+      "input": 38069,
+      "output": 434,
+      "usd": 0.030179249999999998
+    },
+    {
+      "kind": "factual-candidate",
+      "messages": 1,
+      "calls": 0,
+      "input": 0,
+      "output": 0,
+      "usd": 0
+    },
+    {
+      "kind": "factual-candidate",
+      "messages": 3,
+      "calls": 0,
+      "input": 0,
+      "output": 0,
+      "usd": 0
+    },
+    {
+      "kind": "factual-candidate",
+      "messages": 6,
+      "calls": 0,
+      "input": 0,
+      "output": 0,
+      "usd": 0
+    }
+  ],
+  "turns": [
+    {
+      "label": "recommend-candidate",
+      "turn": 1,
+      "message": "Plan a dinner for four who want to share a traditional meal.",
+      "path": "flash",
+      "source": "baseline_receipt_replay",
+      "model": "gemini-3.6-flash",
+      "calls": 1,
+      "input": 19048,
+      "output": 247,
+      "usd": 0.01521225
+    },
+    {
+      "label": "recommend-candidate",
+      "turn": 2,
+      "message": "How much is Duck Breast with Cherry Sauce?",
+      "path": "local",
+      "source": "local",
+      "model": "",
+      "calls": 0,
+      "input": 0,
+      "output": 0,
+      "usd": 0
+    },
+    {
+      "label": "recommend-candidate",
+      "turn": 3,
+      "message": "რომელი კერძი მზადდება ნელა და რატომ?",
+      "path": "local",
+      "source": "local",
+      "model": "",
+      "calls": 0,
+      "input": 0,
+      "output": 0,
+      "usd": 0
+    },
+    {
+      "label": "recommend-candidate",
+      "turn": 4,
+      "message": "Show me desserts.",
+      "path": "local",
+      "source": "local",
+      "model": "",
+      "calls": 0,
+      "input": 0,
+      "output": 0,
+      "usd": 0
+    },
+    {
+      "label": "recommend-candidate",
+      "turn": 5,
+      "message": "What goes with Duck Breast with Cherry Sauce?",
+      "path": "local",
+      "source": "local",
+      "model": "",
+      "calls": 0,
+      "input": 0,
+      "output": 0,
+      "usd": 0
+    },
+    {
+      "label": "recommend-candidate",
+      "turn": 6,
+      "message": "Recommend a festive lunch for friends who want contrasting textures.",
+      "path": "flash",
+      "source": "baseline_receipt_replay",
+      "model": "gemini-3.6-flash",
+      "calls": 1,
+      "input": 19021,
+      "output": 187,
+      "usd": 0.014967
+    },
+    {
+      "label": "factual-candidate",
+      "turn": 1,
+      "message": "How much is Chicken Wings with Tkemali?",
+      "path": "local",
+      "source": "local",
+      "model": "",
+      "calls": 0,
+      "input": 0,
+      "output": 0,
+      "usd": 0
+    },
+    {
+      "label": "factual-candidate",
+      "turn": 2,
+      "message": "What allergens are in Tarkhuna Lemonade?",
+      "path": "local",
+      "source": "local",
+      "model": "",
+      "calls": 0,
+      "input": 0,
+      "output": 0,
+      "usd": 0
+    },
+    {
+      "label": "factual-candidate",
+      "turn": 3,
+      "message": "What wine goes with it?",
+      "path": "local",
+      "source": "local",
+      "model": "",
+      "calls": 0,
+      "input": 0,
+      "output": 0,
+      "usd": 0
+    },
+    {
+      "label": "factual-candidate",
+      "turn": 4,
+      "message": "One Georgian main and one drink together for 30 GEL or less, before service?",
+      "path": "local",
+      "source": "local",
+      "model": "",
+      "calls": 0,
+      "input": 0,
+      "output": 0,
+      "usd": 0
+    },
+    {
+      "label": "factual-candidate",
+      "turn": 5,
+      "message": "А если теперь всего 1 GEL на двоих?",
+      "path": "local",
+      "source": "local",
+      "model": "",
+      "calls": 0,
+      "input": 0,
+      "output": 0,
+      "usd": 0
+    },
+    {
+      "label": "factual-candidate",
+      "turn": 6,
+      "message": "How much is a bottle of Kindzmarauli? My limit before service is 71 GEL.",
+      "path": "local",
+      "source": "local",
+      "model": "",
+      "calls": 0,
+      "input": 0,
+      "output": 0,
+      "usd": 0
+    }
+  ],
+  "monthly": [
+    {
+      "restaurants": 1,
+      "daily": 10,
+      "monthlyConversations": 300,
+      "baselineUSD": 5.7253155,
+      "candidateUSD": 5.461695,
+      "factualOnlyUSD": 0
+    },
+    {
+      "restaurants": 1,
+      "daily": 30,
+      "monthlyConversations": 900,
+      "baselineUSD": 17.1759465,
+      "candidateUSD": 16.385085,
+      "factualOnlyUSD": 0
+    },
+    {
+      "restaurants": 1,
+      "daily": 100,
+      "monthlyConversations": 3000,
+      "baselineUSD": 57.253155,
+      "candidateUSD": 54.61695,
+      "factualOnlyUSD": 0
+    },
+    {
+      "restaurants": 10,
+      "daily": 10,
+      "monthlyConversations": 3000,
+      "baselineUSD": 57.253155,
+      "candidateUSD": 54.61695,
+      "factualOnlyUSD": 0
+    },
+    {
+      "restaurants": 10,
+      "daily": 30,
+      "monthlyConversations": 9000,
+      "baselineUSD": 171.75946499999998,
+      "candidateUSD": 163.85085,
+      "factualOnlyUSD": 0
+    },
+    {
+      "restaurants": 10,
+      "daily": 100,
+      "monthlyConversations": 30000,
+      "baselineUSD": 572.5315499999999,
+      "candidateUSD": 546.1695,
+      "factualOnlyUSD": 0
+    },
+    {
+      "restaurants": 50,
+      "daily": 10,
+      "monthlyConversations": 15000,
+      "baselineUSD": 286.26577499999996,
+      "candidateUSD": 273.08475,
+      "factualOnlyUSD": 0
+    },
+    {
+      "restaurants": 50,
+      "daily": 30,
+      "monthlyConversations": 45000,
+      "baselineUSD": 858.797325,
+      "candidateUSD": 819.2542500000001,
+      "factualOnlyUSD": 0
+    },
+    {
+      "restaurants": 50,
+      "daily": 100,
+      "monthlyConversations": 150000,
+      "baselineUSD": 2862.65775,
+      "candidateUSD": 2730.8475,
+      "factualOnlyUSD": 0
+    }
+  ]
+}

@@ -5,8 +5,12 @@ export type CrossSellDish = {
   category_id: string;
   name: string;
   price: number;
+  glass_price?: number | null;
+  bottle_price?: number | null;
   image_url: string | null;
   is_available: boolean;
+  name_en?: string | null;
+  name_ru?: string | null;
   pairReason?: string;
 };
 

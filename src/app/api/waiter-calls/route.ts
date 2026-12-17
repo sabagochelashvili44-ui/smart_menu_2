@@ -24,6 +24,7 @@ import {
   parseWaiterCallType,
   type WaiterCallType,
 } from "@/lib/waiter-call-types";
+import { serverErrorResponse } from "@/lib/http-error";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -76,7 +77,7 @@ export async function GET() {
   const { data, error } = await selectWaiterCalls(supabase, restaurantId);
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return serverErrorResponse("waiter-calls:list", error, "Could not load calls.");
   }
 
   const calls = filterLowRatingCalls(
@@ -162,10 +163,7 @@ export async function POST(request: Request) {
   });
 
   if (error || !data) {
-    return NextResponse.json(
-      { error: error?.message ?? "Could not call the waiter" },
-      { status: 500 },
-    );
+    return serverErrorResponse("waiter-calls:create", error, "Could not call the waiter");
   }
 
   if (callType === "bill_card" || callType === "bill_cash") {
@@ -182,33 +180,6 @@ export async function DELETE() {
 
   const supabase = createSupabaseAdminClient();
 
-  async function callCounts() {
-    const total = await supabase
-      .from("waiter_calls")
-      .select("id", { count: "exact", head: true })
-      .eq("restaurant_id", restaurantId);
-    const acknowledged = await supabase
-      .from("waiter_calls")
-      .select("id", { count: "exact", head: true })
-      .eq("restaurant_id", restaurantId)
-      .eq("status", "acknowledged");
-    const archivedRows = await supabase
-      .from("waiter_calls")
-      .select("id", { count: "exact", head: true })
-      .eq("restaurant_id", restaurantId)
-      .not("archived_at", "is", null);
-    return {
-      total: total.count,
-      totalError: total.error?.message ?? null,
-      acknowledged: acknowledged.count,
-      acknowledgedError: acknowledged.error?.message ?? null,
-      archived: archivedRows.count,
-      archivedError: archivedRows.error?.message ?? null,
-    };
-  }
-
-  const before = await callCounts();
-
   const archived = await archiveAcknowledgedWaiterCalls(
     supabase,
     restaurantId,
@@ -218,7 +189,7 @@ export async function DELETE() {
     if (isMissingArchivedAtColumn(archived.error)) {
       return NextResponse.json({ ok: true, archived: false });
     }
-    return NextResponse.json({ error: archived.error.message }, { status: 500 });
+    return serverErrorResponse("waiter-calls:archive", archived.error, "Could not clear calls.");
   }
 
   await closeCartsForWaiterCalls(
@@ -226,8 +197,6 @@ export async function DELETE() {
     restaurantId,
     ((archived.data ?? []) as { id: string }[]).map((row) => String(row.id)),
   );
-
-  const after = await callCounts();
 
   return NextResponse.json({ ok: true, archived: true });
 }

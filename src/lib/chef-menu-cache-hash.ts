@@ -1,5 +1,6 @@
 import { createHash } from "crypto";
 import type { AssistantDish } from "@/lib/ai-assistant";
+import { normalizeDishPrices } from "@/lib/menu-lane";
 
 /** Warn threshold for chef turn latency logs (ms). */
 export const CHEF_SLOW_RESPONSE_MS = 8_000;
@@ -28,8 +29,9 @@ export function hashChefMenuCache(input: {
   dishes: AssistantDish[];
 }) {
   const rows = input.dishes
-    .map((dish) =>
-      [
+    .map((dish) => {
+      const prices = normalizeDishPrices(dish);
+      return [
         String(dish.id ?? "").trim(),
         String(dish.name ?? "").trim(),
         String(dish.name_en ?? "").trim(),
@@ -37,21 +39,23 @@ export function hashChefMenuCache(input: {
         String(dish.description ?? "").trim(),
         String(dish.description_en ?? "").trim(),
         String(dish.description_ru ?? "").trim(),
-        priceToken(dish.price),
-        priceToken(dish.bottle_price),
-        priceToken(dish.glass_price),
+        priceToken(prices.price),
+        priceToken(prices.bottle_price),
+        priceToken(prices.glass_price),
         dish.is_available === false ? "0" : "1",
         listToken(dish.ingredients ?? null),
         listToken(dish.allergens ?? null),
         listToken(
           (dish.pairing_dish_ids ?? []).map((id) => String(id ?? "").trim()),
         ),
-      ].join("|"),
-    )
+      ].join("|");
+    })
     .sort();
   return createHash("sha256")
     .update(
       [
+        // Bump when the cached system prompt changes so remote caches refresh.
+        "menu-v3-short-refs-persona",
         input.restaurantName.trim(),
         String(Math.max(0, Math.min(100, Number(input.serviceFeePercent) || 0))),
         ...rows,

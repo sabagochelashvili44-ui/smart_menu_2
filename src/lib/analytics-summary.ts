@@ -1,6 +1,8 @@
 import { isDishSaleItem } from "@/lib/dish-analytics";
 import { percentChange } from "@/lib/analytics-range";
+import { calendarDateInTbilisi, tbilisiDayStart } from "@/lib/restaurant-day";
 import {
+  callSaleStamp,
   confirmedSalesInWindow,
   splitCallRevenue,
   type SaleCall,
@@ -131,6 +133,35 @@ function rareDishes(
     .sort(
       (a, b) => a.quantity - b.quantity || a.name.localeCompare(b.name),
     );
+}
+
+export type SalesDayPoint = {
+  ymd: string;
+  revenue: number;
+  orders: number;
+};
+
+const MAX_TREND_DAYS = 93;
+
+/** Confirmed revenue and order count per Tbilisi calendar day, zero-filled. */
+export function computeDailySales(calls: SaleCall[], from: Date, to: Date): SalesDayPoint[] {
+  const days = new Map<string, SalesDayPoint>();
+  const start = tbilisiDayStart(from).getTime();
+  for (let time = start; time <= to.getTime() && days.size < MAX_TREND_DAYS; time += 86_400_000) {
+    const ymd = calendarDateInTbilisi(new Date(time));
+    days.set(ymd, { ymd, revenue: 0, orders: 0 });
+  }
+
+  for (const call of confirmedSalesInWindow(calls, from, to)) {
+    const stamp = callSaleStamp(call);
+    if (!stamp) continue;
+    const day = days.get(calendarDateInTbilisi(new Date(stamp)));
+    if (!day) continue;
+    day.revenue += splitCallRevenue(call.items).total;
+    day.orders += 1;
+  }
+
+  return [...days.values()].map((day) => ({ ...day, revenue: money(day.revenue) }));
 }
 
 export function computeSalesSummary(input: {

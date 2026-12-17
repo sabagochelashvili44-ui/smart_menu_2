@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { dishLabel, formatGel } from "@/lib/menu-copy";
+import { menuServings, type MenuServing } from "@/lib/menu-lane";
 import {
   isServiceFeeItem,
   parseServiceFeePercent,
@@ -26,6 +27,8 @@ export type KitchenMenuDish = {
   id: string;
   name: string;
   price: number;
+  glass_price?: number | null;
+  bottle_price?: number | null;
 };
 
 function lineBatch(item: { batch?: number }) {
@@ -205,14 +208,14 @@ export function OrderEditDialog({
     });
   }
 
-  function addDish(dish: KitchenMenuDish) {
+  function addDish(dish: KitchenMenuDish, serving: MenuServing) {
     setDraft((current) => {
       const newest = current.reduce(
         (max, item) => Math.max(max, lineBatch(item)),
         1,
       );
       const existing = current.findIndex(
-        (item) => item.dish_id === dish.id && lineBatch(item) === newest,
+        (item) => item.dish_id === dish.id && item.pour === serving.pour && lineBatch(item) === newest,
       );
       if (existing >= 0) {
         return current.map((item, index) =>
@@ -231,7 +234,8 @@ export function OrderEditDialog({
           dish_id: dish.id,
           name: dish.name,
           quantity: 1,
-          unit_price: Number(dish.price) || 0,
+          unit_price: serving.price,
+          pour: serving.pour,
           batch: newest,
         },
       ];
@@ -290,20 +294,20 @@ export function OrderEditDialog({
             <p className="text-muted-foreground text-xs">{t.noMenuDishes}</p>
           ) : (
             <ul className="max-h-40 overflow-y-auto rounded-lg border border-secondary/30">
-              {matches.map((dish) => (
-                <li key={dish.id}>
+              {matches.flatMap((dish) => menuServings(dish).map((serving) => (
+                <li key={`${dish.id}:${serving.pour ?? "base"}`}>
                   <button
                     type="button"
                     className="hover:bg-muted flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm"
-                    onClick={() => addDish(dish)}
+                    onClick={() => addDish(dish, serving)}
                   >
                     <span className="truncate">{dishLabel(dish.name, locale)}</span>
                     <span className="text-muted-foreground shrink-0 tabular-nums">
-                      {formatGel(dish.price)}
+                      {serving.pour === "glass" ? t.priceGlass : serving.pour === "bottle" ? t.priceBottle : ""} {formatGel(serving.price)}
                     </span>
                   </button>
                 </li>
-              ))}
+              )))}
             </ul>
           )}
         </div>

@@ -33,20 +33,51 @@ function tenantMenuRewrite(request: NextRequest) {
   return url;
 }
 
-export async function middleware(request: NextRequest) {
+/** Public guest/marketing endpoints that never read a staff session. */
+const GUEST_API_PREFIXES = [
+  "/api/table-cart",
+  "/api/waiter-calls/guest",
+  "/api/menu/",
+  "/api/menu-translate",
+  "/api/chat",
+  "/api/ai-waiter",
+  "/api/intent",
+  "/api/demand",
+  "/api/access-request",
+  "/api/contact",
+];
+
+/**
+ * Only staff/auth routes need the Supabase session refreshed. Skipping guest
+ * menus and their polling APIs avoids an Auth round-trip on every request.
+ */
+function needsSession(path: string) {
+  if (path.startsWith("/api/")) {
+    return !GUEST_API_PREFIXES.some((prefix) => path.startsWith(prefix));
+  }
+  return (
+    path === "/admin" ||
+    path.startsWith("/admin/") ||
+    path === "/login" ||
+    path.startsWith("/register") ||
+    path.startsWith("/forgot-password") ||
+    path.startsWith("/reset-password")
+  );
+}
+
+export async function proxy(request: NextRequest) {
   const rewriteUrl = tenantMenuRewrite(request);
   if (rewriteUrl) {
     return NextResponse.rewrite(rewriteUrl);
+  }
+  if (!needsSession(request.nextUrl.pathname)) {
+    return NextResponse.next();
   }
   return updateSession(request);
 }
 
 export const config = {
   matcher: [
-    "/admin/:path*",
-    "/admin",
-    "/api/admin/:path*",
-    "/login",
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml)$).*)",
   ],
 };

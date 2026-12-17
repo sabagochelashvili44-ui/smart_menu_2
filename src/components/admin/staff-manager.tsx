@@ -65,7 +65,11 @@ export function StaffManager({
         form.set("role", role);
         const result = await saveRestaurantStaff(form);
         if (result.error) {
-          setError(result.error);
+          setError(
+            /super admin/i.test(result.error)
+              ? t.staffInviteNeedsExistingUser
+              : result.error,
+          );
           return;
         }
       } else {
@@ -79,9 +83,16 @@ export function StaffManager({
             restaurant_name: restaurantName,
           }),
         });
-        const json = (await res.json()) as { error?: string };
+        const json = (await res.json()) as {
+          error?: string;
+          code?: string;
+        };
         if (!res.ok) {
-          setError(json.error ?? t.sendingInvite);
+          setError(
+            json.code === "NEEDS_SUPER_ADMIN"
+              ? t.staffInviteNeedsExistingUser
+              : (json.error ?? t.sendingInvite),
+          );
           return;
         }
         setSuccess(t.inviteSent);
@@ -166,6 +177,9 @@ export function StaffManager({
 
   return (
     <div className="space-y-4">
+      <p className="text-muted-foreground text-sm">
+        {t.staffInviteNeedsExistingUser}
+      </p>
       <form
         className="grid gap-3 rounded-xl border p-4 sm:grid-cols-[1fr_160px_auto]"
         onSubmit={(event) => {

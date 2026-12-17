@@ -1,4 +1,3 @@
-import { errorMessage } from "@/lib/http-error";
 import { clientIp, rateLimitPublicApi } from "@/lib/public-api-guard";
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
@@ -129,6 +128,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Access request email error:", error);
-    return NextResponse.json({ error: errorMessage(error) }, { status: 500 });
+    return NextResponse.json(
+      { error: "Could not send the request. Please try again." },
+      { status: 500 },
+    );
   }
 }

@@ -3,7 +3,7 @@ import "server-only";
 import type { AssistantDish } from "@/lib/ai-assistant";
 import { parseNutritionInput, parsePrepMinutes } from "@/lib/dish-nutrition";
 import { invalidateGeminiMenuCache } from "@/lib/gemini-menu-cache";
-import { parseMoney } from "@/lib/menu-lane";
+import { normalizeDishPrices } from "@/lib/menu-lane";
 import { invalidateMenuTranslateCache } from "@/lib/menu-translate-cache";
 import { normalizeMenuTextList } from "@/lib/menu-list-normalize";
 import { parseServiceFeePercent } from "@/lib/service-fee";
@@ -11,7 +11,6 @@ import { createSupabaseAdminClient } from "@/lib/supabaseAdmin";
 import { revalidateTag, unstable_cache } from "next/cache";
 
 const MENU_REVALIDATE_SECONDS = 45;
-const RESTAURANT_REVALIDATE_SECONDS = 60;
 
 function waiterMenuTag(restaurantId: string) {
   return `waiter-menu:${restaurantId}`;
@@ -23,7 +22,7 @@ function waiterRestaurantTag(restaurantId: string) {
 
 export function invalidateWaiterMenu(restaurantId: string) {
   if (!restaurantId) return;
-  revalidateTag(waiterMenuTag(restaurantId), "max");
+  revalidateTag(waiterMenuTag(restaurantId), { expire: 0 });
   invalidateGeminiMenuCache(restaurantId);
   invalidateMenuTranslateCache(restaurantId);
 }
@@ -40,42 +39,19 @@ export function invalidateWaiterCaches(restaurantId: string) {
   invalidateWaiterRestaurant(restaurantId);
 }
 
-async function fetchWaiterRestaurant(restaurantId: string) {
+export async function loadWaiterRestaurant(restaurantId: string) {
   const supabase = createSupabaseAdminClient();
   const { data, error } = await supabase
     .from("restaurants")
     .select("name, service_fee_percent")
     .eq("id", restaurantId)
     .maybeSingle();
-  if (error || !data) return null;
-  const row = data as { name?: unknown; service_fee_percent?: unknown };
+  if (error) throw new Error("WAITER_RESTAURANT_FETCH_FAILED", { cause: error });
+  const row = (data ?? {}) as { name?: unknown; service_fee_percent?: unknown };
   return {
     name: String(row.name ?? "").trim(),
     percent: parseServiceFeePercent(row.service_fee_percent),
   };
-}
-
-export async function loadWaiterRestaurant(restaurantId: string) {
-  if (!restaurantId) return { name: "", percent: 0 };
-  try {
-    const cached = await unstable_cache(
-      async () => {
-        const restaurant = await fetchWaiterRestaurant(restaurantId);
-        if (!restaurant) {
-          throw new Error("WAITER_RESTAURANT_FETCH_FAILED");
-        }
-        return restaurant;
-      },
-      ["waiter-restaurant", restaurantId],
-      {
-        revalidate: RESTAURANT_REVALIDATE_SECONDS,
-        tags: [waiterRestaurantTag(restaurantId)],
-      },
-    )();
-    return cached;
-  } catch {
-    return { name: "", percent: 0 };
-  }
 }
 
 export async function loadWaiterRestaurantServiceFee(restaurantId: string) {
@@ -86,14 +62,8 @@ export async function loadWaiterRestaurantServiceFee(restaurantId: string) {
 const DISH_I18N = "name_en, name_ru, description_en, description_ru";
 const DISH_SELECT_FULL =
   `id, name, price, bottle_price, glass_price, description, category_id, ingredients, allergens, calories, protein, carbs, fat, is_available, prep_minutes, wine_pairing, pairing_dish_ids, ${DISH_I18N}`;
-const DISH_SELECT_NO_PREP =
-  `id, name, price, description, category_id, ingredients, allergens, calories, protein, carbs, fat, is_available, wine_pairing, pairing_dish_ids, ${DISH_I18N}`;
-const DISH_SELECT_CORE =
-  `id, name, price, description, category_id, allergens, is_available, ${DISH_I18N}`;
-const DISH_SELECT_FULL_NO_I18N =
-  "id, name, price, description, category_id, ingredients, allergens, calories, protein, carbs, fat, is_available, prep_minutes, wine_pairing, pairing_dish_ids";
-const DISH_SELECT_NO_POUR =
-  `id, name, price, description, category_id, ingredients, allergens, calories, protein, carbs, fat, is_available, prep_minutes, wine_pairing, pairing_dish_ids, ${DISH_I18N}`;
+const LIVE_COLUMNS = "id, is_available, price, bottle_price, glass_price";
+const REQUIRED_COLUMNS = new Set(["id", "name", "category_id", "price", "is_available"]);
 const DISH_UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -127,9 +97,7 @@ function mapWaiterDish(
     description: row.description ? String(row.description) : null,
     description_en: row.description_en ? String(row.description_en) : null,
     description_ru: row.description_ru ? String(row.description_ru) : null,
-    price: Number(row.price) || 0,
-    bottle_price: parseMoney(row.bottle_price),
-    glass_price: parseMoney(row.glass_price),
+    ...normalizeDishPrices(row),
     allergens: asTextList(row.allergens),
     ingredients: asTextList(row.ingredients),
     wine_pairing: row.wine_pairing ? String(row.wine_pairing) : null,
@@ -144,205 +112,72 @@ function mapWaiterDish(
   };
 }
 
-async function fetchWaiterMenuDishes(restaurantId: string) {
+async function fetchCategories(restaurantId: string) {
   const supabase = createSupabaseAdminClient();
-  const { data: categories } = await supabase
+  const { data, error } = await supabase
     .from("categories")
     .select("id, name")
     .eq("restaurant_id", restaurantId);
+  if (error || !data) throw new Error("WAITER_CATEGORY_FETCH_FAILED", { cause: error });
+  return new Map<string, string>(data.map(row => [String(row.id), String(row.name ?? "")]));
+}
 
-  const categoryNameById = new Map(
-    (categories ?? []).map((row) => {
-      const category = row as { id: string; name: string };
-      return [String(category.id), String(category.name ?? "")];
-    }),
-  );
-  const categoryIds = [...categoryNameById.keys()];
-
-  let data: unknown[] | null = null;
-  let error: { message: string } | null = null;
-
-  const first = await supabase
-    .from("dishes")
-    .select(DISH_SELECT_FULL)
-    .eq("restaurant_id", restaurantId);
-  data = first.data as unknown[] | null;
-  error = first.error;
-
-  if (error && /pairing_dish_ids|wine_pairing/i.test(error.message)) {
-    const stripped = DISH_SELECT_FULL
-      .replace(", wine_pairing, pairing_dish_ids", "")
-      .replace(", wine_pairing", "")
-      .replace(", pairing_dish_ids", "");
-    const retry = await supabase
-      .from("dishes")
-      .select(stripped)
-      .eq("restaurant_id", restaurantId);
-    data = retry.data as unknown[] | null;
-    error = retry.error;
-  }
-  if (error && /bottle_price|glass_price/i.test(error.message)) {
-    const retry = await supabase
-      .from("dishes")
-      .select(DISH_SELECT_NO_POUR)
-      .eq("restaurant_id", restaurantId);
-    data = retry.data as unknown[] | null;
-    error = retry.error;
-  }
-  if (error && /name_en|name_ru|description_en|description_ru/i.test(error.message)) {
-    const retry = await supabase
-      .from("dishes")
-      .select(DISH_SELECT_FULL_NO_I18N)
-      .eq("restaurant_id", restaurantId);
-    data = retry.data as unknown[] | null;
-    error = retry.error;
-  }
-  if (error && /prep_minutes/i.test(error.message)) {
-    const retry = await supabase
-      .from("dishes")
-      .select(DISH_SELECT_NO_PREP)
-      .eq("restaurant_id", restaurantId);
-    data = retry.data as unknown[] | null;
-    error = retry.error;
-  }
-  if (error && /calories|protein|carbs|\bfat\b/i.test(error.message)) {
-    const retry = await supabase
-      .from("dishes")
-      .select(
-        "id, name, price, description, category_id, ingredients, allergens, is_available",
-      )
-      .eq("restaurant_id", restaurantId);
-    data = retry.data as unknown[] | null;
-    error = retry.error;
-  }
-  if (error && /ingredients/i.test(error.message)) {
-    const retry = await supabase
-      .from("dishes")
-      .select(DISH_SELECT_CORE)
-      .eq("restaurant_id", restaurantId);
-    data = retry.data as unknown[] | null;
-    error = retry.error;
-  }
-  if (error && /restaurant_id/i.test(error.message) && categoryIds.length) {
-    const retry = await supabase
-      .from("dishes")
-      .select(DISH_SELECT_FULL)
-      .in("category_id", categoryIds);
-    data = retry.data as unknown[] | null;
-    error = retry.error;
-  }
-  if (error) {
-    console.error("[ai-waiter] menu query failed", error.message);
-    return null;
-  }
-
-  return ((data ?? []) as Record<string, unknown>[]).map((row) =>
-    mapWaiterDish(row, categoryNameById),
+function missingColumn(error: { message: string }) {
+  // PostgreSQL (42703) and PostgREST schema-cache (PGRST204) formats.
+  return (
+    /\bcolumn (?:[\w"]+\.)?["']?(\w+)["']? does not exist/i.exec(error.message)?.[1] ??
+    /could not find the '(\w+)' column/i.exec(error.message)?.[1]
   );
 }
 
-async function fetchLiveDishStock(restaurantId: string) {
+async function fetchDishRows(
+  restaurantId: string, select: string, categories?: Map<string, string>,
+): Promise<Record<string, unknown>[]> {
   const supabase = createSupabaseAdminClient();
-  let data: unknown[] | null = null;
-  let error: { message: string } | null = null;
-
-  const first = await supabase
-    .from("dishes")
-    .select("id, is_available")
-    .eq("restaurant_id", restaurantId);
-  data = first.data as unknown[] | null;
-  error = first.error;
-
-  if (error && /restaurant_id/i.test(error.message)) {
-    const { data: categories } = await supabase
-      .from("categories")
-      .select("id")
-      .eq("restaurant_id", restaurantId);
-    const categoryIds = (categories ?? []).map((row) =>
-      String((row as { id?: unknown }).id ?? ""),
-    ).filter(Boolean);
-    if (!categoryIds.length) return new Map<string, boolean>();
-    const retry = await supabase
-      .from("dishes")
-      .select("id, is_available")
-      .in("category_id", categoryIds);
-    data = retry.data as unknown[] | null;
-    error = retry.error;
+  let columns = select.split(", ");
+  let categoryIds: string[] | undefined;
+  for (;;) {
+    const query = supabase.from("dishes").select(columns.join(", "));
+    const { data, error } = await (categoryIds
+      ? query.in("category_id", categoryIds)
+      : query.eq("restaurant_id", restaurantId));
+    if (!error && Array.isArray(data)) return data as unknown as Record<string, unknown>[];
+    const missing = error && missingColumn(error);
+    if (missing === "restaurant_id" && !categoryIds) {
+      categoryIds = [...(categories ?? await fetchCategories(restaurantId)).keys()];
+      if (!categoryIds.length) return [];
+    } else if (missing && !REQUIRED_COLUMNS.has(missing) && columns.includes(missing)) {
+      columns = columns.filter(c => c !== missing);
+    } else {
+      throw new Error("WAITER_DISH_FETCH_FAILED", { cause: error });
+    }
   }
-
-  if (error) {
-    console.error("[ai-waiter] stock query failed", error.message);
-    return null;
-  }
-
-  const stock = new Map<string, boolean>();
-  for (const row of (data ?? []) as Record<string, unknown>[]) {
-    const id = String(row.id ?? "").trim();
-    if (!id) continue;
-    stock.set(id, row.is_available !== false);
-  }
-  return stock;
 }
 
-function applyLiveStock(
-  dishes: AssistantDish[],
-  stock: Map<string, boolean>,
-) {
-  return dishes
-    .filter((dish) => stock.has(dish.id ?? ""))
-    .map((dish) => ({
-      ...dish,
-      is_available: stock.get(dish.id ?? "") !== false,
-    }));
-}
-
-function catalogMembershipChanged(
-  dishes: AssistantDish[],
-  stock: Map<string, boolean>,
-) {
-  if (dishes.length !== stock.size) return true;
-  for (const dish of dishes) {
-    if (!stock.has(dish.id ?? "")) return true;
-  }
-  return false;
-}
-
-async function loadCachedWaiterMenu(restaurantId: string) {
-  try {
-    return await unstable_cache(
-      async () => {
-        const dishes = await fetchWaiterMenuDishes(restaurantId);
-        if (!dishes) {
-          throw new Error("WAITER_MENU_FETCH_FAILED");
-        }
-        return dishes;
-      },
-      ["waiter-menu", restaurantId],
-      {
-        revalidate: MENU_REVALIDATE_SECONDS,
-        tags: [waiterMenuTag(restaurantId)],
-      },
-    )();
-  } catch {
-    return [] as AssistantDish[];
-  }
+async function fetchWaiterMenuDishes(restaurantId: string) {
+  const categories = await fetchCategories(restaurantId);
+  const rows = await fetchDishRows(restaurantId, DISH_SELECT_FULL, categories);
+  return rows.map(row => mapWaiterDish(row, categories));
 }
 
 export async function loadWaiterMenuDishes(restaurantId: string) {
-  if (!restaurantId) return [] as AssistantDish[];
-
-  const stock = await fetchLiveDishStock(restaurantId);
-  if (!stock) {
-    return (await fetchWaiterMenuDishes(restaurantId)) ?? [];
-  }
-
-  let dishes = await loadCachedWaiterMenu(restaurantId);
-  if (catalogMembershipChanged(dishes, stock)) {
-    dishes = (await fetchWaiterMenuDishes(restaurantId)) ?? dishes;
+  if (!restaurantId) throw new Error("WAITER_RESTAURANT_REQUIRED");
+  const liveRows = await fetchDishRows(restaurantId, LIVE_COLUMNS);
+  const live = new Map(liveRows.map(row => [String(row.id), row]));
+  const dishes = await unstable_cache(
+    () => fetchWaiterMenuDishes(restaurantId),
+    ["waiter-menu-v2", restaurantId],
+    { revalidate: MENU_REVALIDATE_SECONDS, tags: [waiterMenuTag(restaurantId)] },
+  )();
+  if (dishes.length !== live.size || dishes.some(dish => !live.has(dish.id ?? ""))) {
+    const fresh = await fetchWaiterMenuDishes(restaurantId);
     invalidateWaiterMenu(restaurantId);
+    return fresh;
   }
-
-  return applyLiveStock(dishes, stock);
+  return dishes.map(dish => {
+    const row = live.get(dish.id!)!;
+    return { ...dish, ...normalizeDishPrices(row), is_available: row.is_available !== false };
+  });
 }
 
 export function filterMenuBySelectedTag(

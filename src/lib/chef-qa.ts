@@ -268,10 +268,13 @@ function pillarDbFacts(menu: AssistantDish[]): ChefQaCheck[] {
         "db_facts",
         `offmenu-${i + 1}`,
         `Refuse unknown: ${message}`,
-        reply == null && match == null,
-        reply == null
-          ? "no local hallucination"
-          : `unexpected local reply: ${reply.slice(0, 80)}`,
+        match == null &&
+          Boolean(reply) &&
+          /ვერ მოიძებნა|can't find|нет позиции/i.test(reply ?? "") &&
+          /DISH_IDS:\s*none/.test(reply ?? ""),
+        reply
+          ? reply.slice(0, 120)
+          : "missing local refusal",
       ),
     );
   }
@@ -783,16 +786,16 @@ function pillarLanguage(menu: AssistantDish[]): ChefQaCheck[] {
     check(
       "language",
       "token-cap-lite",
-      "Lite maxOutputTokens = 1024",
-      /route === "lite" \? 1024 : 1280/.test(handlerSrc),
+      "Lite maxOutputTokens = 448",
+      /route === "lite" \? 448 : 512/.test(handlerSrc),
     ),
   );
   out.push(
     check(
       "language",
       "token-cap-flash",
-      "Flash maxOutputTokens = 1280",
-      /route === "lite" \? 1024 : 1280/.test(handlerSrc),
+      "Flash maxOutputTokens = 512",
+      /route === "lite" \? 448 : 512/.test(handlerSrc),
     ),
   );
   out.push(

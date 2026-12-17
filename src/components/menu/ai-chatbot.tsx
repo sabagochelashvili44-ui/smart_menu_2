@@ -1,5 +1,6 @@
 "use client";
 
+import { ChatRichText } from "@/components/menu/chat-rich-text";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -21,6 +22,7 @@ import {
   menuHasKhinkali,
   menuHasKids,
   isChefRecommendTurn,
+  isNotOnMenuReply,
   pairingLine,
   parseChefReply,
   pickQuizDishes,
@@ -34,6 +36,17 @@ import {
   hasPairingIntent,
 } from "@/lib/chef-local-facts";
 import {
+  disambiguateChatCardTitle,
+  emptyChefConversationState,
+  inferChefSelectedTag,
+  nextChefConversationState,
+  parseChefConversationState,
+  quotedChatCardPrice,
+  type ChefConversationState,
+} from "@/lib/chef-chat-state";
+import { mergeChefConstraints } from "@/lib/chef-constraints";
+import { inferDietFromText } from "@/lib/guest-diet";
+import {
   curatedPriorityIdsFromCart,
   fillChefRecommendationCards,
   type RecommendableDish,
@@ -44,7 +57,13 @@ import {
 } from "@/lib/guest-diet";
 import { guestNutritionLine } from "@/lib/dish-nutrition";
 import { currentGuestSessionId } from "@/lib/guest-intent";
-import { dishLabel, formatGel, type MenuLocale, ui } from "@/lib/menu-copy";
+import { chefGuestLocale, guestTurnCopy, retryAfterMs } from "@/lib/chef-guest-copy";
+import {
+  dishNameFromFields,
+  formatGel,
+  type MenuLocale,
+  ui,
+} from "@/lib/menu-copy";
 import {
   promptChipLabel,
   type RestaurantAiPrompt,
@@ -53,7 +72,9 @@ import { useBodyScrollLock } from "@/lib/use-body-scroll-lock";
 import { SendIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-export type ChatDish = ChatSuggestDish;
+const CLIENT_CHAT_TIMEOUT_MS = 45_000;
+
+export type ChatDish = ChatSuggestDish & { chatTitle?: string };
 
 type ChatMessage = {
   role: "user" | "assistant";
@@ -154,7 +175,7 @@ function ChatDishCard({
   onRemove?: (dishId: string) => void;
   onOpenDetails?: (dish: ChatDish) => void;
 }) {
-  const title = dishLabel(dish.name, locale);
+  const title = dish.chatTitle || dishNameFromFields(dish, locale);
   const pairing = pairingLine(
     dish,
     copy.pairKhinkali,
@@ -320,6 +341,7 @@ export function AiChatbot({
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [retryReadyAt, setRetryReadyAt] = useState<number | null>(null);
   const [quizStep, setQuizStep] = useState<QuizStep>(null);
   const [quizVeg, setQuizVeg] = useState(false);
   const [diet, setDiet] = useState<DietFilter>(emptyDietFilter);
@@ -340,7 +362,13 @@ export function AiChatbot({
   const activeFiltersRef = useRef<FilterTag[]>(activeFilters);
   const maxPriceRef = useRef(maxPrice);
   const partySizeRef = useRef(partySize);
+  const conversationStateRef = useRef<ChefConversationState>(
+    emptyChefConversationState(),
+  );
   const dishesRef = useRef(dishes);
+  const requestSeqRef = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
+  const turnCopy = guestTurnCopy[locale];
 
   messagesRef.current = messages;
   pendingRef.current = pending;
@@ -376,6 +404,7 @@ export function AiChatbot({
     setActiveFilters([]);
     setMaxPrice(undefined);
     setPartySize(undefined);
+    conversationStateRef.current = emptyChefConversationState();
     setInput("");
     inputRef.current = "";
     setNotice(null);
@@ -394,9 +423,42 @@ export function AiChatbot({
     setMessages(nextMessages);
   }
 
+  function finishPending(seq: number) {
+    if (requestSeqRef.current !== seq) return;
+    pendingRef.current = false;
+    setPending(false);
+    abortRef.current = null;
+  }
+
+  function cancelPendingRequest(restorePrompt?: string) {
+    const controller = abortRef.current;
+    if (!controller) return;
+    controller.abort();
+    abortRef.current = null;
+    requestSeqRef.current += 1;
+    pendingRef.current = false;
+    setPending(false);
+    if (restorePrompt != null) {
+      setInput(restorePrompt);
+      inputRef.current = restorePrompt;
+    }
+    setNotice(turnCopy.cancelled);
+  }
+
   async function sendMessage(raw?: string) {
     const content = (raw ?? inputRef.current).trim();
     if (!content || pendingRef.current) return;
+    if (retryReadyAt != null && Date.now() < retryReadyAt) {
+      const seconds = Math.max(1, Math.ceil((retryReadyAt - Date.now()) / 1000));
+      setNotice(turnCopy.rate(seconds));
+      return;
+    }
+
+    const seq = ++requestSeqRef.current;
+    const controller = new AbortController();
+    abortRef.current?.abort();
+    abortRef.current = controller;
+    const timeoutId = window.setTimeout(() => controller.abort("timeout"), CLIENT_CHAT_TIMEOUT_MS);
 
     pendingRef.current = true;
     setPending(true);
@@ -411,6 +473,8 @@ export function AiChatbot({
     setInput("");
     inputRef.current = "";
 
+    const replyLocale = chefGuestLocale(content, locale);
+    const turn = guestTurnCopy[replyLocale];
     const intro = copy.waiterIntro(restaurantName);
     const apiMessages = next
       .filter((item, idx) => {
@@ -423,7 +487,7 @@ export function AiChatbot({
         }
         return Boolean(item.content.trim());
       })
-      .slice(-8)
+      .slice(-10)
       .map(({ role, content: text }) => ({
         role,
         content: text,
@@ -440,6 +504,29 @@ export function AiChatbot({
     const currentPartySize = currentFilters.includes("party_2")
       ? 2
       : undefined;
+    const spokenDiet = inferDietFromText(content, {
+      ...dietRef.current,
+      blockedAllergens: currentBlockedAllergens,
+    });
+    const mergedConstraints = mergeChefConstraints({
+      message: content,
+      previous: {
+        blockedAllergens: conversationStateRef.current.activeAllergens,
+        vegetarian:
+          conversationStateRef.current.activeDiet === "vegetarian" ||
+          conversationStateRef.current.activeDiet === "fasting",
+        vegan: conversationStateRef.current.activeDiet === "vegan",
+        maxPrice: conversationStateRef.current.activeMaxPrice ?? undefined,
+        partySize: conversationStateRef.current.activePartySize ?? undefined,
+        serviceFeePercent,
+      },
+      blockedAllergens: spokenDiet.blockedAllergens,
+      vegetarian: spokenDiet.vegetarian,
+      vegan: spokenDiet.vegan,
+      maxPrice: currentMaxPrice,
+      partySize: currentPartySize,
+      serviceFeePercent,
+    });
 
     const menuContext = {
       restaurantId,
@@ -451,10 +538,10 @@ export function AiChatbot({
       activeFilters: currentFilters,
       constraints: {
         activeFilters: currentFilters,
-        blockedAllergens: currentBlockedAllergens,
-        vegetarian: dietRef.current.vegetarian,
-        vegan: dietRef.current.vegan,
-        maxPrice: currentMaxPrice,
+        blockedAllergens: mergedConstraints.blockedAllergens,
+        vegetarian: mergedConstraints.vegetarian,
+        vegan: mergedConstraints.vegan,
+        maxPrice: mergedConstraints.maxPrice,
         partySize: currentPartySize,
         serviceFeePercent,
         cartDishIds: cartIds,
@@ -467,9 +554,21 @@ export function AiChatbot({
           maxPrice: currentMaxPrice,
         }),
       },
-      selectedTag: /ხორც|მწვად|meat|steak|мяс|kebab|ქაბაბ/i.test(content)
-        ? "meat"
-        : undefined,
+      selectedTag:
+        inferChefSelectedTag({
+          message: content,
+          vegetarian: mergedConstraints.vegetarian,
+          vegan: mergedConstraints.vegan,
+        }) || undefined,
+      conversationState: conversationStateRef.current,
+    };
+
+    const failTurn = (message: string) => {
+      if (requestSeqRef.current !== seq) return;
+      setNotice(message);
+      commitMessages([...next, { role: "assistant", content: message }]);
+      setInput(content);
+      inputRef.current = content;
     };
 
     try {
@@ -481,6 +580,12 @@ export function AiChatbot({
         description: dish.description,
         pairing_dish_ids: dish.pairing_dish_ids,
         is_available: dish.is_available,
+        category: dish.category,
+        allergens: dish.allergens,
+        ingredients: dish.ingredients,
+        price: dish.price,
+        glass_price: dish.glass_price,
+        bottle_price: dish.bottle_price,
       }));
       const pairingTurn = hasPairingIntent(content, apiMessages);
       // Pairing is 100% local from admin pairing_dish_ids — never call Gemini
@@ -490,26 +595,43 @@ export function AiChatbot({
           buildLocalChefPairingReply({
             message: content,
             dishes: asAssistantDishes,
-            locale,
+            locale: replyLocale,
             history: apiMessages.slice(0, -1),
+            constraints: mergedConstraints,
+            state: conversationStateRef.current,
           }) ?? "";
         const parsedLocal = parseChefReply(localPairing);
         const spokenLocal = withAllergenNote(
           parsedLocal.spoken,
           dietRef.current,
           content,
-          copy.allergenSafety,
+          ui[replyLocale].allergenSafety,
         );
         const liveLocal = dishesForLiveStock(dishesRef.current);
-        const cardsLocal = dishesFromIds(parsedLocal.ids, liveLocal);
-        commitMessages([
-          ...next,
-          {
-            role: "assistant",
-            content: spokenLocal || copy.apiError,
-            dishes: cardsLocal,
-          },
-        ]);
+        const cardsLocal = dishesFromIds(parsedLocal.ids, liveLocal).map(
+          (dish) => ({
+            ...dish,
+            price: quotedChatCardPrice(dish, content),
+            chatTitle: disambiguateChatCardTitle(dish, replyLocale, liveLocal, dish.id),
+          }),
+        );
+        conversationStateRef.current = nextChefConversationState({
+          previous: conversationStateRef.current,
+          constraints: mergedConstraints,
+          reply: localPairing,
+          message: content,
+          subjectDishId: parsedLocal.ids[0] ?? conversationStateRef.current.lastSubjectDishId,
+        });
+        if (requestSeqRef.current === seq) {
+          commitMessages([
+            ...next,
+            {
+              role: "assistant",
+              content: spokenLocal || copy.apiError,
+              dishes: cardsLocal,
+            },
+          ]);
+        }
         return;
       }
 
@@ -524,10 +646,31 @@ export function AiChatbot({
           activeFilters: currentFilters,
           menuContext,
         }),
+        signal: controller.signal,
       });
 
-      const { ok, result: reply, availableIds } = await readAiWaiterReply(res, {
+      if (res.status === 429) {
+        const waitMs = retryAfterMs(res.headers.get("Retry-After"));
+        const readyAt = Date.now() + waitMs;
+        setRetryReadyAt(readyAt);
+        window.setTimeout(() => {
+          setRetryReadyAt((current) =>
+            current === readyAt ? null : current,
+          );
+          setNotice((current) =>
+            current?.startsWith(turn.rate(1).slice(0, 12))
+              ? turn.ready
+              : current,
+          );
+        }, waitMs);
+        failTurn(turn.rate(Math.max(1, Math.ceil(waitMs / 1000))));
+        return;
+      }
+
+      const { ok, result: reply, availableIds, code, conversationState } =
+        await readAiWaiterReply(res, {
         onDelta(fullText) {
+          if (requestSeqRef.current !== seq) return;
           const preview = visibleChefText(fullText).trim();
           if (!preview) return;
           commitMessages([
@@ -536,10 +679,10 @@ export function AiChatbot({
           ]);
         },
       });
+      if (requestSeqRef.current !== seq) return;
       if (!ok || !reply) {
         console.error("[ai-waiter] fetch failed", res.status);
-        setNotice(copy.apiError);
-        commitMessages([...next, { role: "assistant", content: copy.apiError }]);
+        failTurn(code === "MENU_UNAVAILABLE" ? turn.menu : copy.apiError);
         return;
       }
       const parsed = parseChefReply(reply);
@@ -547,27 +690,38 @@ export function AiChatbot({
         parsed.spoken,
         dietRef.current,
         content,
-        copy.allergenSafety,
+        ui[replyLocale].allergenSafety,
       );
       if (!spoken) {
-        setNotice(copy.apiError);
-        commitMessages([...next, { role: "assistant", content: copy.apiError }]);
+        failTurn(copy.apiError);
         return;
       }
       const liveDishes = dishesForLiveStock(dishesRef.current, availableIds);
-      const byId = dishesFromIds(parsed.ids, liveDishes);
+      // A party meal plan lists one bullet per item: give every item a card so
+      // the guest can add the whole order (other replies keep three cards).
+      const isMealPlan = /^\s*- .+ — /m.test(spoken) && parsed.ids.length > 3;
+      const byId = dishesFromIds(parsed.ids, liveDishes, isMealPlan ? 10 : 3);
       const rawResolved = byId.length
         ? byId
         : matchDishesInReply(spoken, liveDishes);
+      // "სუში გაქვთ?" → "not on the menu": the reply recommends nothing, so
+      // no cards at all (not cart companions, not a generic browse fill).
+      const notOnMenuReply =
+        rawResolved.length === 0 && isNotOnMenuReply(spoken);
       const feeMultiplier =
         1 + Math.max(0, Number(serviceFeePercent) || 0) / 100;
-      const resolved = maxPriceRef.current
-        ? rawResolved.filter(
+      const priced = rawResolved.map((dish) => ({
+        ...dish,
+        price: quotedChatCardPrice(dish, content),
+        chatTitle: disambiguateChatCardTitle(dish, replyLocale, liveDishes, dish.id),
+      }));
+      const activeMax = mergedConstraints.maxPrice ?? maxPriceRef.current;
+      const resolved = activeMax
+        ? priced.filter(
             (dish) =>
-              Math.round(dish.price * feeMultiplier * 100) / 100 <=
-              maxPriceRef.current!,
+              Math.round(dish.price * feeMultiplier * 100) / 100 <= activeMax,
           )
-        : rawResolved;
+        : priced;
       const catalogForCards = liveDishes.map((dish) => ({
         id: dish.id,
         category_id: dish.category_id ?? "",
@@ -587,8 +741,21 @@ export function AiChatbot({
         dishesRef.current,
         { lastAddedId },
       );
+      // Prefer verified answer IDs. Cart upsell mix may fill companion slots,
+      // but must not replace a budget/fact answer's named primary cards.
+      const browseRecommend =
+        priorityIds.length === 0 &&
+        isChefRecommendTurn(content, []) &&
+        !byId.length;
+      // Cards mirror the reply: if it names menu items, show exactly those.
+      // Cart-companion / browse fill only when the guest asked for a
+      // recommendation and the reply itself named nothing to show.
       const useCuratedCards =
-        priorityIds.length > 0 || isChefRecommendTurn(content, parsed.ids);
+        !isMealPlan &&
+        !notOnMenuReply &&
+        resolved.length === 0 &&
+        isChefRecommendTurn(content, []) &&
+        (priorityIds.length > 0 || browseRecommend);
       const shown = useCuratedCards
         ? fillChefRecommendationCards({
             preferred: resolved.map((dish) => ({
@@ -625,17 +792,34 @@ export function AiChatbot({
                 };
           })
         : resolved;
+      conversationStateRef.current = conversationState
+        ? parseChefConversationState(conversationState)
+        : nextChefConversationState({
+            previous: conversationStateRef.current,
+            constraints: mergedConstraints,
+            reply,
+            message: content,
+            subjectDishId: parsed.ids[0] ?? conversationStateRef.current.lastSubjectDishId,
+          });
       commitMessages([
         ...next,
         { role: "assistant", content: spoken, dishes: shown },
       ]);
     } catch (error) {
+      if (requestSeqRef.current !== seq) return;
+      const aborted = controller.signal.aborted;
+      const timedOut = aborted && controller.signal.reason === "timeout";
+      if (aborted && !timedOut) {
+        setNotice(turn.cancelled);
+        setInput(content);
+        inputRef.current = content;
+        return;
+      }
       console.error("[ai-waiter] fetch error", error);
-      setNotice(copy.apiError);
-      commitMessages([...next, { role: "assistant", content: copy.apiError }]);
+      failTurn(timedOut ? turn.timeout : copy.apiError);
     } finally {
-      pendingRef.current = false;
-      setPending(false);
+      window.clearTimeout(timeoutId);
+      finishPending(seq);
     }
   }
 
@@ -687,6 +871,15 @@ export function AiChatbot({
     setMaxPrice(nextMaxPrice);
     partySizeRef.current = nextPartySize;
     setPartySize(nextPartySize);
+    conversationStateRef.current = {
+      ...conversationStateRef.current,
+      activeAllergens: nextFilters.filter(
+        (tag): tag is "gluten" | "dairy" | "nuts" =>
+          tag === "gluten" || tag === "dairy" || tag === "nuts",
+      ),
+      activeMaxPrice: nextMaxPrice ?? null,
+      activePartySize: nextPartySize ?? null,
+    };
 
     if (isSelected) {
       commitMessages([
@@ -913,7 +1106,12 @@ export function AiChatbot({
             </ChipRow>
           </div>
 
-          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+          <div
+            className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4"
+            role="log"
+            aria-live="polite"
+            aria-relevant="additions"
+          >
             {messages.map((message, index) => {
               const lastUser = [...messages]
                 .slice(0, index + 1)
@@ -944,7 +1142,11 @@ export function AiChatbot({
                       : "bg-primary text-primary-foreground max-w-[85%] rounded-2xl rounded-br-md px-3 py-2 leading-relaxed"
                   }
                 >
-                <p className="whitespace-pre-wrap">{message.content}</p>
+                {message.role === "assistant" ? (
+                  <ChatRichText text={message.content} />
+                ) : (
+                  <p className="whitespace-pre-wrap">{message.content}</p>
+                )}
                 {message.dishes?.map((dish) => (
                   <ChatDishCard
                     key={`${index}-${dish.id}`}
@@ -1016,7 +1218,23 @@ export function AiChatbot({
               </div>
             ) : null}
             {pending && messages[messages.length - 1]?.role !== "assistant" ? (
-              <p className="text-muted-foreground text-xs">{copy.thinking}</p>
+              <div className="flex items-center gap-2">
+                <p className="text-muted-foreground text-xs">{copy.thinking}</p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="h-7 px-2 text-xs"
+                  onClick={() => {
+                    const lastUser = [...messagesRef.current]
+                      .reverse()
+                      .find((item) => item.role === "user");
+                    cancelPendingRequest(lastUser?.content ?? inputRef.current);
+                  }}
+                >
+                  {turnCopy.cancel}
+                </Button>
+              </div>
             ) : null}
             <div ref={bottomRef} />
           </div>
@@ -1041,8 +1259,12 @@ export function AiChatbot({
                 inputRef.current = event.target.value;
               }}
               placeholder={copy.waiterPlaceholder}
+              aria-label={copy.waiterPlaceholder}
+              maxLength={1000}
               className="min-h-11 max-h-28 rounded-2xl"
               onKeyDown={(event) => {
+                // Enter during IME composition confirms the word, not the message.
+                if (event.nativeEvent.isComposing) return;
                 if (event.key === "Enter" && !event.shiftKey) {
                   event.preventDefault();
                   void sendMessage(inputRef.current);
@@ -1052,7 +1274,11 @@ export function AiChatbot({
             <Button
               type="submit"
               size="icon"
-              disabled={pending || !input.trim()}
+              disabled={
+                pending ||
+                !input.trim() ||
+                (retryReadyAt != null && Date.now() < retryReadyAt)
+              }
               aria-label={copy.sendChat}
               className="size-11 shrink-0 rounded-full shadow-md transition hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 active:scale-95"
             >

@@ -1,0 +1,37 @@
+[
+  {
+    "q": "Do you have unicorn dragon stew?",
+    "history": [],
+    "model": "gemini-3.5-flash-lite",
+    "elapsedMs": 942,
+    "input": 3786,
+    "cached": 0,
+    "output": 58,
+    "thoughts": 0,
+    "finishReason": "STOP",
+    "reply": "ჩვენს მენიუში ასეთი კერძი არ არის. გთხოვთ, შემოგვიერთდით და დააგემოვნეთ ჩვენი გემრიელი ტრადიციული კერძები!\n\nDISH_IDS: none",
+    "served": "ჩვენს მენიუში ასეთი კერძი არ არის. გთხოვთ, შემოგვიერთდით და დააგემოვნეთ ჩვენი გემრიელი ტრადიციული კერძები!"
+  },
+  {
+    "q": "А если теперь всего 1 GEL на двоих?",
+    "history": [
+      {
+        "role": "user",
+        "content": "One Georgian main and one drink together for 30 GEL or less, before service?"
+      },
+      {
+        "role": "assistant",
+        "content": "One main and one drink at or below ₾30.00: Mchadi Cornbread at ₾5.00 and Still Water (500 ml) at ₾3.00, together ₾8.00.\nDISH_IDS: 4551ef9a-29b2-4b40-8391-b93658b67758,9516b268-6969-4f67-9827-015d64f85f63"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "elapsedMs": 651,
+    "input": 4002,
+    "cached": 0,
+    "output": 57,
+    "thoughts": 0,
+    "finishReason": "STOP",
+    "reply": "К сожалению, в нашем меню нет блюд или напитков стоимостью 1 ₾. Самая доступная позиция — это вода без газа (500 мл) за 3.00 ₾. \n\nDISH_IDS: none",
+    "served": "К сожалению, в нашем меню нет блюд или напитков стоимостью 1 ₾. Самая доступная позиция — это вода без газа (500 мл) за 3.00 ₾."
+  }
+]

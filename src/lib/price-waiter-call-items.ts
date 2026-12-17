@@ -8,7 +8,7 @@ import {
   syncServiceFeeLine,
 } from "@/lib/service-fee";
 import { createSupabaseAdminClient } from "@/lib/supabaseAdmin";
-import { parseMoney, priceForPour } from "@/lib/menu-lane";
+import { normalizeDishPrices, resolveMenuServing, type DrinkPour } from "@/lib/menu-lane";
 import {
   sanitizeWaiterCallItems,
   type WaiterCallLine,
@@ -29,9 +29,7 @@ function mapDish(row: Record<string, unknown>): PricedDish {
   return {
     id: String(row.id),
     name: String(row.name ?? "").trim(),
-    price: Math.max(0, Number(row.price) || 0),
-    bottle_price: parseMoney(row.bottle_price),
-    glass_price: parseMoney(row.glass_price),
+    ...normalizeDishPrices(row),
     is_available: row.is_available !== false,
   };
 }
@@ -103,6 +101,13 @@ async function loadServiceFeePercent(restaurantId: string) {
   return parseServiceFeePercent(data?.service_fee_percent);
 }
 
+export async function priceTableCartAdd(restaurantId: string, id: string, pour?: DrinkPour) {
+  if (!isUuid(id)) return null;
+  const [dish] = await loadPricedDishes(restaurantId, [id]);
+  const serving = dish?.is_available ? resolveMenuServing(dish, pour) : null;
+  return serving ? { name: dish.name, unit_price: serving.price, pour: serving.pour } : null;
+}
+
 export async function priceWaiterCallItems(
   restaurantId: string,
   rawItems: unknown,
@@ -123,15 +128,17 @@ export async function priceWaiterCallItems(
     const dish = byId.get(item.dish_id);
     if (!dish?.name) continue;
     if (!options.allowUnavailable && !dish.is_available) continue;
+    const serving = resolveMenuServing(dish, item.pour);
+    if (!serving) continue;
     lines.push({
       dish_id: dish.id,
       name: dish.name,
       quantity: item.quantity,
-      unit_price: priceForPour(dish, item.pour),
+      unit_price: serving.price,
       ...(item.note ? { note: item.note } : {}),
       ...(item.batch && item.batch >= 1 ? { batch: item.batch } : {}),
       ...(item.added_at ? { added_at: item.added_at } : {}),
-      ...(item.pour ? { pour: item.pour } : {}),
+      ...(serving.pour ? { pour: serving.pour } : {}),
     });
   }
 

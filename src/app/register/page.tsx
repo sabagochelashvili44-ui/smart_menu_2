@@ -1,7 +1,10 @@
-import { LoginScreen } from "@/components/admin/login-form";
+import { AuthPageShell } from "@/components/admin/auth-page-shell";
+import { InviteOnlyRegister } from "@/components/admin/invite-only-register";
 
-export default async function RegisterPage({
-  searchParams,
-}: PageProps<"/register">) {
-  return <LoginScreen initialMode="signup" query={await searchParams} />;
+export default function RegisterPage() {
+  return (
+    <AuthPageShell titleKey="inviteOnlyTitle" hintKey="inviteOnlyBody">
+      <InviteOnlyRegister />
+    </AuthPageShell>
+  );
 }

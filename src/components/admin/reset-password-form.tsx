@@ -11,12 +11,13 @@ import { useEffect, useState } from "react";
 
 type SessionResult = { data: { session: Session | null } };
 
+const authFieldClass =
+  "h-11 rounded-xl border-[#2d0000]/15 bg-[#f3ebe0]/55 text-[#2d0000] placeholder:text-[#6a4f45]/55 focus-visible:border-[#6d0808]/45 focus-visible:ring-[#6d0808]/20";
+
 export function ResetPasswordScreen() {
   return (
     <AuthPageShell titleKey="resetPasswordTitle" hintKey="resetPasswordHint">
-      <div className="rounded-xl border border-secondary/30 bg-card p-5 shadow-sm">
-        <ResetPasswordForm />
-      </div>
+      <ResetPasswordForm />
     </AuthPageShell>
   );
 }
@@ -116,17 +117,17 @@ function ResetPasswordForm() {
   }
 
   if (checking && !ready) {
-    return <p className="text-muted-foreground text-sm">{t.resetLinkChecking}</p>;
+    return <p className="text-sm text-[#6a4f45]">{t.resetLinkChecking}</p>;
   }
 
   if (!ready) {
     return (
       <div className="space-y-4">
-        <p className="text-destructive text-sm">{error ?? t.resetLinkInvalid}</p>
+        <p className="text-sm text-[#6d0808]">{error ?? t.resetLinkInvalid}</p>
         <p className="text-center text-sm">
           <a
             href="/login"
-            className="text-primary font-medium underline-offset-4 hover:underline"
+            className="font-medium text-[#6d0808] underline-offset-4 hover:underline"
           >
             {t.backToLogin}
           </a>
@@ -144,6 +145,7 @@ function ResetPasswordForm() {
         autoComplete="new-password"
         value={password}
         onChange={setPassword}
+        inputClassName={authFieldClass}
       />
       <PasswordField
         id="confirm-new-password"
@@ -153,21 +155,29 @@ function ResetPasswordForm() {
         value={confirmPassword}
         onChange={setConfirmPassword}
         invalid={Boolean(confirmPassword) && confirmPassword !== password}
+        inputClassName={authFieldClass}
       />
-      {error ? <p className="text-destructive text-sm">{error}</p> : null}
+      {error ? <p className="text-sm text-[#6d0808]">{error}</p> : null}
       {success ? (
-        <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+        <p
+          role="status"
+          className="rounded-xl border border-[#3d5c3a]/20 bg-[#3d5c3a]/10 px-3 py-2 text-sm text-[#3d5c3a]"
+        >
           {success}
         </p>
       ) : null}
-      <Button type="submit" className="w-full" disabled={pending || Boolean(success)}>
+      <Button
+        type="submit"
+        className="h-11 w-full rounded-xl bg-[#6d0808] text-[#f3ebe0] hover:bg-[#5a0606]"
+        disabled={pending || Boolean(success)}
+      >
         {pending ? t.savingSecret : t.setNewPassword}
       </Button>
       {success ? null : (
         <p className="text-center text-sm">
           <a
             href="/login"
-            className="text-muted-foreground hover:text-foreground underline-offset-4 hover:underline"
+            className="text-[#6a4f45] underline-offset-4 transition hover:text-[#6d0808] hover:underline"
           >
             {t.backToLogin}
           </a>

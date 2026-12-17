@@ -22,6 +22,7 @@ import {
 import { omitKeys } from "@/lib/object-omit";
 import { parseNutritionInput, parsePrepMinutes } from "@/lib/dish-nutrition";
 import { formatHourClock } from "@/lib/opening-hours";
+import { parseServiceFeePercent } from "@/lib/service-fee";
 import { normalizeMenuTextList } from "@/lib/menu-list-normalize";
 import { toShiftNote, type ShiftNote } from "@/lib/shift-notes";
 import { selectShiftNotes } from "@/lib/shift-notes-query";
@@ -42,7 +43,7 @@ import {
   type AdminIngredient,
   type RecipeInputLine,
 } from "@/lib/dish-recipes";
-import { canonicalDishPrice, parseDrinkPour, parseMoney } from "@/lib/menu-lane";
+import { normalizeDishPrices, parseDrinkPour } from "@/lib/menu-lane";
 
 async function requireMenuEditorRestaurant() {
   await requireAdminUser();
@@ -500,9 +501,7 @@ function toAdminDish(row: Record<string, unknown>): AdminDish {
     category_id: String(row.category_id),
     name: String(row.name ?? ""),
     description: String(row.description ?? ""),
-    price: Number(row.price) || 0,
-    bottle_price: parseMoney(row.bottle_price),
-    glass_price: parseMoney(row.glass_price),
+    ...normalizeDishPrices(row),
     margin_score: Number(row.margin_score) || 0,
     image_url: row.image_url ? String(row.image_url) : null,
     allergens: parseTextList(row.allergens),
@@ -720,13 +719,7 @@ export async function saveAdminDish(input: DishInput) {
     : null;
 
   const restaurantId = restaurant.id;
-  const bottlePrice = parseMoney(input.bottle_price);
-  const glassPrice = parseMoney(input.glass_price);
-  const price = canonicalDishPrice({
-    price: input.price,
-    bottle_price: bottlePrice,
-    glass_price: glassPrice,
-  });
+  const { price, bottle_price: bottlePrice, glass_price: glassPrice } = normalizeDishPrices(input);
   let currentPayload: Record<string, unknown> = {
     category_id: input.category_id,
     restaurant_id: restaurantId,
@@ -802,6 +795,7 @@ export async function saveAdminDish(input: DishInput) {
     result = await write(currentPayload).select(selectColumns).maybeSingle();
   }
   if (result.error && POUR_COLUMN_ERROR.test(result.error.message)) {
+    if (bottlePrice || glassPrice) return { error: result.error.message, dish: null };
     currentPayload = omitKeys(currentPayload, ["bottle_price", "glass_price"]);
     selectColumns = selectColumns
       .replace(", bottle_price, glass_price", "")
@@ -1317,6 +1311,34 @@ function parseExtraMinutes(value: FormDataEntryValue | null) {
   return Math.min(30, Math.max(0, Math.round(number)));
 }
 
+export async function saveServiceFee(rawPercent: number) {
+  const access = await requireTenantRestaurant();
+  if (!access.user) return { error: "Unauthorized." };
+  if (access.staffRole !== "owner") {
+    return { error: "Only the restaurant owner can change the service fee." };
+  }
+  const restaurant = access.restaurant;
+  if (!restaurant) return { error: "No restaurant found in Supabase." };
+  if (!Number.isFinite(rawPercent) || rawPercent < 0 || rawPercent > 100) {
+    return { error: "Service fee must be between 0 and 100%." };
+  }
+
+  const percent = parseServiceFeePercent(rawPercent);
+  const { error } = await createSupabaseAdminClient()
+    .from("restaurants")
+    .update({ service_fee_percent: percent })
+    .eq("id", restaurant.id);
+  if (error) return { error: error.message };
+
+  invalidateWaiterRestaurant(restaurant.id);
+  revalidatePath("/admin");
+  revalidatePath("/admin/settings");
+  revalidatePath("/admin/kitchen");
+  revalidatePath("/menu", "layout");
+  revalidateTag(TENANT_CACHE_TAG, "max");
+  return { error: null, percent };
+}
+
 export async function saveRestaurantBranding(formData: FormData) {
   const access = await requireTenantRestaurant();
   if (!access.user) return { error: "Unauthorized." };
@@ -1366,7 +1388,6 @@ export async function saveRestaurantBranding(formData: FormData) {
   );
   if (review.error) return { error: review.error };
 
-  const feeRaw = Number(formData.get("service_fee_percent"));
   const hoursFlag = String(formData.get("hours_enabled") ?? "")
     .trim()
     .toLowerCase();
@@ -1378,9 +1399,9 @@ export async function saveRestaurantBranding(formData: FormData) {
     ...theme,
     google_review_url: review.url,
     google_maps_review_url: review.url,
-    service_fee_percent: Number.isFinite(feeRaw)
-      ? Math.min(100, Math.max(0, feeRaw))
-      : 0,
+    ...(formData.has("service_fee_percent")
+      ? { service_fee_percent: parseServiceFeePercent(formData.get("service_fee_percent")) }
+      : {}),
     hours_enabled: hoursFlag === "true" || hoursFlag === "on" || hoursFlag === "1",
     hours_open: formatHourClock(String(formData.get("hours_open") ?? "")) || null,
     hours_close: formatHourClock(String(formData.get("hours_close") ?? "")) || null,

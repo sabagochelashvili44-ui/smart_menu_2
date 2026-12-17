@@ -14,12 +14,21 @@ function looksLikeJwt(key: string) {
 }
 
 /**
- * Prefer a legacy JWT service_role. Non-JWT `sb_secret_…` keys are rejected by
- * PostgREST on some projects ("Invalid API key") and would empty the guest menu.
- * Set SUPABASE_ALLOW_SECRET_KEY=1 to force using a non-JWT secret.
+ * Prefer a legacy JWT `service_role` key when present. Otherwise use the configured
+ * secret (`sb_secret_…`) — never silently fall back to the anon key for admin writes
+ * (that made suspend/delete/view-as look broken under RLS).
+ * Set SUPABASE_FORCE_ANON_ADMIN=1 only as an emergency escape hatch.
  */
 function resolveAdminKey(serviceRoleKey: string, anonOrPlaceholder: string) {
   if (!serviceRoleKey) {
+    // In production an anon-key "admin" client would silently depend on open RLS.
+    // Fail loudly instead (build-time page collection runs with NEXT_PHASE set).
+    if (
+      process.env.NODE_ENV === "production" &&
+      process.env.NEXT_PHASE !== "phase-production-build"
+    ) {
+      throw new Error("SUPABASE_SERVICE_ROLE_KEY is required in production.");
+    }
     if (!warnedMissingServiceRole) {
       warnedMissingServiceRole = true;
       console.warn(
@@ -28,20 +37,39 @@ function resolveAdminKey(serviceRoleKey: string, anonOrPlaceholder: string) {
     }
     return anonOrPlaceholder;
   }
-  if (looksLikeJwt(serviceRoleKey) || process.env.SUPABASE_ALLOW_SECRET_KEY === "1") {
+  if (looksLikeJwt(serviceRoleKey)) {
     return serviceRoleKey;
+  }
+  if (process.env.SUPABASE_FORCE_ANON_ADMIN === "1") {
+    if (!warnedNonJwtServiceRole) {
+      warnedNonJwtServiceRole = true;
+      console.warn(
+        "[supabaseAdmin] Non-JWT service key present but SUPABASE_FORCE_ANON_ADMIN=1; using anon key.",
+      );
+    }
+    return anonOrPlaceholder;
   }
   if (!warnedNonJwtServiceRole) {
     warnedNonJwtServiceRole = true;
     console.warn(
-      "[supabaseAdmin] Non-JWT SUPABASE_SERVICE_ROLE_KEY ignored (use legacy service_role JWT, or SUPABASE_ALLOW_SECRET_KEY=1); falling back to anon key.",
+      "[supabaseAdmin] Using non-JWT SUPABASE_SERVICE_ROLE_KEY (sb_secret). Prefer legacy service_role JWT when available.",
     );
   }
-  return anonOrPlaceholder;
+  return serviceRoleKey;
+}
+
+function fetchWithTimeout(timeoutMs: number): typeof fetch {
+  return (input, init) => {
+    const timeout = AbortSignal.timeout(timeoutMs);
+    const signal = init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
+    return fetch(input, { ...init, signal });
+  };
 }
 
 /** Server-only client. Requires the service role so writes bypass RLS. */
-export function createSupabaseAdminClient(): SupabaseClient {
+export function createSupabaseAdminClient(options?: {
+  timeoutMs?: number;
+}): SupabaseClient {
   const serviceRoleKey =
     process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
     process.env.SUPERABASE_SERVICE_ROLE_KEY?.trim() ||
@@ -51,6 +79,9 @@ export function createSupabaseAdminClient(): SupabaseClient {
 
   return createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: options?.timeoutMs
+      ? { fetch: fetchWithTimeout(options.timeoutMs) }
+      : undefined,
   });
 }
 

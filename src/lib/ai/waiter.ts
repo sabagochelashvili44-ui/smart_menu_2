@@ -19,8 +19,8 @@ RU / EN:
 - Inflect dish names naturally; polite Вы / natural articles. Never dump raw DB labels.
 
 LENGTH:
-- Browse/recommend: 2–3 short sentences (~80–120 words max), then DISH_IDS line.
-- End with exactly: DISH_IDS: <uuid>,… or DISH_IDS: none
+- 2–4 short spoken sentences (~60–90 words), then the DISH_IDS line.
+- End with exactly: DISH_IDS: <id>,… or DISH_IDS: none
 
 EXEMPLAR:
 - KA: "ხაჭაპურს განსაკუთრებით უხდება საფერავი და ტარხუნა."
@@ -28,7 +28,11 @@ EXEMPLAR:
 - RU: "Рекомендую хинкали «Калакури»; сочетания только из pairs_with."`;
 
 
-export function polishGeorgianGrammar(text: string): string {
+export function polishGeorgianGrammar(
+  text: string,
+  locale?: "ka" | "en" | "ru",
+): string {
+  if (locale && locale !== "ka") return text;
   if (!text || !/[\u10A0-\u10FF]/.test(text)) return text;
 
   let out = text;

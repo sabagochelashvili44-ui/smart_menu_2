@@ -425,6 +425,8 @@ export function enforceCuratedPairingsInChefReply({
   subjectDishId = null,
   clearWhenEmpty = false,
   noAlcohol = false,
+  locale = "ka",
+  allowRewrite = false,
 }: {
   text: string;
   dishes: RecommendableDish[];
@@ -434,7 +436,11 @@ export function enforceCuratedPairingsInChefReply({
   /** When the subject has no admin pairings, strip DISH_IDS to none. */
   clearWhenEmpty?: boolean;
   noAlcohol?: boolean;
+  locale?: "ka" | "en" | "ru";
+  /** Pairing/recommend turns only. Factual replies must pass false. */
+  allowRewrite?: boolean;
 }) {
+  if (!allowRewrite) return text;
   const byIdLookup = new Map(dishes.map((dish) => [dish.id, dish]));
   let priorityIds: string[] = [];
   if (subjectDishId && byIdLookup.has(subjectDishId)) {
@@ -446,8 +452,14 @@ export function enforceCuratedPairingsInChefReply({
     }
     if (!priorityIds.length && clearWhenEmpty) {
       // Drop invented companion cards; keep a short refusal instead of Gemini prose.
-      const sourceName = source?.name?.trim() || "ამ კერძს";
-      return `ამ მენიუში ${sourceName}-თან ერთად შესათავაზებელი პოზიცია ჯერ მითითებული არ არის.\nDISH_IDS: none`;
+      const sourceName = source?.name?.trim() || (locale === "en" ? "this dish" : locale === "ru" ? "это блюдо" : "ამ კერძს");
+      const refusal =
+        locale === "en"
+          ? `This menu does not list official companions for ${sourceName} yet.`
+          : locale === "ru"
+            ? `В этом меню пока нет официальных сочетаний для ${sourceName}.`
+            : `ამ მენიუში ${sourceName}-თან ერთად შესათავაზებელი პოზიცია ჯერ მითითებული არ არის.`;
+      return `${refusal}\nDISH_IDS: none`;
     }
     if (!priorityIds.length) return text;
   } else {
@@ -477,7 +489,13 @@ export function enforceCuratedPairingsInChefReply({
         !spoken.toLocaleLowerCase("ka").includes(name.toLocaleLowerCase("ka")),
     );
   if (missingNames.length) {
-    spoken = `${spoken.trim()} ერთად გირჩევთ: ${missingNames.join(", ")}.`.trim();
+    const extra =
+      locale === "en"
+        ? `I also recommend: ${missingNames.join(", ")}.`
+        : locale === "ru"
+          ? `Также рекомендую: ${missingNames.join(", ")}.`
+          : `ერთად გირჩევთ: ${missingNames.join(", ")}.`;
+    spoken = `${spoken.trim()} ${extra}`.trim();
   }
 
   return `${spoken}\nDISH_IDS: ${uniqueIds.join(",")}`;

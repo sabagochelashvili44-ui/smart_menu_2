@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { findAuthUserIdByEmail } from "@/lib/provision-platform-user";
 import {
   isStaffRole,
   normalizeStaffEmail,
@@ -99,6 +100,20 @@ export async function saveRestaurantStaff(formData: FormData) {
 
   if (!email || !email.includes("@")) {
     return { error: "Enter a valid email." };
+  }
+
+  let authUserId: string | null = null;
+  try {
+    authUserId = await findAuthUserIdByEmail(email);
+  } catch (err) {
+    return {
+      error: err instanceof Error ? err.message : "Auth lookup failed.",
+    };
+  }
+  if (!authUserId) {
+    return {
+      error: "A super admin must add this email to the platform first.",
+    };
   }
 
   const { client: supabase, mode } = await createStaffWriteClient();

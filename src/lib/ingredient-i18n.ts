@@ -48,6 +48,7 @@ export const INGREDIENT_I18N: Record<string, LocaleMap> = {
   "ღორის ხორცი": { en: "pork", ru: "свинина" },
   "ცხვრის ხორცი": { en: "lamb", ru: "баранина" },
   ქათამი: { en: "chicken", ru: "курица" },
+  "ქათმის ფრთები": { en: "chicken wings", ru: "куриные крылышки" },
   ინდაური: { en: "turkey", ru: "индейка" },
   კალმახი: { en: "trout", ru: "форель" },
   თევზი: { en: "fish", ru: "рыба" },

@@ -1,12 +1,19 @@
 import { polishGeorgianGrammar } from "@/lib/ai/waiter";
 import { dishMatchesDiet, type DietFilter } from "@/lib/guest-diet";
+import { canonicalDishPrice } from "@/lib/menu-lane";
 import { dishLabel } from "@/lib/menu-copy";
 
 export type ChatSuggestDish = {
   id: string;
   name: string;
+  name_en?: string | null;
+  name_ru?: string | null;
   description: string;
+  description_en?: string | null;
+  description_ru?: string | null;
   price: number;
+  glass_price?: number | null;
+  bottle_price?: number | null;
   image_url?: string | null;
   allergens: string[] | null;
   is_available: boolean;
@@ -58,7 +65,10 @@ export function routeChefModel(message: string): "flash" | "lite" {
 
 const LIGHT_RE = /სალათ|სუპ|salad|soup|салат|суп|cold starter|ცივი/i;
 const HEARTY_RE =
-  /ხინკალ|მწვად|ქაბაბ|ხაჭაპურ|ხორც|khinkali|mtsvadi|kebab|khachapuri|grill|main|хинкал|мангал|хачапур/i;
+  /ხინკალ|მწვად|ქაბაბ|ხაჭაპურ|ხორც|შქმერულ|ჩაშუშულ|ოჯახურ|ოსტრ|ქათმ|ღორ|ხბო|საქონ|თევზ|პასტა|პიცა|khinkali|mtsvadi|kebab|khachapuri|grill|main|хинкал|мангал|хачапур/i;
+const SIDE_RE = /გარნირ|სოუს|მჭად|cornbread|side dish|гарнир|соус/i;
+const MAIN_CAT_RE =
+  /ძირითად|გრილი|ხორცი|პასტა|პიცა|თევზი|მწვად|main|pasta|pizza|grill|seafood/i;
 const DESSERT_RE = /დესერტ|ტკბილ|ნაყინ|ფელამუშ|churchkhela|dessert|сладк|десерт/i;
 const KIDS_RE = /საბავშვ|კარტოფილ|ნაგეტ|child|kids|детск|картофел/i;
 const DRINK_RE =
@@ -524,14 +534,15 @@ export function pickQuizDishes(
     .filter((dish) => dish.is_available !== false)
     .filter((dish) => dishMatchesDiet(dish, nextDiet))
     .filter((dish) =>
-      maxPrice ? priceWithFee(dish.price) <= maxPrice : true,
+      maxPrice ? priceWithFee(canonicalDishPrice(dish)) <= maxPrice : true,
     )
     .map((dish) => {
       const blob = `${dish.name} ${dish.category ?? ""} ${dish.description}`;
-      let score = 1;
-      if (DRINK_RE.test(blob)) score -= 8;
+      const isMain = MAIN_CAT_RE.test(dish.category ?? "") || HEARTY_RE.test(blob);
+      let score = isMain ? 3 : 1;
+      if (DRINK_RE.test(blob) || SIDE_RE.test(blob)) score -= 8;
       if (!answers.vegetarian && HEARTY_RE.test(blob)) score += 5;
-      if (answers.hearty && HEARTY_RE.test(blob)) score += 4;
+      if (answers.hearty && (HEARTY_RE.test(blob) || isMain)) score += 4;
       if (!answers.hearty && LIGHT_RE.test(blob)) score += 4;
       if (answers.hearty && LIGHT_RE.test(blob)) score -= 2;
       if (!answers.hearty && HEARTY_RE.test(blob)) score -= 1;
@@ -539,7 +550,12 @@ export function pickQuizDishes(
       return { dish, score };
     })
     .filter((row) => row.score > 0)
-    .sort((a, b) => b.score - a.score || a.dish.price - b.dish.price);
+    .sort((a, b) =>
+      b.score - a.score ||
+      (answers.hearty
+        ? canonicalDishPrice(b.dish) - canonicalDishPrice(a.dish)
+        : canonicalDishPrice(a.dish) - canonicalDishPrice(b.dish)),
+    );
 
   return scored.slice(0, 2).map((row) => row.dish);
 }
@@ -552,4 +568,15 @@ export function toggleAllergen(diet: DietFilter, tag: string): DietFilter {
       ? diet.blockedAllergens.filter((item) => item !== tag)
       : [...diet.blockedAllergens, tag],
   };
+}
+
+/**
+ * The chef said the asked item is not on the menu ("ამ სახელით მენიუში
+ * პოზიცია ვერ მოიძებნა", "we don't have sushi"). Such a reply recommends
+ * nothing, so the chat must not show product cards under it.
+ */
+export function isNotOnMenuReply(spoken: string) {
+  return /ვერ მოიძებნა|არ გვაქვს|არ არის ჩვენს მენიუში|მენიუში არ (?:არის|გვაქვს)|არ შედის მენიუში|can'?t find|cannot find|not on (?:the|our|this) menu|we don'?t (?:have|serve)|isn'?t on (?:the|our) menu|нет позиции|в меню нет|нет в меню|не нашёл|не нашел|у нас нет/i.test(
+    String(spoken ?? ""),
+  );
 }

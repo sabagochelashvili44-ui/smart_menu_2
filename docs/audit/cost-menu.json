@@ -1,0 +1,6022 @@
+{
+ "source": "Public Georgian House menu, read-only snapshot; no order popularity",
+ "restaurant": {
+  "id": "201fef2d-b39d-4103-ae7c-94bc7b386ae6",
+  "name": "Georgian House",
+  "service_fee_percent": 10
+ },
+ "dishes": [
+  {
+   "id": "01a39b59-c1ed-406c-a6fa-6a6b1d919b76",
+   "name": "იხვის მკერდი ალუბლის სოუსით",
+   "name_en": "Duck Breast with Cherry Sauce",
+   "name_ru": "Утиная грудка с вишнёвым соусом",
+   "description": "იხვის მკერდი ალუბლის სოუსით — გრილისა და ხორცის მენიუდან.",
+   "description_en": "Duck Breast with Cherry Sauce. From the grill and meat menu.",
+   "description_ru": "Утиная грудка с вишнёвым соусом. Из раздела мясных блюд и гриля.",
+   "price": 42,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "იხვის მკერდი",
+    "ალუბალი",
+    "შაქარი",
+    "ლიმონი"
+   ],
+   "pairing_dish_ids": [
+    "e0771e4d-a26f-4a9c-8a06-2b7d9dbd2583",
+    "42c3b833-901c-4c13-8240-7549ec45048e"
+   ],
+   "is_available": true,
+   "calories": 394,
+   "carbs": 14,
+   "protein": 35,
+   "fat": 22,
+   "prep_minutes": 31,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "გრილი და ხორცი"
+  },
+  {
+   "id": "058f0a63-63f1-4507-b2b9-e53c9849613c",
+   "name": "სოკო და ტრიუფელის ზეთი",
+   "name_en": "Mushroom and Truffle Oil Pizza",
+   "name_ru": "Пицца с грибами и трюфельным маслом",
+   "description": "სოკო და ტრიუფელის ზეთი — ცხელ ღუმელში გამომცხვარი, გასაზიარებლად.",
+   "description_en": "Mushroom and Truffle Oil Pizza. Oven-baked and made for sharing.",
+   "description_ru": "Пицца с грибами и трюфельным маслом. Из печи, для общего стола.",
+   "price": 26,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "ხორბლის ცომი",
+    "ქამა სოკო",
+    "მოცარელა",
+    "ტრიუფელის ზეთი"
+   ],
+   "pairing_dish_ids": [
+    "090d84ea-3394-42f8-a526-1cbddc0b2574",
+    "97f43754-ba33-41e0-a915-1be737bda8eb"
+   ],
+   "is_available": false,
+   "calories": 543,
+   "carbs": 66,
+   "protein": 27,
+   "fat": 19,
+   "prep_minutes": 23,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "პიცა"
+  },
+  {
+   "id": "05b05679-8b50-4074-a810-d6d5fd8cd06b",
+   "name": "საუზმის კრუასანი ინდაურით",
+   "name_en": "Turkey Breakfast Croissant",
+   "name_ru": "Круассан с индейкой",
+   "description": "საუზმის კრუასანი ინდაურით — საუზმის მენიუდან.",
+   "description_en": "Turkey Breakfast Croissant. From the breakfast menu.",
+   "description_ru": "Круассан с индейкой. Из меню завтраков.",
+   "price": 15,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები",
+    "კვერცხი"
+   ],
+   "ingredients": [
+    "კრუასანი",
+    "ინდაურის ფილე",
+    "ყველი",
+    "კვერცხი"
+   ],
+   "pairing_dish_ids": [
+    "bd67d494-87c2-49bf-9f28-b11bf16a3767",
+    "9516b268-6969-4f67-9827-015d64f85f63"
+   ],
+   "is_available": true,
+   "calories": 281,
+   "carbs": 33,
+   "protein": 17,
+   "fat": 9,
+   "prep_minutes": 19,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "საუზმე და ბრანჩი"
+  },
+  {
+   "id": "083423c5-4e49-4912-b631-af80d4e7830d",
+   "name": "ციცქა",
+   "name_en": "Tsitska",
+   "name_ru": "Цицка",
+   "description": "ციცქა — ქართული ღვინის მენიუდან.",
+   "description_en": "Tsitska. From the Georgian wine list.",
+   "description_ru": "Цицка. Из карты грузинских вин.",
+   "price": 12,
+   "allergens": [
+    "სულფიტები"
+   ],
+   "ingredients": [
+    "ციცქას ღვინო"
+   ],
+   "pairing_dish_ids": [
+    "ef803c59-59c2-460f-9e9a-4f0273e06b54",
+    "3d127e8f-6da8-4454-b9e9-c2f2841a0aa2"
+   ],
+   "is_available": true,
+   "calories": 118,
+   "carbs": 4,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 7,
+   "bottle_price": 0,
+   "glass_price": 12,
+   "category": "ქართული ღვინო"
+  },
+  {
+   "id": "090d84ea-3394-42f8-a526-1cbddc0b2574",
+   "name": "ღია ლაგერი (500 მლ)",
+   "name_en": "Pale Lager (500 ml)",
+   "name_ru": "Светлый лагер (500 мл)",
+   "description": "ღია ლაგერი (500 მლ) — ბარის მენიუდან.",
+   "description_en": "Pale Lager (500 ml). From the bar menu.",
+   "description_ru": "Светлый лагер (500 мл). Из барной карты.",
+   "price": 10,
+   "allergens": [
+    "გლუტენი"
+   ],
+   "ingredients": [
+    "ღია ლაგერი"
+   ],
+   "pairing_dish_ids": [
+    "62ed863a-9de1-4a05-84df-43bfddf96970",
+    "ff936c7e-cbd5-4585-93d2-86c2dadac39f"
+   ],
+   "is_available": true,
+   "calories": 188,
+   "carbs": 11,
+   "protein": 1,
+   "fat": 0,
+   "prep_minutes": 3,
+   "bottle_price": 10,
+   "glass_price": 0,
+   "category": "ლუდი და ძლიერი სასმელები"
+  },
+  {
+   "id": "09d201a4-57ea-4a40-94aa-fb553023f0c0",
+   "name": "ვაშლის სიდრი (330 მლ)",
+   "name_en": "Apple Cider (330 ml)",
+   "name_ru": "Яблочный сидр (330 мл)",
+   "description": "ვაშლის სიდრი (330 მლ) — ბარის მენიუდან.",
+   "description_en": "Apple Cider (330 ml). From the bar menu.",
+   "description_ru": "Яблочный сидр (330 мл). Из барной карты.",
+   "price": 12,
+   "allergens": [
+    "სულფიტები"
+   ],
+   "ingredients": [
+    "ვაშლის სიდრი"
+   ],
+   "pairing_dish_ids": [
+    "62ed863a-9de1-4a05-84df-43bfddf96970",
+    "ff936c7e-cbd5-4585-93d2-86c2dadac39f"
+   ],
+   "is_available": true,
+   "calories": 140,
+   "carbs": 11,
+   "protein": 1,
+   "fat": 0,
+   "prep_minutes": 3,
+   "bottle_price": 12,
+   "glass_price": 0,
+   "category": "ლუდი და ძლიერი სასმელები"
+  },
+  {
+   "id": "0a4140fb-9a01-446f-8fae-c59f01406c9a",
+   "name": "ტოფუ სეზამით და ბრინჯით",
+   "name_en": "Sesame Tofu with Rice",
+   "name_ru": "Тофу с кунжутом и рисом",
+   "description": "ტოფუ სეზამით და ბრინჯით — მცენარეული ძირითადი კერძი.",
+   "description_en": "Sesame Tofu with Rice. Plant-based main.",
+   "description_ru": "Тофу с кунжутом и рисом. Растительное горячее блюдо.",
+   "price": 22,
+   "allergens": [
+    "სოია",
+    "სეზამი"
+   ],
+   "ingredients": [
+    "ტოფუ",
+    "სეზამი",
+    "ბრინჯი",
+    "სოიოს სოუსი"
+   ],
+   "pairing_dish_ids": [
+    "7e11580b-6f02-4c67-ba5b-606918224511",
+    "aa49c741-ad52-4303-8be4-42a964d1b526"
+   ],
+   "is_available": true,
+   "calories": 310,
+   "carbs": 41,
+   "protein": 14,
+   "fat": 10,
+   "prep_minutes": 28,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ვეგანური ძირითადი კერძები"
+  },
+  {
+   "id": "0ac6fe7e-d87f-4d41-a718-68c247e0bde3",
+   "name": "მდოგვის სოუსი",
+   "name_en": "Mustard Sauce",
+   "name_ru": "Горчичный соус",
+   "description": "მდოგვის სოუსი — დაუმატეთ ძირითად კერძს.",
+   "description_en": "Mustard Sauce. Order alongside a main.",
+   "description_ru": "Горчичный соус. Дополнение к основному блюду.",
+   "price": 4,
+   "allergens": [
+    "მდოგვი"
+   ],
+   "ingredients": [
+    "მდოგვი",
+    "მზესუმზირის ზეთი",
+    "ძმარი"
+   ],
+   "pairing_dish_ids": [
+    "782a236f-df2e-4800-9751-d1d734e969db",
+    "3d127e8f-6da8-4454-b9e9-c2f2841a0aa2"
+   ],
+   "is_available": true,
+   "calories": 186,
+   "carbs": 27,
+   "protein": 6,
+   "fat": 6,
+   "prep_minutes": 11,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "გარნირები და სოუსები"
+  },
+  {
+   "id": "11beb097-fc6c-4c01-acce-ebaafe1e8aaa",
+   "name": "ფლეთ უაითი",
+   "name_en": "Flat White",
+   "name_ru": "Флэт уайт",
+   "description": "ფლეთ უაითი — ახლად მომზადებული ცხელი სასმელი.",
+   "description_en": "Flat White. Freshly prepared hot drink.",
+   "description_ru": "Флэт уайт. Свежеприготовленный горячий напиток.",
+   "price": 9.5,
+   "allergens": [
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "ყავა",
+    "რძე",
+    "წყალი"
+   ],
+   "pairing_dish_ids": [
+    "476da99f-c001-47af-b88d-5777af4c8207",
+    "d2196404-15de-4fb3-98f7-3e207c0fbd58"
+   ],
+   "is_available": true,
+   "calories": 104,
+   "carbs": 12,
+   "protein": 5,
+   "fat": 4,
+   "prep_minutes": 5,
+   "bottle_price": 0,
+   "glass_price": 9.5,
+   "category": "ყავა და ჩაი"
+  },
+  {
+   "id": "1205e91a-a214-43a4-a689-a9865b83045c",
+   "name": "წითელი აჯიკა",
+   "name_en": "Red Adjika",
+   "name_ru": "Красная аджика",
+   "description": "წითელი აჯიკა — დაუმატეთ ძირითად კერძს.",
+   "description_en": "Red Adjika. Order alongside a main.",
+   "description_ru": "Красная аджика. Дополнение к основному блюду.",
+   "price": 3,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ცხარე წიწაკა",
+    "ნიორი",
+    "მარილი",
+    "სუნელები"
+   ],
+   "pairing_dish_ids": [
+    "782a236f-df2e-4800-9751-d1d734e969db",
+    "3d127e8f-6da8-4454-b9e9-c2f2841a0aa2"
+   ],
+   "is_available": true,
+   "calories": 148,
+   "carbs": 24,
+   "protein": 4,
+   "fat": 4,
+   "prep_minutes": 7,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "გარნირები და სოუსები"
+  },
+  {
+   "id": "13f66a07-ce4b-441c-bb80-9cec41f7c3da",
+   "name": "იოგურტი გრანოლათი",
+   "name_en": "Yogurt with Granola",
+   "name_ru": "Йогурт с гранолой",
+   "description": "იოგურტი გრანოლათი — საუზმის მენიუდან.",
+   "description_en": "Yogurt with Granola. From the breakfast menu.",
+   "description_ru": "Йогурт с гранолой. Из меню завтраков.",
+   "price": 13,
+   "allergens": [
+    "რძის პროდუქტები",
+    "გლუტენი",
+    "თხილეული"
+   ],
+   "ingredients": [
+    "იოგურტი",
+    "შვრია",
+    "ნიგოზი",
+    "თაფლი"
+   ],
+   "pairing_dish_ids": [
+    "bd67d494-87c2-49bf-9f28-b11bf16a3767",
+    "9516b268-6969-4f67-9827-015d64f85f63"
+   ],
+   "is_available": true,
+   "calories": 309,
+   "carbs": 34,
+   "protein": 14,
+   "fat": 13,
+   "prep_minutes": 20,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "საუზმე და ბრანჩი"
+  },
+  {
+   "id": "171d20f3-ab10-4d3c-a0c2-c110bbbb75bb",
+   "name": "ჯეკფრუტის ტაკო (3 ც.)",
+   "name_en": "Jackfruit Tacos (3 pcs)",
+   "name_ru": "Тако с джекфрутом (3 шт.)",
+   "description": "ჯეკფრუტის ტაკო (3 ც.) — მცენარეული ძირითადი კერძი.",
+   "description_en": "Jackfruit Tacos (3 pcs). Plant-based main.",
+   "description_ru": "Тако с джекфрутом (3 шт.). Растительное горячее блюдо.",
+   "price": 23,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ჯეკფრუტი",
+    "სიმინდის ტორტილია",
+    "კომბოსტო",
+    "ლაიმი"
+   ],
+   "pairing_dish_ids": [
+    "7e11580b-6f02-4c67-ba5b-606918224511",
+    "aa49c741-ad52-4303-8be4-42a964d1b526"
+   ],
+   "is_available": true,
+   "calories": 297,
+   "carbs": 39,
+   "protein": 15,
+   "fat": 9,
+   "prep_minutes": 26,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ვეგანური ძირითადი კერძები"
+  },
+  {
+   "id": "1d086fa8-4de8-446a-9ef0-c5210fb5941b",
+   "name": "ბულგურით ფარშირებული წიწაკა",
+   "name_en": "Bulgur-Stuffed Peppers",
+   "name_ru": "Перец, фаршированный булгуром",
+   "description": "ბულგურით ფარშირებული წიწაკა — მცენარეული ძირითადი კერძი.",
+   "description_en": "Bulgur-Stuffed Peppers. Plant-based main.",
+   "description_ru": "Перец, фаршированный булгуром. Растительное горячее блюдо.",
+   "price": 19,
+   "allergens": [
+    "გლუტენი"
+   ],
+   "ingredients": [
+    "წიწაკა",
+    "ბულგური",
+    "ხახვი",
+    "პომიდორი"
+   ],
+   "pairing_dish_ids": [
+    "7e11580b-6f02-4c67-ba5b-606918224511",
+    "aa49c741-ad52-4303-8be4-42a964d1b526"
+   ],
+   "is_available": true,
+   "calories": 256,
+   "carbs": 32,
+   "protein": 14,
+   "fat": 8,
+   "prep_minutes": 29,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ვეგანური ძირითადი კერძები"
+  },
+  {
+   "id": "1fe1c942-4317-4c28-b36f-33e207e4d117",
+   "name": "ლატე",
+   "name_en": "Latte",
+   "name_ru": "Латте",
+   "description": "ლატე — ახლად მომზადებული ცხელი სასმელი.",
+   "description_en": "Latte. Freshly prepared hot drink.",
+   "description_ru": "Латте. Свежеприготовленный горячий напиток.",
+   "price": 9,
+   "allergens": [
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "ყავა",
+    "რძე",
+    "წყალი"
+   ],
+   "pairing_dish_ids": [
+    "476da99f-c001-47af-b88d-5777af4c8207",
+    "d2196404-15de-4fb3-98f7-3e207c0fbd58"
+   ],
+   "is_available": true,
+   "calories": 104,
+   "carbs": 12,
+   "protein": 5,
+   "fat": 4,
+   "prep_minutes": 6,
+   "bottle_price": 0,
+   "glass_price": 9,
+   "category": "ყავა და ჩაი"
+  },
+  {
+   "id": "21b782d2-f577-465e-85c4-8459311ea37f",
+   "name": "მიდიები თეთრ ღვინოში",
+   "name_en": "Mussels in White Wine",
+   "name_ru": "Мидии в белом вине",
+   "description": "მიდიები თეთრ ღვინოში — თევზისა და ზღვის პროდუქტების მენიუდან.",
+   "description_en": "Mussels in White Wine. From the fish and seafood menu.",
+   "description_ru": "Мидии в белом вине. Из раздела рыбы и морепродуктов.",
+   "price": 32,
+   "allergens": [
+    "მოლუსკები",
+    "სულფიტები"
+   ],
+   "ingredients": [
+    "მიდია",
+    "თეთრი ღვინო",
+    "ნიორი",
+    "ოხრახუში"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "c9caee91-6ea7-4bfc-8806-3f6e1eafb928"
+   ],
+   "is_available": true,
+   "calories": 292,
+   "carbs": 7,
+   "protein": 30,
+   "fat": 16,
+   "prep_minutes": 27,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "თევზი და ზღვის პროდუქტები"
+  },
+  {
+   "id": "231fbba7-5261-40f5-86a6-cfe3c7c95864",
+   "name": "ოთხი ყველი",
+   "name_en": "Four Cheese Pizza",
+   "name_ru": "Пицца четыре сыра",
+   "description": "ოთხი ყველი — ცხელ ღუმელში გამომცხვარი, გასაზიარებლად.",
+   "description_en": "Four Cheese Pizza. Oven-baked and made for sharing.",
+   "description_ru": "Пицца четыре сыра. Из печи, для общего стола.",
+   "price": 26,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "ხორბლის ცომი",
+    "მოცარელა",
+    "გორგონძოლა",
+    "პარმეზანი",
+    "ფონტინა"
+   ],
+   "pairing_dish_ids": [
+    "090d84ea-3394-42f8-a526-1cbddc0b2574",
+    "97f43754-ba33-41e0-a915-1be737bda8eb"
+   ],
+   "is_available": true,
+   "calories": 502,
+   "carbs": 59,
+   "protein": 26,
+   "fat": 18,
+   "prep_minutes": 18,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "პიცა"
+  },
+  {
+   "id": "23b5cf2b-134b-4644-a99a-2b068ef717fd",
+   "name": "ხვანჭკარა",
+   "name_en": "Khvanchkara",
+   "name_ru": "Хванчкара",
+   "description": "წითელი ნახევრად ტკბილი ღვინო, 750 მლ ბოთლი.",
+   "description_en": "Semi-sweet red wine, 750 ml bottle.",
+   "description_ru": "Красное полусладкое вино, бутылка 750 мл.",
+   "price": 110,
+   "allergens": [
+    "სულფიტები"
+   ],
+   "ingredients": [
+    "ხვანჭკარის ღვინო"
+   ],
+   "pairing_dish_ids": [
+    "ef803c59-59c2-460f-9e9a-4f0273e06b54",
+    "3d127e8f-6da8-4454-b9e9-c2f2841a0aa2"
+   ],
+   "is_available": false,
+   "calories": 590,
+   "carbs": 20,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 8,
+   "bottle_price": 110,
+   "glass_price": 0,
+   "category": "ქართული ღვინო"
+  },
+  {
+   "id": "2405fe5a-0431-4b25-8f15-2e5921a29b16",
+   "name": "კრევეტები ნივრით",
+   "name_en": "Garlic Shrimp",
+   "name_ru": "Креветки с чесноком",
+   "description": "კრევეტები ნივრით — მიირთვით ცხლად.",
+   "description_en": "Garlic Shrimp. Served hot.",
+   "description_ru": "Креветки с чесноком. Подаётся горячим.",
+   "price": 26,
+   "allergens": [
+    "კიბოსნაირები"
+   ],
+   "ingredients": [
+    "კრევეტი",
+    "ნიორი",
+    "ზეითუნის ზეთი",
+    "ლიმონი"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "cbf5412a-3515-4fee-881d-990d94c686a5"
+   ],
+   "is_available": true,
+   "calories": 259,
+   "carbs": 18,
+   "protein": 13,
+   "fat": 15,
+   "prep_minutes": 14,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ცხელი წინაკერძები"
+  },
+  {
+   "id": "254578d7-8d6b-4369-9f33-751d03949310",
+   "name": "ფრანგული ხახვის სუპი",
+   "name_en": "French Onion Soup",
+   "name_ru": "Французский луковый суп",
+   "description": "ფრანგული ხახვის სუპი — მიირთვით თასით.",
+   "description_en": "French Onion Soup. Served by the bowl.",
+   "description_ru": "Французский луковый суп. Подаётся в глубокой тарелке.",
+   "price": 17,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "ხახვი",
+    "ხორცის ბულიონი",
+    "ხორბლის პური",
+    "ყველი"
+   ],
+   "pairing_dish_ids": [
+    "4551ef9a-29b2-4b40-8391-b93658b67758",
+    "a473a351-b7f6-4c6c-bf55-a9d212a60d98"
+   ],
+   "is_available": true,
+   "calories": 157,
+   "carbs": 17,
+   "protein": 11,
+   "fat": 5,
+   "prep_minutes": 21,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "სუპები"
+  },
+  {
+   "id": "2631c30b-2e4a-4bff-a89c-19738aa2c57b",
+   "name": "ქათმის შნიცელი",
+   "name_en": "Chicken Schnitzel",
+   "name_ru": "Куриный шницель",
+   "description": "ქათმის შნიცელი — გრილისა და ხორცის მენიუდან.",
+   "description_en": "Chicken Schnitzel. From the grill and meat menu.",
+   "description_ru": "Куриный шницель. Из раздела мясных блюд и гриля.",
+   "price": 23,
+   "allergens": [
+    "გლუტენი",
+    "კვერცხი"
+   ],
+   "ingredients": [
+    "ქათმის ფილე",
+    "საფანელი",
+    "კვერცხი",
+    "ლიმონი"
+   ],
+   "pairing_dish_ids": [
+    "e0771e4d-a26f-4a9c-8a06-2b7d9dbd2583",
+    "42c3b833-901c-4c13-8240-7549ec45048e"
+   ],
+   "is_available": true,
+   "calories": 366,
+   "carbs": 13,
+   "protein": 38,
+   "fat": 18,
+   "prep_minutes": 30,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "გრილი და ხორცი"
+  },
+  {
+   "id": "27f5cf8c-6310-4fe9-a13f-808a8f94dcc1",
+   "name": "ქვევრის ქისი",
+   "name_en": "Qvevri Kisi",
+   "name_ru": "Киси из квеври",
+   "description": "ქვევრის ქისი — ქართული ღვინის მენიუდან.",
+   "description_en": "Qvevri Kisi. From the Georgian wine list.",
+   "description_ru": "Киси из квеври. Из карты грузинских вин.",
+   "price": 16,
+   "allergens": [
+    "სულფიტები"
+   ],
+   "ingredients": [
+    "ქისის ღვინო"
+   ],
+   "pairing_dish_ids": [
+    "ef803c59-59c2-460f-9e9a-4f0273e06b54",
+    "3d127e8f-6da8-4454-b9e9-c2f2841a0aa2"
+   ],
+   "is_available": true,
+   "calories": 118,
+   "carbs": 4,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 9,
+   "bottle_price": 74,
+   "glass_price": 16,
+   "category": "ქართული ღვინო"
+  },
+  {
+   "id": "28fa71dc-112d-4af7-8664-218daa7d8852",
+   "name": "ხრაშუნა კალმარი",
+   "name_en": "Crispy Calamari",
+   "name_ru": "Хрустящий кальмар",
+   "description": "ხრაშუნა კალმარი — მიირთვით ცხლად.",
+   "description_en": "Crispy Calamari. Served hot.",
+   "description_ru": "Хрустящий кальмар. Подаётся горячим.",
+   "price": 23,
+   "allergens": [
+    "გლუტენი",
+    "მოლუსკები"
+   ],
+   "ingredients": [
+    "კალმარი",
+    "ხორბლის ფქვილი",
+    "ზეთი",
+    "ლიმონი"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "cbf5412a-3515-4fee-881d-990d94c686a5"
+   ],
+   "is_available": true,
+   "calories": 282,
+   "carbs": 22,
+   "protein": 17,
+   "fat": 14,
+   "prep_minutes": 15,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ცხელი წინაკერძები"
+  },
+  {
+   "id": "292e2fa7-7499-4a6d-8369-f6bf2602e0f0",
+   "name": "ქათმის ფრთები ტყემლით",
+   "name_en": "Chicken Wings with Tkemali",
+   "name_ru": "Куриные крылышки с ткемали",
+   "description": "ქათმის ფრთები ტყემლით — მიირთვით ცხლად.",
+   "description_en": "Chicken Wings with Tkemali. Served hot.",
+   "description_ru": "Куриные крылышки с ткемали. Подаётся горячим.",
+   "price": 18,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ქათმის ფრთები",
+    "ტყემალი",
+    "ზეთი",
+    "ნიორი"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "cbf5412a-3515-4fee-881d-990d94c686a5"
+   ],
+   "is_available": true,
+   "calories": 234,
+   "carbs": 21,
+   "protein": 15,
+   "fat": 10,
+   "prep_minutes": 12,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ცხელი წინაკერძები"
+  },
+  {
+   "id": "2b343196-63f0-4887-920c-40c4d08089d7",
+   "name": "შემწვარი სულგუნი",
+   "name_en": "Fried Sulguni",
+   "name_ru": "Жареный сулугуни",
+   "description": "შემწვარი სულგუნი — მიირთვით ცხლად.",
+   "description_en": "Fried Sulguni. Served hot.",
+   "description_ru": "Жареный сулугуни. Подаётся горячим.",
+   "price": 16,
+   "allergens": [
+    "რძის პროდუქტები",
+    "გლუტენი"
+   ],
+   "ingredients": [
+    "სულგუნი",
+    "ხორბლის ფქვილი",
+    "ზეთი"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "cbf5412a-3515-4fee-881d-990d94c686a5"
+   ],
+   "is_available": true,
+   "calories": 247,
+   "carbs": 23,
+   "protein": 14,
+   "fat": 11,
+   "prep_minutes": 16,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ცხელი წინაკერძები"
+  },
+  {
+   "id": "2d3fde02-59d9-4e4b-af48-c47a7a4afe26",
+   "name": "თევზის სუპი",
+   "name_en": "Fish Soup",
+   "name_ru": "Рыбный суп",
+   "description": "თევზის სუპი — მიირთვით თასით.",
+   "description_en": "Fish Soup. Served by the bowl.",
+   "description_ru": "Рыбный суп. Подаётся в глубокой тарелке.",
+   "price": 19,
+   "allergens": [
+    "თევზი",
+    "ნიახური"
+   ],
+   "ingredients": [
+    "თევზის ფილე",
+    "თევზის ბულიონი",
+    "ნიახური",
+    "კარტოფილი"
+   ],
+   "pairing_dish_ids": [
+    "4551ef9a-29b2-4b40-8391-b93658b67758",
+    "a473a351-b7f6-4c6c-bf55-a9d212a60d98"
+   ],
+   "is_available": true,
+   "calories": 160,
+   "carbs": 21,
+   "protein": 10,
+   "fat": 4,
+   "prep_minutes": 14,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "სუპები"
+  },
+  {
+   "id": "2d919a14-4f08-4022-88f4-a12b66a7849b",
+   "name": "პომიდვრის სუპი ბაზილიკით",
+   "name_en": "Tomato Basil Soup",
+   "name_ru": "Томатный суп с базиликом",
+   "description": "პომიდვრის სუპი ბაზილიკით — მიირთვით თასით.",
+   "description_en": "Tomato Basil Soup. Served by the bowl.",
+   "description_ru": "Томатный суп с базиликом. Подаётся в глубокой тарелке.",
+   "price": 12.5,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "პომიდორი",
+    "ბოსტნეულის ბულიონი",
+    "ბაზილიკი",
+    "ხახვი"
+   ],
+   "pairing_dish_ids": [
+    "4551ef9a-29b2-4b40-8391-b93658b67758",
+    "a473a351-b7f6-4c6c-bf55-a9d212a60d98"
+   ],
+   "is_available": true,
+   "calories": 185,
+   "carbs": 18,
+   "protein": 8,
+   "fat": 9,
+   "prep_minutes": 16,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "სუპები"
+  },
+  {
+   "id": "2de4670c-6e0f-4fc5-bf80-05e1c1702ced",
+   "name": "კვერცხი ბენედიქტი ლორით",
+   "name_en": "Eggs Benedict with Ham",
+   "name_ru": "Яйца бенедикт с ветчиной",
+   "description": "კვერცხი ბენედიქტი ლორით — საუზმის მენიუდან.",
+   "description_en": "Eggs Benedict with Ham. From the breakfast menu.",
+   "description_ru": "Яйца бенедикт с ветчиной. Из меню завтраков.",
+   "price": 22,
+   "allergens": [
+    "კვერცხი",
+    "გლუტენი",
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "კვერცხი",
+    "ლორი",
+    "ხორბლის პური",
+    "კარაქი",
+    "ლიმონი"
+   ],
+   "pairing_dish_ids": [
+    "bd67d494-87c2-49bf-9f28-b11bf16a3767",
+    "9516b268-6969-4f67-9827-015d64f85f63"
+   ],
+   "is_available": true,
+   "calories": 215,
+   "carbs": 25,
+   "protein": 13,
+   "fat": 7,
+   "prep_minutes": 17,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "საუზმე და ბრანჩი"
+  },
+  {
+   "id": "2e42e16c-d0ff-43e1-bb88-5ebbb03af4f4",
+   "name": "პიტნის ჩაი",
+   "name_en": "Mint Tea",
+   "name_ru": "Мятный чай",
+   "description": "პიტნის ჩაი — ახლად მომზადებული ცხელი სასმელი.",
+   "description_en": "Mint Tea. Freshly prepared hot drink.",
+   "description_ru": "Мятный чай. Свежеприготовленный горячий напиток.",
+   "price": 6,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "პიტნა",
+    "წყალი"
+   ],
+   "pairing_dish_ids": [
+    "476da99f-c001-47af-b88d-5777af4c8207",
+    "d2196404-15de-4fb3-98f7-3e207c0fbd58"
+   ],
+   "is_available": true,
+   "calories": 0,
+   "carbs": 0,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 7,
+   "bottle_price": 0,
+   "glass_price": 6,
+   "category": "ყავა და ჩაი"
+  },
+  {
+   "id": "2e873f95-410e-4615-8a5f-7babc4ce79a2",
+   "name": "შავი ჩაი ბერგამოტით",
+   "name_en": "Earl Grey Tea",
+   "name_ru": "Чай эрл грей",
+   "description": "შავი ჩაი ბერგამოტით — ახლად მომზადებული ცხელი სასმელი.",
+   "description_en": "Earl Grey Tea. Freshly prepared hot drink.",
+   "description_ru": "Чай эрл грей. Свежеприготовленный горячий напиток.",
+   "price": 6,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "შავი ჩაი",
+    "ბერგამოტი",
+    "წყალი"
+   ],
+   "pairing_dish_ids": [
+    "476da99f-c001-47af-b88d-5777af4c8207",
+    "d2196404-15de-4fb3-98f7-3e207c0fbd58"
+   ],
+   "is_available": true,
+   "calories": 0,
+   "carbs": 0,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 3,
+   "bottle_price": 0,
+   "glass_price": 6,
+   "category": "ყავა და ჩაი"
+  },
+  {
+   "id": "2f7247c6-5311-4b42-998a-79582fe3fa3d",
+   "name": "პენე არაბიატა",
+   "name_en": "Penne Arrabbiata",
+   "name_ru": "Пенне арраббьята",
+   "description": "პენე არაბიატა — ერთი პორცია.",
+   "description_en": "Penne Arrabbiata. An individual serving.",
+   "description_ru": "Пенне арраббьята. Одна порция.",
+   "price": 18,
+   "allergens": [
+    "გლუტენი"
+   ],
+   "ingredients": [
+    "პენე",
+    "პომიდორი",
+    "ცხარე წიწაკა",
+    "ნიორი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "97f43754-ba33-41e0-a915-1be737bda8eb"
+   ],
+   "is_available": true,
+   "calories": 392,
+   "carbs": 52,
+   "protein": 19,
+   "fat": 12,
+   "prep_minutes": 22,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "პასტა და რიზოტო"
+  },
+  {
+   "id": "3036da49-502f-4e1f-84a7-96c06e220d15",
+   "name": "აპეროლ შპრიცი",
+   "name_en": "Aperol Spritz",
+   "name_ru": "Апероль шприц",
+   "description": "აპეროლ შპრიცი — ბარის კლასიკა.",
+   "description_en": "Aperol Spritz. From the cocktail menu.",
+   "description_ru": "Апероль шприц. Из коктейльной карты.",
+   "price": 22,
+   "allergens": [
+    "სულფიტები"
+   ],
+   "ingredients": [
+    "აპეროლი",
+    "პროსეკო",
+    "გაზიანი წყალი",
+    "ფორთოხალი"
+   ],
+   "pairing_dish_ids": [],
+   "is_available": true,
+   "calories": 168,
+   "carbs": 17,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 7,
+   "bottle_price": 0,
+   "glass_price": 22,
+   "category": "კოქტეილები"
+  },
+  {
+   "id": "36c410da-5433-415a-b118-e44478afae74",
+   "name": "მინესტრონე",
+   "name_en": "Minestrone",
+   "name_ru": "Минестроне",
+   "description": "მინესტრონე — მიირთვით თასით.",
+   "description_en": "Minestrone. Served by the bowl.",
+   "description_ru": "Минестроне. Подаётся в глубокой тарелке.",
+   "price": 13,
+   "allergens": [
+    "გლუტენი",
+    "ნიახური"
+   ],
+   "ingredients": [
+    "ლობიო",
+    "პასტა",
+    "ნიახური",
+    "სტაფილო",
+    "ბოსტნეულის ბულიონი"
+   ],
+   "pairing_dish_ids": [
+    "4551ef9a-29b2-4b40-8391-b93658b67758",
+    "a473a351-b7f6-4c6c-bf55-a9d212a60d98"
+   ],
+   "is_available": true,
+   "calories": 226,
+   "carbs": 25,
+   "protein": 9,
+   "fat": 10,
+   "prep_minutes": 19,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "სუპები"
+  },
+  {
+   "id": "3a2a106a-d669-40e3-a11c-cd2646412c37",
+   "name": "დორადო მწვანილებით",
+   "name_en": "Sea Bream with Herbs",
+   "name_ru": "Дорадо с зеленью",
+   "description": "დორადო მწვანილებით — თევზისა და ზღვის პროდუქტების მენიუდან.",
+   "description_en": "Sea Bream with Herbs. From the fish and seafood menu.",
+   "description_ru": "Дорадо с зеленью. Из раздела рыбы и морепродуктов.",
+   "price": 41,
+   "allergens": [
+    "თევზი"
+   ],
+   "ingredients": [
+    "დორადო",
+    "ოხრახუში",
+    "ლიმონი",
+    "ზეითუნის ზეთი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "c9caee91-6ea7-4bfc-8806-3f6e1eafb928"
+   ],
+   "is_available": true,
+   "calories": 277,
+   "carbs": 8,
+   "protein": 32,
+   "fat": 13,
+   "prep_minutes": 26,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "თევზი და ზღვის პროდუქტები"
+  },
+  {
+   "id": "3a866cde-4d3d-47d9-a070-20a235031625",
+   "name": "ლობიანი",
+   "name_en": "Lobiani",
+   "name_ru": "Лобиани",
+   "description": "ლობიანი — ადგილზე მომზადებული ცომეული.",
+   "description_en": "Lobiani. Prepared in-house.",
+   "description_ru": "Лобиани. Приготовлено на месте.",
+   "price": 14,
+   "allergens": [
+    "გლუტენი"
+   ],
+   "ingredients": [
+    "ხორბლის ცომი",
+    "წითელი ლობიო",
+    "ხახვი",
+    "ქონდარი"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "feab73e0-1bf8-49af-9bc6-1a700cf2fe7c"
+   ],
+   "is_available": true,
+   "calories": 460,
+   "carbs": 57,
+   "protein": 22,
+   "fat": 16,
+   "prep_minutes": 28,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ცომეული და ხინკალი"
+  },
+  {
+   "id": "3b37c284-a414-430f-b856-e64b39356055",
+   "name": "ბოსტნეულის კარი ქოქოსის რძით",
+   "name_en": "Vegetable Coconut Curry",
+   "name_ru": "Овощное карри на кокосовом молоке",
+   "description": "ბოსტნეულის კარი ქოქოსის რძით — მცენარეული ძირითადი კერძი.",
+   "description_en": "Vegetable Coconut Curry. Plant-based main.",
+   "description_ru": "Овощное карри на кокосовом молоке. Растительное горячее блюдо.",
+   "price": 21,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ყვავილოვანი კომბოსტო",
+    "ქოქოსის რძე",
+    "ბრინჯი",
+    "კარი"
+   ],
+   "pairing_dish_ids": [
+    "7e11580b-6f02-4c67-ba5b-606918224511",
+    "aa49c741-ad52-4303-8be4-42a964d1b526"
+   ],
+   "is_available": true,
+   "calories": 269,
+   "carbs": 34,
+   "protein": 13,
+   "fat": 9,
+   "prep_minutes": 23,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ვეგანური ძირითადი კერძები"
+  },
+  {
+   "id": "3d127e8f-6da8-4454-b9e9-c2f2841a0aa2",
+   "name": "ოჯახური ღორის ხორცით",
+   "name_en": "Pork Ojakhuri",
+   "name_ru": "Оджахури со свининой",
+   "description": "ოჯახური ღორის ხორცით — ქართული სამზარეულოს კერძი.",
+   "description_en": "Pork Ojakhuri. A main from the Georgian kitchen.",
+   "description_ru": "Оджахури со свининой. Горячее блюдо грузинской кухни.",
+   "price": 24,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ღორის ხორცი",
+    "კარტოფილი",
+    "ხახვი",
+    "ზეთი"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "7e11580b-6f02-4c67-ba5b-606918224511"
+   ],
+   "is_available": true,
+   "calories": 303,
+   "carbs": 17,
+   "protein": 25,
+   "fat": 15,
+   "prep_minutes": 28,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ქართული ძირითადი კერძები"
+  },
+  {
+   "id": "3e4b08d3-55ea-4183-9f42-e8623fbf518b",
+   "name": "ინდაურის სტეიკი",
+   "name_en": "Turkey Steak",
+   "name_ru": "Стейк из индейки",
+   "description": "ინდაურის სტეიკი — გრილისა და ხორცის მენიუდან.",
+   "description_en": "Turkey Steak. From the grill and meat menu.",
+   "description_ru": "Стейк из индейки. Из раздела мясных блюд и гриля.",
+   "price": 25,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ინდაურის ფილე",
+    "ზეითუნის ზეთი",
+    "როზმარინი"
+   ],
+   "pairing_dish_ids": [
+    "e0771e4d-a26f-4a9c-8a06-2b7d9dbd2583",
+    "42c3b833-901c-4c13-8240-7549ec45048e"
+   ],
+   "is_available": true,
+   "calories": 328,
+   "carbs": 10,
+   "protein": 36,
+   "fat": 16,
+   "prep_minutes": 26,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "გრილი და ხორცი"
+  },
+  {
+   "id": "3eb187c1-0da8-4e78-af9b-d7811ba736c5",
+   "name": "საცივი ქათმით",
+   "name_en": "Chicken Satsivi",
+   "name_ru": "Сациви с курицей",
+   "description": "ცივად მირთმეული ქათამი ნივრიან ნიგვზის სოუსში.",
+   "description_en": "Chilled chicken in a walnut and garlic sauce.",
+   "description_ru": "Холодная курица в орехово-чесночном соусе.",
+   "price": 24,
+   "allergens": [
+    "თხილეული"
+   ],
+   "ingredients": [
+    "ქათმის ხორცი",
+    "ნიგოზი",
+    "ნიორი",
+    "სუნელები"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "7e11580b-6f02-4c67-ba5b-606918224511"
+   ],
+   "is_available": true,
+   "calories": 318,
+   "carbs": 16,
+   "protein": 23,
+   "fat": 18,
+   "prep_minutes": 29,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ქართული ძირითადი კერძები"
+  },
+  {
+   "id": "3f60f8f0-e082-422f-9418-8a0b3c9a245e",
+   "name": "ლაზანია საქონლის ხორცით",
+   "name_en": "Beef Lasagna",
+   "name_ru": "Лазанья с говядиной",
+   "description": "ლაზანია საქონლის ხორცით — ერთი პორცია.",
+   "description_en": "Beef Lasagna. An individual serving.",
+   "description_ru": "Лазанья с говядиной. Одна порция.",
+   "price": 26,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები",
+    "კვერცხი"
+   ],
+   "ingredients": [
+    "ლაზანიას ფირფიტა",
+    "საქონლის ხორცი",
+    "პომიდორი",
+    "რძე",
+    "კვერცხი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "97f43754-ba33-41e0-a915-1be737bda8eb"
+   ],
+   "is_available": true,
+   "calories": 430,
+   "carbs": 55,
+   "protein": 21,
+   "fat": 14,
+   "prep_minutes": 24,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "პასტა და რიზოტო"
+  },
+  {
+   "id": "3fcda205-75ca-4331-8a03-0af1be0fd2c7",
+   "name": "ფორთოხლის ფრეში",
+   "name_en": "Fresh Orange Juice",
+   "name_ru": "Свежевыжатый апельсиновый сок",
+   "description": "ფორთოხლის ფრეში — მიირთვით გაცივებული.",
+   "description_en": "Fresh Orange Juice. Served chilled.",
+   "description_ru": "Свежевыжатый апельсиновый сок. Подаётся охлаждённым.",
+   "price": 11,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ფორთოხლის წვენი"
+   ],
+   "pairing_dish_ids": [
+    "3a866cde-4d3d-47d9-a070-20a235031625",
+    "be72e925-54c4-4b64-a200-c8197566531b"
+   ],
+   "is_available": true,
+   "calories": 85,
+   "carbs": 19,
+   "protein": 0,
+   "fat": 1,
+   "prep_minutes": 3,
+   "bottle_price": 0,
+   "glass_price": 11,
+   "category": "ცივი უალკოჰოლო სასმელები"
+  },
+  {
+   "id": "40bfc9c4-bae4-4f99-bf2e-2ad078410d5e",
+   "name": "სიბასი კაპერსით",
+   "name_en": "Sea Bass with Capers",
+   "name_ru": "Сибас с каперсами",
+   "description": "სიბასი კაპერსით — თევზისა და ზღვის პროდუქტების მენიუდან.",
+   "description_en": "Sea Bass with Capers. From the fish and seafood menu.",
+   "description_ru": "Сибас с каперсами. Из раздела рыбы и морепродуктов.",
+   "price": 44,
+   "allergens": [
+    "თევზი"
+   ],
+   "ingredients": [
+    "სიბასი",
+    "კაპერსი",
+    "ლიმონი",
+    "ზეითუნის ზეთი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "c9caee91-6ea7-4bfc-8806-3f6e1eafb928"
+   ],
+   "is_available": true,
+   "calories": 318,
+   "carbs": 15,
+   "protein": 33,
+   "fat": 14,
+   "prep_minutes": 31,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "თევზი და ზღვის პროდუქტები"
+  },
+  {
+   "id": "410fa0e3-5cfa-4ced-a3ad-6e7744549e4d",
+   "name": "ნეგრონი",
+   "name_en": "Negroni",
+   "name_ru": "Негрони",
+   "description": "ნეგრონი — ბარის კლასიკა.",
+   "description_en": "Negroni. From the cocktail menu.",
+   "description_ru": "Негрони. Из коктейльной карты.",
+   "price": 24,
+   "allergens": [
+    "სულფიტები"
+   ],
+   "ingredients": [
+    "ჯინი",
+    "კამპარი",
+    "წითელი ვერმუტი"
+   ],
+   "pairing_dish_ids": [],
+   "is_available": true,
+   "calories": 168,
+   "carbs": 17,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 9,
+   "bottle_price": 0,
+   "glass_price": 24,
+   "category": "კოქტეილები"
+  },
+  {
+   "id": "4207e200-57d5-494c-8ea5-70d075c0a26d",
+   "name": "ჯინი და ტონიკი",
+   "name_en": "Gin and Tonic",
+   "name_ru": "Джин-тоник",
+   "description": "ჯინი და ტონიკი — ბარის კლასიკა.",
+   "description_en": "Gin and Tonic. From the cocktail menu.",
+   "description_ru": "Джин-тоник. Из коктейльной карты.",
+   "price": 20,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ჯინი",
+    "ტონიკი",
+    "ლაიმი"
+   ],
+   "pairing_dish_ids": [],
+   "is_available": true,
+   "calories": 168,
+   "carbs": 17,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 10,
+   "bottle_price": 0,
+   "glass_price": 20,
+   "category": "კოქტეილები"
+  },
+  {
+   "id": "42c3b833-901c-4c13-8240-7549ec45048e",
+   "name": "ბოსტნეული გრილზე",
+   "name_en": "Grilled Vegetables",
+   "name_ru": "Овощи на гриле",
+   "description": "ბოსტნეული გრილზე — დაუმატეთ ძირითად კერძს.",
+   "description_en": "Grilled Vegetables. Order alongside a main.",
+   "description_ru": "Овощи на гриле. Дополнение к основному блюду.",
+   "price": 12,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ყაბაყი",
+    "ბადრიჯანი",
+    "წიწაკა",
+    "ზეითუნის ზეთი"
+   ],
+   "pairing_dish_ids": [
+    "782a236f-df2e-4800-9751-d1d734e969db",
+    "3d127e8f-6da8-4454-b9e9-c2f2841a0aa2"
+   ],
+   "is_available": true,
+   "calories": 196,
+   "carbs": 25,
+   "protein": 6,
+   "fat": 8,
+   "prep_minutes": 10,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "გარნირები და სოუსები"
+  },
+  {
+   "id": "42f105fa-5090-40e0-858e-94d1a7272110",
+   "name": "წყალი გაზიანი (500 მლ)",
+   "name_en": "Sparkling Water (500 ml)",
+   "name_ru": "Газированная вода (500 мл)",
+   "description": "წყალი გაზიანი (500 მლ) — მიირთვით გაცივებული.",
+   "description_en": "Sparkling Water (500 ml). Served chilled.",
+   "description_ru": "Газированная вода (500 мл). Подаётся охлаждённым.",
+   "price": 4,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "გაზიანი წყალი"
+   ],
+   "pairing_dish_ids": [
+    "3a866cde-4d3d-47d9-a070-20a235031625",
+    "be72e925-54c4-4b64-a200-c8197566531b"
+   ],
+   "is_available": true,
+   "calories": 0,
+   "carbs": 0,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 5,
+   "bottle_price": 0,
+   "glass_price": 4,
+   "category": "ცივი უალკოჰოლო სასმელები"
+  },
+  {
+   "id": "43d20147-a448-4b8d-a194-8620a4854247",
+   "name": "მეგრული ხაჭაპური",
+   "name_en": "Megrelian Khachapuri",
+   "name_ru": "Хачапури по-мегрельски",
+   "description": "მეგრული ხაჭაპური — ადგილზე მომზადებული ცომეული.",
+   "description_en": "Megrelian Khachapuri. Prepared in-house.",
+   "description_ru": "Хачапури по-мегрельски. Приготовлено на месте.",
+   "price": 24,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "ხორბლის ცომი",
+    "იმერული ყველი",
+    "სულგუნი"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "feab73e0-1bf8-49af-9bc6-1a700cf2fe7c"
+   ],
+   "is_available": true,
+   "calories": 419,
+   "carbs": 50,
+   "protein": 21,
+   "fat": 15,
+   "prep_minutes": 23,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ცომეული და ხინკალი"
+  },
+  {
+   "id": "4454ade9-c91b-4f42-a67c-0fa85b9e8f0a",
+   "name": "ოსპის კატლეტები",
+   "name_en": "Lentil Patties",
+   "name_ru": "Котлеты из чечевицы",
+   "description": "ოსპის კატლეტები — მცენარეული ძირითადი კერძი.",
+   "description_en": "Lentil Patties. Plant-based main.",
+   "description_ru": "Котлеты из чечевицы. Растительное горячее блюдо.",
+   "price": 17,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ოსპი",
+    "ხახვი",
+    "სტაფილო",
+    "სუნელები"
+   ],
+   "pairing_dish_ids": [
+    "7e11580b-6f02-4c67-ba5b-606918224511",
+    "aa49c741-ad52-4303-8be4-42a964d1b526"
+   ],
+   "is_available": true,
+   "calories": 231,
+   "carbs": 31,
+   "protein": 11,
+   "fat": 7,
+   "prep_minutes": 24,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ვეგანური ძირითადი კერძები"
+  },
+  {
+   "id": "4551ef9a-29b2-4b40-8391-b93658b67758",
+   "name": "მჭადი",
+   "name_en": "Mchadi Cornbread",
+   "name_ru": "Мчади",
+   "description": "მჭადი — ადგილზე მომზადებული ცომეული.",
+   "description_en": "Mchadi Cornbread. Prepared in-house.",
+   "description_ru": "Мчади. Приготовлено на месте.",
+   "price": 5,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "სიმინდის ფქვილი",
+    "წყალი",
+    "ზეთი"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "feab73e0-1bf8-49af-9bc6-1a700cf2fe7c"
+   ],
+   "is_available": true,
+   "calories": 475,
+   "carbs": 56,
+   "protein": 20,
+   "fat": 19,
+   "prep_minutes": 27,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ცომეული და ხინკალი"
+  },
+  {
+   "id": "458eebd4-9577-492c-9e7e-b77ea81d8613",
+   "name": "ნივრის სოუსი",
+   "name_en": "Garlic Sauce",
+   "name_ru": "Чесночный соус",
+   "description": "ნივრის სოუსი — დაუმატეთ ძირითად კერძს.",
+   "description_en": "Garlic Sauce. Order alongside a main.",
+   "description_ru": "Чесночный соус. Дополнение к основному блюду.",
+   "price": 4,
+   "allergens": [
+    "რძის პროდუქტები",
+    "კვერცხი"
+   ],
+   "ingredients": [
+    "ნიორი",
+    "იოგურტი",
+    "კვერცხი",
+    "ლიმონი"
+   ],
+   "pairing_dish_ids": [
+    "782a236f-df2e-4800-9751-d1d734e969db",
+    "3d127e8f-6da8-4454-b9e9-c2f2841a0aa2"
+   ],
+   "is_available": true,
+   "calories": 145,
+   "carbs": 20,
+   "protein": 5,
+   "fat": 5,
+   "prep_minutes": 14,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "გარნირები და სოუსები"
+  },
+  {
+   "id": "476da99f-c001-47af-b88d-5777af4c8207",
+   "name": "თაფლის ნამცხვარი",
+   "name_en": "Honey Layer Cake",
+   "name_ru": "Медовик",
+   "description": "თაფლის ნამცხვარი — დესერტი ჭამის შემდეგ ან ყავასთან.",
+   "description_en": "Honey Layer Cake. Dessert for after the meal or with coffee.",
+   "description_ru": "Медовик. Десерт после еды или к кофе.",
+   "price": 14,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები",
+    "კვერცხი"
+   ],
+   "ingredients": [
+    "თაფლი",
+    "ხორბლის ფქვილი",
+    "კვერცხი",
+    "არაჟანი"
+   ],
+   "pairing_dish_ids": [
+    "6d2371fa-0b67-4624-93e0-c766fd474220",
+    "2e873f95-410e-4615-8a5f-7babc4ce79a2"
+   ],
+   "is_available": true,
+   "calories": 375,
+   "carbs": 43,
+   "protein": 8,
+   "fat": 19,
+   "prep_minutes": 12,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "დესერტები"
+  },
+  {
+   "id": "4a51c41e-18c0-4a62-b0ec-72bbbc6f24bc",
+   "name": "ქინოას სალათი ავოკადოთი",
+   "name_en": "Quinoa and Avocado Salad",
+   "name_ru": "Салат с киноа и авокадо",
+   "description": "ქინოას სალათი ავოკადოთი — ახლად აწყობილი სალათი.",
+   "description_en": "Quinoa and Avocado Salad. Freshly assembled salad.",
+   "description_ru": "Салат с киноа и авокадо. Свежеприготовленный салат.",
+   "price": 20,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ქინოა",
+    "ავოკადო",
+    "კიტრი",
+    "ლიმონი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "9516b268-6969-4f67-9827-015d64f85f63"
+   ],
+   "is_available": true,
+   "calories": 362,
+   "carbs": 41,
+   "protein": 9,
+   "fat": 18,
+   "prep_minutes": 13,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "სალათები"
+  },
+  {
+   "id": "4d5060b7-9234-4450-af88-7c61296ef31a",
+   "name": "ბურბონი (50 მლ)",
+   "name_en": "Bourbon (50 ml)",
+   "name_ru": "Бурбон (50 мл)",
+   "description": "ბურბონი (50 მლ) — ბარის მენიუდან.",
+   "description_en": "Bourbon (50 ml). From the bar menu.",
+   "description_ru": "Бурбон (50 мл). Из барной карты.",
+   "price": 17,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ბურბონი"
+   ],
+   "pairing_dish_ids": [
+    "62ed863a-9de1-4a05-84df-43bfddf96970",
+    "ff936c7e-cbd5-4585-93d2-86c2dadac39f"
+   ],
+   "is_available": true,
+   "calories": 112,
+   "carbs": 0,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 8,
+   "bottle_price": 0,
+   "glass_price": 17,
+   "category": "ლუდი და ძლიერი სასმელები"
+  },
+  {
+   "id": "50055ea9-e550-4c2f-bef4-0762ef756545",
+   "name": "ბრუსკეტა პომიდვრით და ბაზილიკით",
+   "name_en": "Tomato and Basil Bruschetta",
+   "name_ru": "Брускетта с томатами и базиликом",
+   "description": "ბრუსკეტა პომიდვრით და ბაზილიკით — მიირთვით ცხლად.",
+   "description_en": "Tomato and Basil Bruschetta. Served hot.",
+   "description_ru": "Брускетта с томатами и базиликом. Подаётся горячим.",
+   "price": 13.5,
+   "allergens": [
+    "გლუტენი"
+   ],
+   "ingredients": [
+    "პომიდორი",
+    "ხორბლის პური",
+    "ბაზილიკი",
+    "ზეითუნის ზეთი"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "cbf5412a-3515-4fee-881d-990d94c686a5"
+   ],
+   "is_available": true,
+   "calories": 272,
+   "carbs": 24,
+   "protein": 17,
+   "fat": 12,
+   "prep_minutes": 16,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ცხელი წინაკერძები"
+  },
+  {
+   "id": "518af563-92e9-4f70-8f2b-14a2fe546251",
+   "name": "ელარჯი",
+   "name_en": "Elarji",
+   "name_ru": "Эларджи",
+   "description": "ელარჯი — ქართული სამზარეულოს კერძი.",
+   "description_en": "Elarji. A main from the Georgian kitchen.",
+   "description_ru": "Эларджи. Горячее блюдо грузинской кухни.",
+   "price": 18,
+   "allergens": [
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "სიმინდის ღერღილი",
+    "სულგუნი",
+    "წყალი"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "7e11580b-6f02-4c67-ba5b-606918224511"
+   ],
+   "is_available": true,
+   "calories": 331,
+   "carbs": 22,
+   "protein": 27,
+   "fat": 15,
+   "prep_minutes": 31,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ქართული ძირითადი კერძები"
+  },
+  {
+   "id": "520f71ac-7f87-4509-8cc4-add258768965",
+   "name": "ტირამისუ",
+   "name_en": "Tiramisu",
+   "name_ru": "Тирамису",
+   "description": "ტირამისუ — დესერტი ჭამის შემდეგ ან ყავასთან.",
+   "description_en": "Tiramisu. Dessert for after the meal or with coffee.",
+   "description_ru": "Тирамису. Десерт после еды или к кофе.",
+   "price": 16,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები",
+    "კვერცხი"
+   ],
+   "ingredients": [
+    "მასკარპონე",
+    "სავოიარდი",
+    "ყავა",
+    "კვერცხი",
+    "კაკაო"
+   ],
+   "pairing_dish_ids": [
+    "6d2371fa-0b67-4624-93e0-c766fd474220",
+    "2e873f95-410e-4615-8a5f-7babc4ce79a2"
+   ],
+   "is_available": true,
+   "calories": 340,
+   "carbs": 44,
+   "protein": 5,
+   "fat": 16,
+   "prep_minutes": 13,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "დესერტები"
+  },
+  {
+   "id": "5276d278-9ced-4ce0-bcb8-ba18d9ee8f62",
+   "name": "შაკშუკა",
+   "name_en": "Shakshuka",
+   "name_ru": "Шакшука",
+   "description": "შაკშუკა — საუზმის მენიუდან.",
+   "description_en": "Shakshuka. From the breakfast menu.",
+   "description_ru": "Шакшука. Из меню завтраков.",
+   "price": 18,
+   "allergens": [
+    "კვერცხი"
+   ],
+   "ingredients": [
+    "კვერცხი",
+    "პომიდორი",
+    "წიწაკა",
+    "ხახვი"
+   ],
+   "pairing_dish_ids": [
+    "bd67d494-87c2-49bf-9f28-b11bf16a3767",
+    "9516b268-6969-4f67-9827-015d64f85f63"
+   ],
+   "is_available": true,
+   "calories": 253,
+   "carbs": 28,
+   "protein": 15,
+   "fat": 9,
+   "prep_minutes": 16,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "საუზმე და ბრანჩი"
+  },
+  {
+   "id": "54521b33-58c8-4c72-a8c3-98a5cb61cbfc",
+   "name": "დაძველებული ქართული ბრენდი (50 მლ)",
+   "name_en": "Aged Georgian Brandy (50 ml)",
+   "name_ru": "Выдержанный грузинский бренди (50 мл)",
+   "description": "დაძველებული ქართული ბრენდი (50 მლ) — ბარის მენიუდან.",
+   "description_en": "Aged Georgian Brandy (50 ml). From the bar menu.",
+   "description_ru": "Выдержанный грузинский бренди (50 мл). Из барной карты.",
+   "price": 16,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ქართული ბრენდი"
+   ],
+   "pairing_dish_ids": [
+    "62ed863a-9de1-4a05-84df-43bfddf96970",
+    "ff936c7e-cbd5-4585-93d2-86c2dadac39f"
+   ],
+   "is_available": true,
+   "calories": 112,
+   "carbs": 0,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 1,
+   "bottle_price": 0,
+   "glass_price": 16,
+   "category": "ლუდი და ძლიერი სასმელები"
+  },
+  {
+   "id": "566c9e71-7dfe-417f-9fa1-e7b52e9d6764",
+   "name": "პიცა ქათმით და ბარბექიუს სოუსით",
+   "name_en": "BBQ Chicken Pizza",
+   "name_ru": "Пицца с курицей барбекю",
+   "description": "პიცა ქათმით და ბარბექიუს სოუსით — ცხელ ღუმელში გამომცხვარი, გასაზიარებლად.",
+   "description_en": "BBQ Chicken Pizza. Oven-baked and made for sharing.",
+   "description_ru": "Пицца с курицей барбекю. Из печи, для общего стола.",
+   "price": 24,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები",
+    "მდოგვი"
+   ],
+   "ingredients": [
+    "ხორბლის ცომი",
+    "ქათმის ფილე",
+    "მოცარელა",
+    "ბარბექიუს სოუსი",
+    "მდოგვი"
+   ],
+   "pairing_dish_ids": [
+    "090d84ea-3394-42f8-a526-1cbddc0b2574",
+    "97f43754-ba33-41e0-a915-1be737bda8eb"
+   ],
+   "is_available": true,
+   "calories": 558,
+   "carbs": 65,
+   "protein": 25,
+   "fat": 22,
+   "prep_minutes": 22,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "პიცა"
+  },
+  {
+   "id": "57196a40-338c-49d2-8101-67aa12b22645",
+   "name": "ცხარე სალამის პიცა",
+   "name_en": "Spicy Salami Pizza",
+   "name_ru": "Пицца с острой салями",
+   "description": "ცხარე სალამის პიცა — ცხელ ღუმელში გამომცხვარი, გასაზიარებლად.",
+   "description_en": "Spicy Salami Pizza. Oven-baked and made for sharing.",
+   "description_ru": "Пицца с острой салями. Из печи, для общего стола.",
+   "price": 25,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "ხორბლის ცომი",
+    "ცხარე სალამი",
+    "პომიდორი",
+    "მოცარელა"
+   ],
+   "pairing_dish_ids": [
+    "090d84ea-3394-42f8-a526-1cbddc0b2574",
+    "97f43754-ba33-41e0-a915-1be737bda8eb"
+   ],
+   "is_available": true,
+   "calories": 489,
+   "carbs": 57,
+   "protein": 27,
+   "fat": 17,
+   "prep_minutes": 24,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "პიცა"
+  },
+  {
+   "id": "59436dce-2045-44fa-a9a2-1c7400f48506",
+   "name": "ბულგური მწვანილით",
+   "name_en": "Herbed Bulgur",
+   "name_ru": "Булгур с зеленью",
+   "description": "ბულგური მწვანილით — დაუმატეთ ძირითად კერძს.",
+   "description_en": "Herbed Bulgur. Order alongside a main.",
+   "description_ru": "Булгур с зеленью. Дополнение к основному блюду.",
+   "price": 8,
+   "allergens": [
+    "გლუტენი"
+   ],
+   "ingredients": [
+    "ბულგური",
+    "ოხრახუში",
+    "ზეითუნის ზეთი"
+   ],
+   "pairing_dish_ids": [
+    "782a236f-df2e-4800-9751-d1d734e969db",
+    "3d127e8f-6da8-4454-b9e9-c2f2841a0aa2"
+   ],
+   "is_available": true,
+   "calories": 173,
+   "carbs": 21,
+   "protein": 2,
+   "fat": 9,
+   "prep_minutes": 9,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "გარნირები და სოუსები"
+  },
+  {
+   "id": "59c60a43-512d-4973-b14f-a137ca149d54",
+   "name": "ციტრუსისა და ცერეცოს სალათი",
+   "name_en": "Citrus and Fennel Salad",
+   "name_ru": "Салат с цитрусами и фенхелем",
+   "description": "ციტრუსისა და ცერეცოს სალათი — ახლად აწყობილი სალათი.",
+   "description_en": "Citrus and Fennel Salad. Freshly assembled salad.",
+   "description_ru": "Салат с цитрусами и фенхелем. Свежеприготовленный салат.",
+   "price": 16,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ცერეცო",
+    "ფორთოხალი",
+    "გრეიპფრუტი",
+    "ზეითუნის ზეთი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "9516b268-6969-4f67-9827-015d64f85f63"
+   ],
+   "is_available": true,
+   "calories": 177,
+   "carbs": 14,
+   "protein": 10,
+   "fat": 9,
+   "prep_minutes": 10,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "სალათები"
+  },
+  {
+   "id": "5ac0df7f-860f-4ef2-b1de-edf3e96fad0d",
+   "name": "პეპერონი",
+   "name_en": "Pepperoni Pizza",
+   "name_ru": "Пицца пепперони",
+   "description": "პეპერონი — ცხელ ღუმელში გამომცხვარი, გასაზიარებლად.",
+   "description_en": "Pepperoni Pizza. Oven-baked and made for sharing.",
+   "description_ru": "Пицца пепперони. Из печи, для общего стола.",
+   "price": 24,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "ხორბლის ცომი",
+    "პეპერონი",
+    "პომიდორი",
+    "მოცარელა"
+   ],
+   "pairing_dish_ids": [
+    "090d84ea-3394-42f8-a526-1cbddc0b2574",
+    "97f43754-ba33-41e0-a915-1be737bda8eb"
+   ],
+   "is_available": true,
+   "calories": 505,
+   "carbs": 63,
+   "protein": 25,
+   "fat": 17,
+   "prep_minutes": 21,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "პიცა"
+  },
+  {
+   "id": "5b112e02-2c28-4ec4-b66c-a47bf0ca3df5",
+   "name": "ვისკი საუერი",
+   "name_en": "Whiskey Sour",
+   "name_ru": "Виски сауэр",
+   "description": "ვისკი საუერი — ბარის კლასიკა.",
+   "description_en": "Whiskey Sour. From the cocktail menu.",
+   "description_ru": "Виски сауэр. Из коктейльной карты.",
+   "price": 24,
+   "allergens": [
+    "კვერცხი"
+   ],
+   "ingredients": [
+    "ვისკი",
+    "ლიმონის წვენი",
+    "შაქრის სიროფი",
+    "კვერცხის ცილა"
+   ],
+   "pairing_dish_ids": [],
+   "is_available": true,
+   "calories": 176,
+   "carbs": 17,
+   "protein": 2,
+   "fat": 0,
+   "prep_minutes": 8,
+   "bottle_price": 0,
+   "glass_price": 24,
+   "category": "კოქტეილები"
+  },
+  {
+   "id": "5cecb55d-5361-4073-a222-f2475a9d3510",
+   "name": "შოტლანდიური ვისკი (50 მლ)",
+   "name_en": "Scotch Whisky (50 ml)",
+   "name_ru": "Шотландский виски (50 мл)",
+   "description": "შოტლანდიური ვისკი (50 მლ) — ბარის მენიუდან.",
+   "description_en": "Scotch Whisky (50 ml). From the bar menu.",
+   "description_ru": "Шотландский виски (50 мл). Из барной карты.",
+   "price": 19,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "შოტლანდიური ვისკი"
+   ],
+   "pairing_dish_ids": [
+    "62ed863a-9de1-4a05-84df-43bfddf96970",
+    "ff936c7e-cbd5-4585-93d2-86c2dadac39f"
+   ],
+   "is_available": true,
+   "calories": 112,
+   "carbs": 0,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 5,
+   "bottle_price": 0,
+   "glass_price": 19,
+   "category": "ლუდი და ძლიერი სასმელები"
+  },
+  {
+   "id": "5d91b940-3210-472c-891b-a7b143e072df",
+   "name": "კუბდარი",
+   "name_en": "Kubdari",
+   "name_ru": "Кубдари",
+   "description": "კუბდარი — ადგილზე მომზადებული ცომეული.",
+   "description_en": "Kubdari. Prepared in-house.",
+   "description_ru": "Кубдари. Приготовлено на месте.",
+   "price": 22,
+   "allergens": [
+    "გლუტენი"
+   ],
+   "ingredients": [
+    "ხორბლის ცომი",
+    "საქონლის ხორცი",
+    "ღორის ხორცი",
+    "ხახვი",
+    "სუნელები"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "feab73e0-1bf8-49af-9bc6-1a700cf2fe7c"
+   ],
+   "is_available": true,
+   "calories": 457,
+   "carbs": 53,
+   "protein": 23,
+   "fat": 17,
+   "prep_minutes": 25,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ცომეული და ხინკალი"
+  },
+  {
+   "id": "5e6e2152-f43c-4ae6-bfde-28e072b06137",
+   "name": "ჭარხლის სალათი თხის ყველით",
+   "name_en": "Beet Salad with Goat Cheese",
+   "name_ru": "Салат из свёклы с козьим сыром",
+   "description": "ჭარხლის სალათი თხის ყველით — ახლად აწყობილი სალათი.",
+   "description_en": "Beet Salad with Goat Cheese. Freshly assembled salad.",
+   "description_ru": "Салат из свёклы с козьим сыром. Свежеприготовленный салат.",
+   "price": 19,
+   "allergens": [
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "ჭარხალი",
+    "თხის ყველი",
+    "რუკოლა",
+    "ზეითუნის ზეთი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "9516b268-6969-4f67-9827-015d64f85f63"
+   ],
+   "is_available": true,
+   "calories": 228,
+   "carbs": 19,
+   "protein": 11,
+   "fat": 12,
+   "prep_minutes": 16,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "სალათები"
+  },
+  {
+   "id": "6032475a-91e0-4514-bd3e-1101e82a014c",
+   "name": "რვაფეხა კარტოფილით",
+   "name_en": "Octopus with Potatoes",
+   "name_ru": "Осьминог с картофелем",
+   "description": "რვაფეხა კარტოფილით — თევზისა და ზღვის პროდუქტების მენიუდან.",
+   "description_en": "Octopus with Potatoes. From the fish and seafood menu.",
+   "description_ru": "Осьминог с картофелем. Из раздела рыбы и морепродуктов.",
+   "price": 49,
+   "allergens": [
+    "მოლუსკები"
+   ],
+   "ingredients": [
+    "რვაფეხა",
+    "კარტოფილი",
+    "ზეითუნის ზეთი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "c9caee91-6ea7-4bfc-8806-3f6e1eafb928"
+   ],
+   "is_available": false,
+   "calories": 315,
+   "carbs": 11,
+   "protein": 34,
+   "fat": 15,
+   "prep_minutes": 28,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "თევზი და ზღვის პროდუქტები"
+  },
+  {
+   "id": "60c50fe4-9813-4bbd-aa66-223ba5773d29",
+   "name": "ზღვის პროდუქტების რიზოტო",
+   "name_en": "Seafood Risotto",
+   "name_ru": "Ризотто с морепродуктами",
+   "description": "ზღვის პროდუქტების რიზოტო — ერთი პორცია.",
+   "description_en": "Seafood Risotto. An individual serving.",
+   "description_ru": "Ризотто с морепродуктами. Одна порция.",
+   "price": 32,
+   "allergens": [
+    "კიბოსნაირები",
+    "მოლუსკები",
+    "რძის პროდუქტები",
+    "სულფიტები"
+   ],
+   "ingredients": [
+    "ბრინჯი",
+    "კრევეტი",
+    "მიდია",
+    "თეთრი ღვინო",
+    "კარაქი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "97f43754-ba33-41e0-a915-1be737bda8eb"
+   ],
+   "is_available": true,
+   "calories": 382,
+   "carbs": 54,
+   "protein": 19,
+   "fat": 10,
+   "prep_minutes": 21,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "პასტა და რიზოტო"
+  },
+  {
+   "id": "626e488b-ebcf-4184-a87b-8d2b05d5f692",
+   "name": "პიცა ტუნით და წითელი ხახვით",
+   "name_en": "Tuna and Red Onion Pizza",
+   "name_ru": "Пицца с тунцом и красным луком",
+   "description": "პიცა ტუნით და წითელი ხახვით — ცხელ ღუმელში გამომცხვარი, გასაზიარებლად.",
+   "description_en": "Tuna and Red Onion Pizza. Oven-baked and made for sharing.",
+   "description_ru": "Пицца с тунцом и красным луком. Из печи, для общего стола.",
+   "price": 26,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები",
+    "თევზი"
+   ],
+   "ingredients": [
+    "ხორბლის ცომი",
+    "ტუნა",
+    "წითელი ხახვი",
+    "მოცარელა"
+   ],
+   "pairing_dish_ids": [
+    "090d84ea-3394-42f8-a526-1cbddc0b2574",
+    "97f43754-ba33-41e0-a915-1be737bda8eb"
+   ],
+   "is_available": true,
+   "calories": 492,
+   "carbs": 61,
+   "protein": 26,
+   "fat": 16,
+   "prep_minutes": 17,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "პიცა"
+  },
+  {
+   "id": "62ed863a-9de1-4a05-84df-43bfddf96970",
+   "name": "ღორის მწვადი",
+   "name_en": "Grilled Pork Skewers",
+   "name_ru": "Шашлык из свинины",
+   "description": "ღორის მწვადი — გრილისა და ხორცის მენიუდან.",
+   "description_en": "Grilled Pork Skewers. From the grill and meat menu.",
+   "description_ru": "Шашлык из свинины. Из раздела мясных блюд и гриля.",
+   "price": 24,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ღორის ხორცი",
+    "წითელი ხახვი",
+    "ბროწეული"
+   ],
+   "pairing_dish_ids": [
+    "e0771e4d-a26f-4a9c-8a06-2b7d9dbd2583",
+    "42c3b833-901c-4c13-8240-7549ec45048e"
+   ],
+   "is_available": true,
+   "calories": 300,
+   "carbs": 5,
+   "protein": 34,
+   "fat": 16,
+   "prep_minutes": 28,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "გრილი და ხორცი"
+  },
+  {
+   "id": "633b242c-d326-446d-a0d6-e6c4d84227ef",
+   "name": "ხაჭოს სირნიკები",
+   "name_en": "Cottage Cheese Syrniki",
+   "name_ru": "Сырники",
+   "description": "ხაჭოს სირნიკები — საუზმის მენიუდან.",
+   "description_en": "Cottage Cheese Syrniki. From the breakfast menu.",
+   "description_ru": "Сырники. Из меню завтраков.",
+   "price": 16,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები",
+    "კვერცხი"
+   ],
+   "ingredients": [
+    "ხაჭო",
+    "ხორბლის ფქვილი",
+    "კვერცხი",
+    "შაქარი"
+   ],
+   "pairing_dish_ids": [
+    "bd67d494-87c2-49bf-9f28-b11bf16a3767",
+    "9516b268-6969-4f67-9827-015d64f85f63"
+   ],
+   "is_available": true,
+   "calories": 240,
+   "carbs": 26,
+   "protein": 16,
+   "fat": 8,
+   "prep_minutes": 22,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "საუზმე და ბრანჩი"
+  },
+  {
+   "id": "63aead83-6705-4d19-9cdd-5c01ce27d96d",
+   "name": "ფისტის ბაქლავა",
+   "name_en": "Pistachio Baklava",
+   "name_ru": "Фисташковая пахлава",
+   "description": "ფისტის ბაქლავა — დესერტი ჭამის შემდეგ ან ყავასთან.",
+   "description_en": "Pistachio Baklava. Dessert for after the meal or with coffee.",
+   "description_ru": "Фисташковая пахлава. Десерт после еды или к кофе.",
+   "price": 15,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები",
+    "თხილეული"
+   ],
+   "ingredients": [
+    "ფისტა",
+    "ფილოს ცომი",
+    "კარაქი",
+    "შაქრის სიროფი"
+   ],
+   "pairing_dish_ids": [
+    "6d2371fa-0b67-4624-93e0-c766fd474220",
+    "2e873f95-410e-4615-8a5f-7babc4ce79a2"
+   ],
+   "is_available": false,
+   "calories": 365,
+   "carbs": 45,
+   "protein": 8,
+   "fat": 17,
+   "prep_minutes": 13,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "დესერტები"
+  },
+  {
+   "id": "65d8754c-6402-4fe7-959a-dd5e8b4c2103",
+   "name": "რიბაი სტეიკი",
+   "name_en": "Ribeye Steak",
+   "name_ru": "Стейк рибай",
+   "description": "რიბაი სტეიკი — გრილისა და ხორცის მენიუდან.",
+   "description_en": "Ribeye Steak. From the grill and meat menu.",
+   "description_ru": "Стейк рибай. Из раздела мясных блюд и гриля.",
+   "price": 69,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "რიბაი",
+    "ზეითუნის ზეთი",
+    "როზმარინი",
+    "მარილი"
+   ],
+   "pairing_dish_ids": [
+    "e0771e4d-a26f-4a9c-8a06-2b7d9dbd2583",
+    "42c3b833-901c-4c13-8240-7549ec45048e"
+   ],
+   "is_available": true,
+   "calories": 379,
+   "carbs": 15,
+   "protein": 37,
+   "fat": 19,
+   "prep_minutes": 32,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "გრილი და ხორცი"
+  },
+  {
+   "id": "6623327c-1401-4b74-afb4-0be15ede4dcc",
+   "name": "მანგოს სორბეტი",
+   "name_en": "Mango Sorbet",
+   "name_ru": "Сорбет из манго",
+   "description": "მანგოს სორბეტი — ერთი პორცია, ცივად.",
+   "description_en": "Mango Sorbet. An individual serving, served cold.",
+   "description_ru": "Сорбет из манго. Одна порция, подаётся охлаждённой.",
+   "price": 8,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "მანგო",
+    "წყალი",
+    "ლაიმი",
+    "შაქარი"
+   ],
+   "pairing_dish_ids": [
+    "6d2371fa-0b67-4624-93e0-c766fd474220",
+    "42f105fa-5090-40e0-858e-94d1a7272110"
+   ],
+   "is_available": true,
+   "calories": 88,
+   "carbs": 22,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 11,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ნაყინი და სორბეტი"
+  },
+  {
+   "id": "669b9929-b6b8-46bc-a64a-99171031fbad",
+   "name": "ნიოკი პომიდვრის სოუსით",
+   "name_en": "Gnocchi with Tomato Sauce",
+   "name_ru": "Ньокки в томатном соусе",
+   "description": "ნიოკი პომიდვრის სოუსით — ერთი პორცია.",
+   "description_en": "Gnocchi with Tomato Sauce. An individual serving.",
+   "description_ru": "Ньокки в томатном соусе. Одна порция.",
+   "price": 21,
+   "allergens": [
+    "გლუტენი"
+   ],
+   "ingredients": [
+    "ნიოკი",
+    "პომიდორი",
+    "ბაზილიკი",
+    "ზეითუნის ზეთი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "97f43754-ba33-41e0-a915-1be737bda8eb"
+   ],
+   "is_available": true,
+   "calories": 420,
+   "carbs": 57,
+   "protein": 21,
+   "fat": 12,
+   "prep_minutes": 25,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "პასტა და რიზოტო"
+  },
+  {
+   "id": "6a58d9d2-4544-4db8-8c10-a184377014f9",
+   "name": "კოსმოპოლიტენი",
+   "name_en": "Cosmopolitan",
+   "name_ru": "Космополитен",
+   "description": "კოსმოპოლიტენი — ბარის კლასიკა.",
+   "description_en": "Cosmopolitan. From the cocktail menu.",
+   "description_ru": "Космополитен. Из коктейльной карты.",
+   "price": 23,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "არაყი",
+    "ფორთოხლის ლიქიორი",
+    "მოცვის წვენი",
+    "ლაიმის წვენი"
+   ],
+   "pairing_dish_ids": [],
+   "is_available": true,
+   "calories": 168,
+   "carbs": 17,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 12,
+   "bottle_price": 0,
+   "glass_price": 23,
+   "category": "კოქტეილები"
+  },
+  {
+   "id": "6d2371fa-0b67-4624-93e0-c766fd474220",
+   "name": "ესპრესო",
+   "name_en": "Espresso",
+   "name_ru": "Эспрессо",
+   "description": "ესპრესო — ახლად მომზადებული ცხელი სასმელი.",
+   "description_en": "Espresso. Freshly prepared hot drink.",
+   "description_ru": "Эспрессо. Свежеприготовленный горячий напиток.",
+   "price": 4,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ყავა",
+    "წყალი"
+   ],
+   "pairing_dish_ids": [
+    "476da99f-c001-47af-b88d-5777af4c8207",
+    "d2196404-15de-4fb3-98f7-3e207c0fbd58"
+   ],
+   "is_available": true,
+   "calories": 4,
+   "carbs": 1,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 5,
+   "bottle_price": 0,
+   "glass_price": 4,
+   "category": "ყავა და ჩაი"
+  },
+  {
+   "id": "6e3859c8-7e71-4942-ad99-47c341cf0ae1",
+   "name": "ცივი ლატე",
+   "name_en": "Iced Latte",
+   "name_ru": "Айс-латте",
+   "description": "ცივი ლატე — მიირთვით გაცივებული.",
+   "description_en": "Iced Latte. Served chilled.",
+   "description_ru": "Айс-латте. Подаётся охлаждённым.",
+   "price": 10,
+   "allergens": [
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "რძე",
+    "ყავა",
+    "ყინული"
+   ],
+   "pairing_dish_ids": [
+    "3a866cde-4d3d-47d9-a070-20a235031625",
+    "be72e925-54c4-4b64-a200-c8197566531b"
+   ],
+   "is_available": true,
+   "calories": 92,
+   "carbs": 9,
+   "protein": 5,
+   "fat": 4,
+   "prep_minutes": 8,
+   "bottle_price": 0,
+   "glass_price": 10,
+   "category": "ცივი უალკოჰოლო სასმელები"
+  },
+  {
+   "id": "6eed59a8-4367-445d-a797-fb87e5db6a44",
+   "name": "ღომი სულგუნით",
+   "name_en": "Ghomi with Sulguni",
+   "name_ru": "Гоми с сулугуни",
+   "description": "ღომი სულგუნით — ქართული სამზარეულოს კერძი.",
+   "description_en": "Ghomi with Sulguni. A main from the Georgian kitchen.",
+   "description_ru": "Гоми с сулугуни. Горячее блюдо грузинской кухни.",
+   "price": 16,
+   "allergens": [
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "სიმინდის ფქვილი",
+    "სულგუნი",
+    "წყალი"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "7e11580b-6f02-4c67-ba5b-606918224511"
+   ],
+   "is_available": true,
+   "calories": 290,
+   "carbs": 15,
+   "protein": 26,
+   "fat": 14,
+   "prep_minutes": 34,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ქართული ძირითადი კერძები"
+  },
+  {
+   "id": "6fc3fbef-b531-489d-ae3a-8a6f7852d931",
+   "name": "ხარჩო ბრინჯით",
+   "name_en": "Beef Kharcho with Rice",
+   "name_ru": "Харчо с говядиной и рисом",
+   "description": "ხარჩო ბრინჯით — მიირთვით თასით.",
+   "description_en": "Beef Kharcho with Rice. Served by the bowl.",
+   "description_ru": "Харчо с говядиной и рисом. Подаётся в глубокой тарелке.",
+   "price": 18,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "საქონლის ხორცი",
+    "ბრინჯი",
+    "ხორცის ბულიონი",
+    "ტყემალი"
+   ],
+   "pairing_dish_ids": [
+    "4551ef9a-29b2-4b40-8391-b93658b67758",
+    "a473a351-b7f6-4c6c-bf55-a9d212a60d98"
+   ],
+   "is_available": true,
+   "calories": 173,
+   "carbs": 23,
+   "protein": 9,
+   "fat": 5,
+   "prep_minutes": 18,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "სუპები"
+  },
+  {
+   "id": "70b7503f-9350-4274-8e7c-af85f8ed04ff",
+   "name": "ჩაქაფული ბატკნის ხორცით",
+   "name_en": "Lamb Chakapuli",
+   "name_ru": "Чакапули из ягнёнка",
+   "description": "ტარხუნით, ტყემლით და თეთრი ღვინით ჩაშუშული ბატკნის ხორცი.",
+   "description_en": "Lamb stewed with tarragon, sour plums and white wine.",
+   "description_ru": "Ягнёнок, тушённый с тархуном, ткемали и белым вином.",
+   "price": 32,
+   "allergens": [
+    "სულფიტები"
+   ],
+   "ingredients": [
+    "ბატკნის ხორცი",
+    "ტარხუნა",
+    "ტყემალი",
+    "თეთრი ღვინო"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "7e11580b-6f02-4c67-ba5b-606918224511"
+   ],
+   "is_available": false,
+   "calories": 265,
+   "carbs": 14,
+   "protein": 23,
+   "fat": 13,
+   "prep_minutes": 29,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ქართული ძირითადი კერძები"
+  },
+  {
+   "id": "714380e1-bbe7-4cd0-8368-00ba0ab08f11",
+   "name": "ჭაჭა (50 მლ)",
+   "name_en": "Chacha (50 ml)",
+   "name_ru": "Чача (50 мл)",
+   "description": "ჭაჭა (50 მლ) — ბარის მენიუდან.",
+   "description_en": "Chacha (50 ml). From the bar menu.",
+   "description_ru": "Чача (50 мл). Из барной карты.",
+   "price": 9,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ჭაჭა"
+   ],
+   "pairing_dish_ids": [
+    "62ed863a-9de1-4a05-84df-43bfddf96970",
+    "ff936c7e-cbd5-4585-93d2-86c2dadac39f"
+   ],
+   "is_available": true,
+   "calories": 112,
+   "carbs": 0,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 6,
+   "bottle_price": 0,
+   "glass_price": 9,
+   "category": "ლუდი და ძლიერი სასმელები"
+  },
+  {
+   "id": "71f244ce-81fd-4aa6-bda3-c585e47dc860",
+   "name": "პომიდორი ბურატათი",
+   "name_en": "Burrata and Tomato Salad",
+   "name_ru": "Салат из томатов с бурратой",
+   "description": "პომიდორი ბურატათი — ახლად აწყობილი სალათი.",
+   "description_en": "Burrata and Tomato Salad. Freshly assembled salad.",
+   "description_ru": "Салат из томатов с бурратой. Свежеприготовленный салат.",
+   "price": 25,
+   "allergens": [
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "პომიდორი",
+    "ბურატა",
+    "ბაზილიკი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "9516b268-6969-4f67-9827-015d64f85f63"
+   ],
+   "is_available": false,
+   "calories": 174,
+   "carbs": 10,
+   "protein": 11,
+   "fat": 10,
+   "prep_minutes": 17,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "სალათები"
+  },
+  {
+   "id": "73aa2470-4a31-4e1f-b6bb-3a4674907b85",
+   "name": "ლობიო ქოთანში",
+   "name_en": "Lobio in a Clay Pot",
+   "name_ru": "Лобио в горшочке",
+   "description": "ქოთანში მომზადებული წითელი ლობიო ხახვითა და ქინძით.",
+   "description_en": "Red beans with onion and coriander in a clay pot.",
+   "description_ru": "Красная фасоль с луком и кинзой в глиняном горшочке.",
+   "price": 15,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "წითელი ლობიო",
+    "ხახვი",
+    "ქინძი",
+    "ქონდარი"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "7e11580b-6f02-4c67-ba5b-606918224511"
+   ],
+   "is_available": true,
+   "calories": 295,
+   "carbs": 43,
+   "protein": 15,
+   "fat": 7,
+   "prep_minutes": 33,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ქართული ძირითადი კერძები"
+  },
+  {
+   "id": "75cab2a1-444b-4992-b81d-1af333b8ab22",
+   "name": "სოკოს კრემ-სუპი",
+   "name_en": "Mushroom Cream Soup",
+   "name_ru": "Грибной крем-суп",
+   "description": "სოკოს კრემ-სუპი — მიირთვით თასით.",
+   "description_en": "Mushroom Cream Soup. Served by the bowl.",
+   "description_ru": "Грибной крем-суп. Подаётся в глубокой тарелке.",
+   "price": 14,
+   "allergens": [
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "ქამა სოკო",
+    "ბოსტნეულის ბულიონი",
+    "კარტოფილი",
+    "ნაღები"
+   ],
+   "pairing_dish_ids": [
+    "4551ef9a-29b2-4b40-8391-b93658b67758",
+    "a473a351-b7f6-4c6c-bf55-a9d212a60d98"
+   ],
+   "is_available": true,
+   "calories": 211,
+   "carbs": 26,
+   "protein": 11,
+   "fat": 7,
+   "prep_minutes": 20,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "სუპები"
+  },
+  {
+   "id": "78102592-b045-415a-8fd3-b6e5276aacf1",
+   "name": "ესპრესო მარტინი",
+   "name_en": "Espresso Martini",
+   "name_ru": "Эспрессо мартини",
+   "description": "ესპრესო მარტინი — ბარის კლასიკა.",
+   "description_en": "Espresso Martini. From the cocktail menu.",
+   "description_ru": "Эспрессо мартини. Из коктейльной карты.",
+   "price": 25,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "არაყი",
+    "ყავის ლიქიორი",
+    "ესპრესო"
+   ],
+   "pairing_dish_ids": [],
+   "is_available": true,
+   "calories": 168,
+   "carbs": 17,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 7,
+   "bottle_price": 0,
+   "glass_price": 25,
+   "category": "კოქტეილები"
+  },
+  {
+   "id": "782a236f-df2e-4800-9751-d1d734e969db",
+   "name": "კალმახი გრილზე",
+   "name_en": "Grilled Trout",
+   "name_ru": "Форель на гриле",
+   "description": "კალმახი გრილზე — თევზისა და ზღვის პროდუქტების მენიუდან.",
+   "description_en": "Grilled Trout. From the fish and seafood menu.",
+   "description_ru": "Форель на гриле. Из раздела рыбы и морепродуктов.",
+   "price": 28,
+   "allergens": [
+    "თევზი"
+   ],
+   "ingredients": [
+    "კალმახი",
+    "ლიმონი",
+    "მწვანილი",
+    "ზეითუნის ზეთი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "c9caee91-6ea7-4bfc-8806-3f6e1eafb928"
+   ],
+   "is_available": true,
+   "calories": 282,
+   "carbs": 4,
+   "protein": 35,
+   "fat": 14,
+   "prep_minutes": 27,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "თევზი და ზღვის პროდუქტები"
+  },
+  {
+   "id": "78c8ab91-c72c-434f-9eef-bfd3705926e5",
+   "name": "რუკოლა, მსხალი და ნიგოზი",
+   "name_en": "Arugula, Pear and Walnut Salad",
+   "name_ru": "Салат с рукколой, грушей и орехами",
+   "description": "რუკოლა, მსხალი და ნიგოზი — ახლად აწყობილი სალათი.",
+   "description_en": "Arugula, Pear and Walnut Salad. Freshly assembled salad.",
+   "description_ru": "Салат с рукколой, грушей и орехами. Свежеприготовленный салат.",
+   "price": 19.5,
+   "allergens": [
+    "თხილეული"
+   ],
+   "ingredients": [
+    "რუკოლა",
+    "მსხალი",
+    "ნიგოზი",
+    "ზეითუნის ზეთი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "9516b268-6969-4f67-9827-015d64f85f63"
+   ],
+   "is_available": true,
+   "calories": 243,
+   "carbs": 18,
+   "protein": 9,
+   "fat": 15,
+   "prep_minutes": 15,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "სალათები"
+  },
+  {
+   "id": "7ad6546a-a1c6-4a5d-8e4c-107d09ee8040",
+   "name": "ფელამუში",
+   "name_en": "Pelamushi Grape Pudding",
+   "name_ru": "Пеламуши из виноградного сока",
+   "description": "ფელამუში — დესერტი ჭამის შემდეგ ან ყავასთან.",
+   "description_en": "Pelamushi Grape Pudding. Dessert for after the meal or with coffee.",
+   "description_ru": "Пеламуши из виноградного сока. Десерт после еды или к кофе.",
+   "price": 10,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ყურძნის წვენი",
+    "სიმინდის ფქვილი"
+   ],
+   "pairing_dish_ids": [
+    "6d2371fa-0b67-4624-93e0-c766fd474220",
+    "2e873f95-410e-4615-8a5f-7babc4ce79a2"
+   ],
+   "is_available": true,
+   "calories": 327,
+   "carbs": 42,
+   "protein": 6,
+   "fat": 15,
+   "prep_minutes": 9,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "დესერტები"
+  },
+  {
+   "id": "7afde240-b6d5-4953-9fae-2b08b5aba32d",
+   "name": "ოსტრი",
+   "name_en": "Ostri Spiced Beef Stew",
+   "name_ru": "Остри из говядины",
+   "description": "ოსტრი — ქართული სამზარეულოს კერძი.",
+   "description_en": "Ostri Spiced Beef Stew. A main from the Georgian kitchen.",
+   "description_ru": "Остри из говядины. Горячее блюдо грузинской кухни.",
+   "price": 27,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "საქონლის ხორცი",
+    "პომიდორი",
+    "ხახვი",
+    "ცხარე წიწაკა"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "7e11580b-6f02-4c67-ba5b-606918224511"
+   ],
+   "is_available": true,
+   "calories": 293,
+   "carbs": 19,
+   "protein": 25,
+   "fat": 13,
+   "prep_minutes": 27,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ქართული ძირითადი კერძები"
+  },
+  {
+   "id": "7cb22b76-1413-4c6c-a3d0-d633ffe85d81",
+   "name": "კარტოფილის კროკეტები",
+   "name_en": "Potato Croquettes",
+   "name_ru": "Картофельные крокеты",
+   "description": "კარტოფილის კროკეტები — მიირთვით ცხლად.",
+   "description_en": "Potato Croquettes. Served hot.",
+   "description_ru": "Картофельные крокеты. Подаётся горячим.",
+   "price": 13,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები",
+    "კვერცხი"
+   ],
+   "ingredients": [
+    "კარტოფილი",
+    "საფანელი",
+    "კვერცხი",
+    "კარაქი"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "cbf5412a-3515-4fee-881d-990d94c686a5"
+   ],
+   "is_available": true,
+   "calories": 244,
+   "carbs": 19,
+   "protein": 15,
+   "fat": 12,
+   "prep_minutes": 13,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ცხელი წინაკერძები"
+  },
+  {
+   "id": "7e11580b-6f02-4c67-ba5b-606918224511",
+   "name": "მწვანე ტყემალი",
+   "name_en": "Green Tkemali",
+   "name_ru": "Зелёный ткемали",
+   "description": "მწვანე ტყემალი — დაუმატეთ ძირითად კერძს.",
+   "description_en": "Green Tkemali. Order alongside a main.",
+   "description_ru": "Зелёный ткемали. Дополнение к основному блюду.",
+   "price": 3.5,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "მწვანე ტყემალი",
+    "ნიორი",
+    "ქინძი",
+    "ომბალო"
+   ],
+   "pairing_dish_ids": [
+    "782a236f-df2e-4800-9751-d1d734e969db",
+    "3d127e8f-6da8-4454-b9e9-c2f2841a0aa2"
+   ],
+   "is_available": true,
+   "calories": 214,
+   "carbs": 28,
+   "protein": 3,
+   "fat": 10,
+   "prep_minutes": 12,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "გარნირები და სოუსები"
+  },
+  {
+   "id": "7e423cf7-b182-46d6-9311-69703d022948",
+   "name": "ძროხის ჩიზბურგერი",
+   "name_en": "Beef Cheeseburger",
+   "name_ru": "Чизбургер с говядиной",
+   "description": "ძროხის ჩიზბურგერი — გრილისა და ხორცის მენიუდან.",
+   "description_en": "Beef Cheeseburger. From the grill and meat menu.",
+   "description_ru": "Чизбургер с говядиной. Из раздела мясных блюд и гриля.",
+   "price": 24,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები",
+    "კვერცხი",
+    "სეზამი",
+    "მდოგვი"
+   ],
+   "ingredients": [
+    "საქონლის ხორცი",
+    "სეზამიანი ფუნთუშა",
+    "ყველის ნაჭერი",
+    "კვერცხი",
+    "მდოგვი"
+   ],
+   "pairing_dish_ids": [
+    "e0771e4d-a26f-4a9c-8a06-2b7d9dbd2583",
+    "42c3b833-901c-4c13-8240-7549ec45048e"
+   ],
+   "is_available": true,
+   "calories": 325,
+   "carbs": 6,
+   "protein": 37,
+   "fat": 17,
+   "prep_minutes": 33,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "გრილი და ხორცი"
+  },
+  {
+   "id": "7ea9c0c3-bbe1-463d-8422-d6e1a3b029e4",
+   "name": "გოგრის კრემ-სუპი",
+   "name_en": "Pumpkin Cream Soup",
+   "name_ru": "Тыквенный крем-суп",
+   "description": "გოგრის კრემ-სუპი — მიირთვით თასით.",
+   "description_en": "Pumpkin Cream Soup. Served by the bowl.",
+   "description_ru": "Тыквенный крем-суп. Подаётся в глубокой тарелке.",
+   "price": 13,
+   "allergens": [
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "გოგრა",
+    "ბოსტნეულის ბულიონი",
+    "ხახვი",
+    "ნაღები"
+   ],
+   "pairing_dish_ids": [
+    "4551ef9a-29b2-4b40-8391-b93658b67758",
+    "a473a351-b7f6-4c6c-bf55-a9d212a60d98"
+   ],
+   "is_available": true,
+   "calories": 182,
+   "carbs": 19,
+   "protein": 4,
+   "fat": 10,
+   "prep_minutes": 15,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "სუპები"
+  },
+  {
+   "id": "7f56e3ea-fda0-4a3c-a778-812bbaf45acd",
+   "name": "ბროწეულის ფრეში",
+   "name_en": "Fresh Pomegranate Juice",
+   "name_ru": "Свежевыжатый гранатовый сок",
+   "description": "ბროწეულის ფრეში — მიირთვით გაცივებული.",
+   "description_en": "Fresh Pomegranate Juice. Served chilled.",
+   "description_ru": "Свежевыжатый гранатовый сок. Подаётся охлаждённым.",
+   "price": 14,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ბროწეულის წვენი"
+   ],
+   "pairing_dish_ids": [
+    "3a866cde-4d3d-47d9-a070-20a235031625",
+    "be72e925-54c4-4b64-a200-c8197566531b"
+   ],
+   "is_available": true,
+   "calories": 85,
+   "carbs": 19,
+   "protein": 0,
+   "fat": 1,
+   "prep_minutes": 6,
+   "bottle_price": 0,
+   "glass_price": 14,
+   "category": "ცივი უალკოჰოლო სასმელები"
+  },
+  {
+   "id": "7fbde904-c53b-4245-aeec-cc82a640351d",
+   "name": "ქათმის მწვადი",
+   "name_en": "Grilled Chicken Skewers",
+   "name_ru": "Шашлык из курицы",
+   "description": "ქათმის მწვადი — გრილისა და ხორცის მენიუდან.",
+   "description_en": "Grilled Chicken Skewers. From the grill and meat menu.",
+   "description_ru": "Шашлык из курицы. Из раздела мясных блюд и гриля.",
+   "price": 20,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ქათმის ფილე",
+    "ხახვი",
+    "ლიმონი",
+    "ზეითუნის ზეთი"
+   ],
+   "pairing_dish_ids": [
+    "e0771e4d-a26f-4a9c-8a06-2b7d9dbd2583",
+    "42c3b833-901c-4c13-8240-7549ec45048e"
+   ],
+   "is_available": true,
+   "calories": 341,
+   "carbs": 12,
+   "protein": 35,
+   "fat": 17,
+   "prep_minutes": 30,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "გრილი და ხორცი"
+  },
+  {
+   "id": "7feb4db0-d664-459f-a4b4-bd9ad89ccbe1",
+   "name": "ავოკადოს ტოსტი",
+   "name_en": "Avocado Toast",
+   "name_ru": "Тост с авокадо",
+   "description": "ავოკადოს ტოსტი — საუზმის მენიუდან.",
+   "description_en": "Avocado Toast. From the breakfast menu.",
+   "description_ru": "Тост с авокадо. Из меню завтраков.",
+   "price": 17,
+   "allergens": [
+    "გლუტენი"
+   ],
+   "ingredients": [
+    "ავოკადო",
+    "ხორბლის პური",
+    "ლიმონი"
+   ],
+   "pairing_dish_ids": [
+    "bd67d494-87c2-49bf-9f28-b11bf16a3767",
+    "9516b268-6969-4f67-9827-015d64f85f63"
+   ],
+   "is_available": true,
+   "calories": 294,
+   "carbs": 35,
+   "protein": 16,
+   "fat": 10,
+   "prep_minutes": 21,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "საუზმე და ბრანჩი"
+  },
+  {
+   "id": "8109e353-f628-48c6-93c8-c13067252649",
+   "name": "ხორბლის ლუდი (500 მლ)",
+   "name_en": "Wheat Beer (500 ml)",
+   "name_ru": "Пшеничное пиво (500 мл)",
+   "description": "ხორბლის ლუდი (500 მლ) — ბარის მენიუდან.",
+   "description_en": "Wheat Beer (500 ml). From the bar menu.",
+   "description_ru": "Пшеничное пиво (500 мл). Из барной карты.",
+   "price": 12,
+   "allergens": [
+    "გლუტენი"
+   ],
+   "ingredients": [
+    "ხორბლის ლუდი"
+   ],
+   "pairing_dish_ids": [
+    "62ed863a-9de1-4a05-84df-43bfddf96970",
+    "ff936c7e-cbd5-4585-93d2-86c2dadac39f"
+   ],
+   "is_available": true,
+   "calories": 188,
+   "carbs": 11,
+   "protein": 1,
+   "fat": 0,
+   "prep_minutes": 5,
+   "bottle_price": 12,
+   "glass_price": 0,
+   "category": "ლუდი და ძლიერი სასმელები"
+  },
+  {
+   "id": "83e62b66-7f86-459f-ae85-b4cab237fe81",
+   "name": "ყვავილოვანი კომბოსტო ტაჰინით",
+   "name_en": "Cauliflower with Tahini",
+   "name_ru": "Цветная капуста с тахини",
+   "description": "ყვავილოვანი კომბოსტო ტაჰინით — მიირთვით ცხლად.",
+   "description_en": "Cauliflower with Tahini. Served hot.",
+   "description_ru": "Цветная капуста с тахини. Подаётся горячим.",
+   "price": 14,
+   "allergens": [
+    "სეზამი"
+   ],
+   "ingredients": [
+    "ყვავილოვანი კომბოსტო",
+    "ტაჰინი",
+    "ლიმონი"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "cbf5412a-3515-4fee-881d-990d94c686a5"
+   ],
+   "is_available": true,
+   "calories": 231,
+   "carbs": 17,
+   "protein": 16,
+   "fat": 11,
+   "prep_minutes": 19,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ცხელი წინაკერძები"
+  },
+  {
+   "id": "856d1f4d-8c02-4a90-ba9a-aaff6f5fd561",
+   "name": "ყვავილოვანი კომბოსტოს სტეიკი",
+   "name_en": "Cauliflower Steak",
+   "name_ru": "Стейк из цветной капусты",
+   "description": "ყვავილოვანი კომბოსტოს სტეიკი — მცენარეული ძირითადი კერძი.",
+   "description_en": "Cauliflower Steak. Plant-based main.",
+   "description_ru": "Стейк из цветной капусты. Растительное горячее блюдо.",
+   "price": 18,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ყვავილოვანი კომბოსტო",
+    "ზეითუნის ზეთი",
+    "ლიმონი"
+   ],
+   "pairing_dish_ids": [
+    "7e11580b-6f02-4c67-ba5b-606918224511",
+    "aa49c741-ad52-4303-8be4-42a964d1b526"
+   ],
+   "is_available": true,
+   "calories": 272,
+   "carbs": 38,
+   "protein": 12,
+   "fat": 8,
+   "prep_minutes": 26,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ვეგანური ძირითადი კერძები"
+  },
+  {
+   "id": "85e5714f-500f-4372-a6b9-e91ba303c9c0",
+   "name": "ყველის ხინკალი (5 ც.)",
+   "name_en": "Cheese Khinkali (5 pcs)",
+   "name_ru": "Хинкали с сыром (5 шт.)",
+   "description": "ყველის ხინკალი (5 ც.) — ადგილზე მომზადებული ცომეული.",
+   "description_en": "Cheese Khinkali (5 pcs). Prepared in-house.",
+   "description_ru": "Хинкали с сыром (5 шт.). Приготовлено на месте.",
+   "price": 13.5,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "ხორბლის ცომი",
+    "სულგუნი",
+    "იმერული ყველი"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "feab73e0-1bf8-49af-9bc6-1a700cf2fe7c"
+   ],
+   "is_available": true,
+   "calories": 447,
+   "carbs": 55,
+   "protein": 23,
+   "fat": 15,
+   "prep_minutes": 26,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ცომეული და ხინკალი"
+  },
+  {
+   "id": "8930eff9-3e31-40be-9b36-882b07438a1a",
+   "name": "ომლეტი სოკოთი და ყველით",
+   "name_en": "Mushroom and Cheese Omelette",
+   "name_ru": "Омлет с грибами и сыром",
+   "description": "ომლეტი სოკოთი და ყველით — საუზმის მენიუდან.",
+   "description_en": "Mushroom and Cheese Omelette. From the breakfast menu.",
+   "description_ru": "Омлет с грибами и сыром. Из меню завтраков.",
+   "price": 17,
+   "allergens": [
+    "კვერცხი",
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "კვერცხი",
+    "ქამა სოკო",
+    "ყველი",
+    "კარაქი"
+   ],
+   "pairing_dish_ids": [
+    "bd67d494-87c2-49bf-9f28-b11bf16a3767",
+    "9516b268-6969-4f67-9827-015d64f85f63"
+   ],
+   "is_available": true,
+   "calories": 256,
+   "carbs": 32,
+   "protein": 14,
+   "fat": 8,
+   "prep_minutes": 19,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "საუზმე და ბრანჩი"
+  },
+  {
+   "id": "89715ce4-134b-4948-865d-3ae9ed4426a4",
+   "name": "შვრიის ფაფა ბანანით",
+   "name_en": "Banana Oat Porridge",
+   "name_ru": "Овсяная каша с бананом",
+   "description": "შვრიის ფაფა ბანანით — საუზმის მენიუდან.",
+   "description_en": "Banana Oat Porridge. From the breakfast menu.",
+   "description_ru": "Овсяная каша с бананом. Из меню завтраков.",
+   "price": 12,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "შვრია",
+    "რძე",
+    "ბანანი"
+   ],
+   "pairing_dish_ids": [
+    "bd67d494-87c2-49bf-9f28-b11bf16a3767",
+    "9516b268-6969-4f67-9827-015d64f85f63"
+   ],
+   "is_available": true,
+   "calories": 268,
+   "carbs": 27,
+   "protein": 13,
+   "fat": 12,
+   "prep_minutes": 17,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "საუზმე და ბრანჩი"
+  },
+  {
+   "id": "8a036fda-efcb-431b-ade6-27352ccdd44d",
+   "name": "მუკუზანი",
+   "name_en": "Mukuzani",
+   "name_ru": "Мукузани",
+   "description": "მუკუზანი — ქართული ღვინის მენიუდან.",
+   "description_en": "Mukuzani. From the Georgian wine list.",
+   "description_ru": "Мукузани. Из карты грузинских вин.",
+   "price": 78,
+   "allergens": [
+    "სულფიტები"
+   ],
+   "ingredients": [
+    "მუკუზანის ღვინო"
+   ],
+   "pairing_dish_ids": [
+    "ef803c59-59c2-460f-9e9a-4f0273e06b54",
+    "3d127e8f-6da8-4454-b9e9-c2f2841a0aa2"
+   ],
+   "is_available": true,
+   "calories": 590,
+   "carbs": 20,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 6,
+   "bottle_price": 78,
+   "glass_price": 0,
+   "category": "ქართული ღვინო"
+  },
+  {
+   "id": "8a58df2c-6d0f-4c88-82ad-658d31071556",
+   "name": "ბასკური ჩიზქეიქი",
+   "name_en": "Basque Cheesecake",
+   "name_ru": "Баскский чизкейк",
+   "description": "კრემოვანი შიგთავსით და მუქად გამომცხვარი ზედაპირით.",
+   "description_en": "Creamy center with a deeply baked top.",
+   "description_ru": "С кремовой серединой и запечённой корочкой.",
+   "price": 17,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები",
+    "კვერცხი"
+   ],
+   "ingredients": [
+    "ნაღების ყველი",
+    "კვერცხი",
+    "შაქარი",
+    "ნაღები",
+    "ხორბლის ფქვილი"
+   ],
+   "pairing_dish_ids": [
+    "6d2371fa-0b67-4624-93e0-c766fd474220",
+    "2e873f95-410e-4615-8a5f-7babc4ce79a2"
+   ],
+   "is_available": true,
+   "calories": 410,
+   "carbs": 36,
+   "protein": 8,
+   "fat": 26,
+   "prep_minutes": 11,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "დესერტები"
+  },
+  {
+   "id": "8cd940c6-2584-4447-a785-1ec890945251",
+   "name": "ამერიკანო",
+   "name_en": "Americano",
+   "name_ru": "Американо",
+   "description": "ამერიკანო — ახლად მომზადებული ცხელი სასმელი.",
+   "description_en": "Americano. Freshly prepared hot drink.",
+   "description_ru": "Американо. Свежеприготовленный горячий напиток.",
+   "price": 5,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ყავა",
+    "წყალი"
+   ],
+   "pairing_dish_ids": [
+    "476da99f-c001-47af-b88d-5777af4c8207",
+    "d2196404-15de-4fb3-98f7-3e207c0fbd58"
+   ],
+   "is_available": true,
+   "calories": 0,
+   "carbs": 0,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 4,
+   "bottle_price": 0,
+   "glass_price": 5,
+   "category": "ყავა და ჩაი"
+  },
+  {
+   "id": "8e163aab-598c-43c6-812b-f084c7d77742",
+   "name": "კარტოფილის სალათი მდოგვით",
+   "name_en": "Potato Salad with Mustard",
+   "name_ru": "Картофельный салат с горчицей",
+   "description": "კარტოფილის სალათი მდოგვით — ახლად აწყობილი სალათი.",
+   "description_en": "Potato Salad with Mustard. Freshly assembled salad.",
+   "description_ru": "Картофельный салат с горчицей. Свежеприготовленный салат.",
+   "price": 12,
+   "allergens": [
+    "მდოგვი"
+   ],
+   "ingredients": [
+    "კარტოფილი",
+    "მდოგვი",
+    "წითელი ხახვი",
+    "ზეითუნის ზეთი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "9516b268-6969-4f67-9827-015d64f85f63"
+   ],
+   "is_available": true,
+   "calories": 215,
+   "carbs": 17,
+   "protein": 12,
+   "fat": 11,
+   "prep_minutes": 14,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "სალათები"
+  },
+  {
+   "id": "9516b268-6969-4f67-9827-015d64f85f63",
+   "name": "წყალი უგაზო (500 მლ)",
+   "name_en": "Still Water (500 ml)",
+   "name_ru": "Вода без газа (500 мл)",
+   "description": "წყალი უგაზო (500 მლ) — მიირთვით გაცივებული.",
+   "description_en": "Still Water (500 ml). Served chilled.",
+   "description_ru": "Вода без газа (500 мл). Подаётся охлаждённым.",
+   "price": 3,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "წყალი"
+   ],
+   "pairing_dish_ids": [
+    "3a866cde-4d3d-47d9-a070-20a235031625",
+    "be72e925-54c4-4b64-a200-c8197566531b"
+   ],
+   "is_available": true,
+   "calories": 0,
+   "carbs": 0,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 3,
+   "bottle_price": 0,
+   "glass_price": 3,
+   "category": "ცივი უალკოჰოლო სასმელები"
+  },
+  {
+   "id": "97f43754-ba33-41e0-a915-1be737bda8eb",
+   "name": "ბერძნული სალათი",
+   "name_en": "Greek Salad",
+   "name_ru": "Греческий салат",
+   "description": "ბერძნული სალათი — ახლად აწყობილი სალათი.",
+   "description_en": "Greek Salad. Freshly assembled salad.",
+   "description_ru": "Греческий салат. Свежеприготовленный салат.",
+   "price": 17,
+   "allergens": [
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "კიტრი",
+    "პომიდორი",
+    "ზეთისხილი",
+    "ფეტა"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "9516b268-6969-4f67-9827-015d64f85f63"
+   ],
+   "is_available": true,
+   "calories": 187,
+   "carbs": 12,
+   "protein": 10,
+   "fat": 11,
+   "prep_minutes": 11,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "სალათები"
+  },
+  {
+   "id": "98a91b05-cf8f-44a0-9724-a7b72e210875",
+   "name": "ლიმონის სორბეტი",
+   "name_en": "Lemon Sorbet",
+   "name_ru": "Лимонный сорбет",
+   "description": "ლიმონის წვენზე მომზადებული სორბეტი.",
+   "description_en": "A refreshing sorbet made with lemon juice.",
+   "description_ru": "Освежающий сорбет из лимонного сока.",
+   "price": 7,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ლიმონის წვენი",
+    "წყალი",
+    "შაქარი"
+   ],
+   "pairing_dish_ids": [
+    "6d2371fa-0b67-4624-93e0-c766fd474220",
+    "42f105fa-5090-40e0-858e-94d1a7272110"
+   ],
+   "is_available": true,
+   "calories": 116,
+   "carbs": 29,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 9,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ნაყინი და სორბეტი"
+  },
+  {
+   "id": "9a6869b0-f462-4056-ad8e-925daa14532e",
+   "name": "ვაშლის შტრუდელი",
+   "name_en": "Apple Strudel",
+   "name_ru": "Яблочный штрудель",
+   "description": "ვაშლის შტრუდელი — დესერტი ჭამის შემდეგ ან ყავასთან.",
+   "description_en": "Apple Strudel. Dessert for after the meal or with coffee.",
+   "description_ru": "Яблочный штрудель. Десерт после еды или к кофе.",
+   "price": 15,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები",
+    "თხილეული"
+   ],
+   "ingredients": [
+    "ვაშლი",
+    "ხორბლის ცომი",
+    "ნიგოზი",
+    "კარაქი"
+   ],
+   "pairing_dish_ids": [
+    "6d2371fa-0b67-4624-93e0-c766fd474220",
+    "2e873f95-410e-4615-8a5f-7babc4ce79a2"
+   ],
+   "is_available": true,
+   "calories": 352,
+   "carbs": 39,
+   "protein": 4,
+   "fat": 20,
+   "prep_minutes": 11,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "დესერტები"
+  },
+  {
+   "id": "9beefab2-9a9e-4e56-b3d0-52c60961f721",
+   "name": "დამარილებული კარამელის ნაყინი",
+   "name_en": "Salted Caramel Ice Cream",
+   "name_ru": "Мороженое с солёной карамелью",
+   "description": "დამარილებული კარამელის ნაყინი — ერთი პორცია, ცივად.",
+   "description_en": "Salted Caramel Ice Cream. An individual serving, served cold.",
+   "description_ru": "Мороженое с солёной карамелью. Одна порция, подаётся охлаждённой.",
+   "price": 8,
+   "allergens": [
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "რძე",
+    "ნაღები",
+    "კარამელი",
+    "მარილი"
+   ],
+   "pairing_dish_ids": [
+    "6d2371fa-0b67-4624-93e0-c766fd474220",
+    "42f105fa-5090-40e0-858e-94d1a7272110"
+   ],
+   "is_available": true,
+   "calories": 185,
+   "carbs": 31,
+   "protein": 4,
+   "fat": 5,
+   "prep_minutes": 10,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ნაყინი და სორბეტი"
+  },
+  {
+   "id": "a2238664-170f-43c4-a901-e38f7105b99d",
+   "name": "ტუნას სტეიკი სეზამით",
+   "name_en": "Sesame-Crusted Tuna Steak",
+   "name_ru": "Стейк из тунца с кунжутом",
+   "description": "ტუნას სტეიკი სეზამით — თევზისა და ზღვის პროდუქტების მენიუდან.",
+   "description_en": "Sesame-Crusted Tuna Steak. From the fish and seafood menu.",
+   "description_ru": "Стейк из тунца с кунжутом. Из раздела рыбы и морепродуктов.",
+   "price": 42,
+   "allergens": [
+    "თევზი",
+    "სეზამი"
+   ],
+   "ingredients": [
+    "ტუნა",
+    "სეზამი",
+    "ზეითუნის ზეთი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "c9caee91-6ea7-4bfc-8806-3f6e1eafb928"
+   ],
+   "is_available": true,
+   "calories": 267,
+   "carbs": 10,
+   "protein": 32,
+   "fat": 11,
+   "prep_minutes": 25,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "თევზი და ზღვის პროდუქტები"
+  },
+  {
+   "id": "a2e4bae7-bc2b-4712-ac37-9e3ca08d5d43",
+   "name": "ფილე მინიონი პილპილის სოუსით",
+   "name_en": "Filet Mignon with Pepper Sauce",
+   "name_ru": "Филе-миньон с перечным соусом",
+   "description": "ფილე მინიონი პილპილის სოუსით — გრილისა და ხორცის მენიუდან.",
+   "description_en": "Filet Mignon with Pepper Sauce. From the grill and meat menu.",
+   "description_ru": "Филе-миньон с перечным соусом. Из раздела мясных блюд и гриля.",
+   "price": 65,
+   "allergens": [
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "საქონლის ფილე",
+    "ნაღები",
+    "შავი პილპილი",
+    "კარაქი"
+   ],
+   "pairing_dish_ids": [
+    "e0771e4d-a26f-4a9c-8a06-2b7d9dbd2583",
+    "42c3b833-901c-4c13-8240-7549ec45048e"
+   ],
+   "is_available": true,
+   "calories": 376,
+   "carbs": 11,
+   "protein": 38,
+   "fat": 20,
+   "prep_minutes": 29,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "გრილი და ხორცი"
+  },
+  {
+   "id": "a40e02cf-19d8-446a-ab6a-33683ec9d1a0",
+   "name": "პროშუტო და რუკოლა",
+   "name_en": "Prosciutto and Arugula Pizza",
+   "name_ru": "Пицца с прошутто и рукколой",
+   "description": "პროშუტო და რუკოლა — ცხელ ღუმელში გამომცხვარი, გასაზიარებლად.",
+   "description_en": "Prosciutto and Arugula Pizza. Oven-baked and made for sharing.",
+   "description_ru": "Пицца с прошутто и рукколой. Из печи, для общего стола.",
+   "price": 28,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "ხორბლის ცომი",
+    "პროშუტო",
+    "რუკოლა",
+    "მოცარელა"
+   ],
+   "pairing_dish_ids": [
+    "090d84ea-3394-42f8-a526-1cbddc0b2574",
+    "97f43754-ba33-41e0-a915-1be737bda8eb"
+   ],
+   "is_available": true,
+   "calories": 540,
+   "carbs": 62,
+   "protein": 28,
+   "fat": 20,
+   "prep_minutes": 20,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "პიცა"
+  },
+  {
+   "id": "a473a351-b7f6-4c6c-bf55-a9d212a60d98",
+   "name": "ტარხუნის ლიმონათი",
+   "name_en": "Tarragon Lemonade",
+   "name_ru": "Лимонад тархун",
+   "description": "ტარხუნის ლიმონათი — მიირთვით გაცივებული.",
+   "description_en": "Tarragon Lemonade. Served chilled.",
+   "description_ru": "Лимонад тархун. Подаётся охлаждённым.",
+   "price": 6,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "გაზიანი წყალი",
+    "ტარხუნის სიროფი"
+   ],
+   "pairing_dish_ids": [
+    "3a866cde-4d3d-47d9-a070-20a235031625",
+    "be72e925-54c4-4b64-a200-c8197566531b"
+   ],
+   "is_available": true,
+   "calories": 85,
+   "carbs": 19,
+   "protein": 0,
+   "fat": 1,
+   "prep_minutes": 2,
+   "bottle_price": 0,
+   "glass_price": 6,
+   "category": "ცივი უალკოჰოლო სასმელები"
+  },
+  {
+   "id": "a4b4b0de-a088-4f74-967d-bcca3cf54cf9",
+   "name": "სპაგეტი ბოლონეზე",
+   "name_en": "Spaghetti Bolognese",
+   "name_ru": "Спагетти болоньезе",
+   "description": "სპაგეტი ბოლონეზე — ერთი პორცია.",
+   "description_en": "Spaghetti Bolognese. An individual serving.",
+   "description_ru": "Спагетти болоньезе. Одна порция.",
+   "price": 23,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "სპაგეტი",
+    "საქონლის ხორცი",
+    "პომიდორი",
+    "პარმეზანი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "97f43754-ba33-41e0-a915-1be737bda8eb"
+   ],
+   "is_available": true,
+   "calories": 354,
+   "carbs": 49,
+   "protein": 17,
+   "fat": 10,
+   "prep_minutes": 23,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "პასტა და რიზოტო"
+  },
+  {
+   "id": "a86a169a-0d60-4f13-ae3a-99e1e5a6b8d5",
+   "name": "ქინძმარაული",
+   "name_en": "Kindzmarauli",
+   "name_ru": "Киндзмараули",
+   "description": "ქინძმარაული — ქართული ღვინის მენიუდან.",
+   "description_en": "Kindzmarauli. From the Georgian wine list.",
+   "description_ru": "Киндзмараули. Из карты грузинских вин.",
+   "price": 15,
+   "allergens": [
+    "სულფიტები"
+   ],
+   "ingredients": [
+    "ქინძმარაულის ღვინო"
+   ],
+   "pairing_dish_ids": [
+    "ef803c59-59c2-460f-9e9a-4f0273e06b54",
+    "3d127e8f-6da8-4454-b9e9-c2f2841a0aa2"
+   ],
+   "is_available": true,
+   "calories": 118,
+   "carbs": 4,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 3,
+   "bottle_price": 72,
+   "glass_price": 15,
+   "category": "ქართული ღვინო"
+  },
+  {
+   "id": "a918e7b1-51f8-4503-bd8b-885e577c00d8",
+   "name": "ჭაჭა საუერი",
+   "name_en": "Chacha Sour",
+   "name_ru": "Чача сауэр",
+   "description": "ჭაჭა საუერი — ბარის კლასიკა.",
+   "description_en": "Chacha Sour. From the cocktail menu.",
+   "description_ru": "Чача сауэр. Из коктейльной карты.",
+   "price": 22,
+   "allergens": [
+    "კვერცხი"
+   ],
+   "ingredients": [
+    "ჭაჭა",
+    "ლიმონის წვენი",
+    "შაქრის სიროფი",
+    "კვერცხის ცილა"
+   ],
+   "pairing_dish_ids": [],
+   "is_available": true,
+   "calories": 176,
+   "carbs": 17,
+   "protein": 2,
+   "fat": 0,
+   "prep_minutes": 9,
+   "bottle_price": 0,
+   "glass_price": 22,
+   "category": "კოქტეილები"
+  },
+  {
+   "id": "aa49c741-ad52-4303-8be4-42a964d1b526",
+   "name": "სახლის ლიმონათი ლიმონით და პიტნით",
+   "name_en": "House Lemon Mint Lemonade",
+   "name_ru": "Домашний лимонад с лимоном и мятой",
+   "description": "სახლის ლიმონათი ლიმონით და პიტნით — მიირთვით გაცივებული.",
+   "description_en": "House Lemon Mint Lemonade. Served chilled.",
+   "description_ru": "Домашний лимонад с лимоном и мятой. Подаётся охлаждённым.",
+   "price": 9,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "გაზიანი წყალი",
+    "ლიმონის წვენი",
+    "პიტნა",
+    "შაქრის სიროფი"
+   ],
+   "pairing_dish_ids": [
+    "3a866cde-4d3d-47d9-a070-20a235031625",
+    "be72e925-54c4-4b64-a200-c8197566531b"
+   ],
+   "is_available": true,
+   "calories": 85,
+   "carbs": 19,
+   "protein": 0,
+   "fat": 1,
+   "prep_minutes": 4,
+   "bottle_price": 0,
+   "glass_price": 9,
+   "category": "ცივი უალკოჰოლო სასმელები"
+  },
+  {
+   "id": "abedc6f2-0e47-4b7b-91c9-d51aba5aa94e",
+   "name": "ოცხანური საფერე",
+   "name_en": "Otskhanuri Sapere",
+   "name_ru": "Оцханури сапере",
+   "description": "ოცხანური საფერე — ქართული ღვინის მენიუდან.",
+   "description_en": "Otskhanuri Sapere. From the Georgian wine list.",
+   "description_ru": "Оцханури сапере. Из карты грузинских вин.",
+   "price": 92,
+   "allergens": [
+    "სულფიტები"
+   ],
+   "ingredients": [
+    "ოცხანური საფერეს ღვინო"
+   ],
+   "pairing_dish_ids": [
+    "ef803c59-59c2-460f-9e9a-4f0273e06b54",
+    "3d127e8f-6da8-4454-b9e9-c2f2841a0aa2"
+   ],
+   "is_available": true,
+   "calories": 590,
+   "carbs": 20,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 6,
+   "bottle_price": 92,
+   "glass_price": 0,
+   "category": "ქართული ღვინო"
+  },
+  {
+   "id": "ad3dc841-0d2c-40a7-ab2a-b5fc2c493c27",
+   "name": "ჩიხირთმა",
+   "name_en": "Chikhirtma Chicken Soup",
+   "name_ru": "Куриная чихиртма",
+   "description": "ჩიხირთმა — მიირთვით თასით.",
+   "description_en": "Chikhirtma Chicken Soup. Served by the bowl.",
+   "description_ru": "Куриная чихиртма. Подаётся в глубокой тарелке.",
+   "price": 15,
+   "allergens": [
+    "კვერცხი",
+    "გლუტენი",
+    "სულფიტები"
+   ],
+   "ingredients": [
+    "ქათმის ხორცი",
+    "ქათმის ბულიონი",
+    "კვერცხი",
+    "ხორბლის ფქვილი",
+    "ღვინის ძმარი"
+   ],
+   "pairing_dish_ids": [
+    "4551ef9a-29b2-4b40-8391-b93658b67758",
+    "a473a351-b7f6-4c6c-bf55-a9d212a60d98"
+   ],
+   "is_available": true,
+   "calories": 132,
+   "carbs": 16,
+   "protein": 8,
+   "fat": 4,
+   "prep_minutes": 16,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "სუპები"
+  },
+  {
+   "id": "aee82dd5-b553-4607-a511-da04da8dbbe6",
+   "name": "მოჰიტო",
+   "name_en": "Mojito",
+   "name_ru": "Мохито",
+   "description": "მოჰიტო — ბარის კლასიკა.",
+   "description_en": "Mojito. From the cocktail menu.",
+   "description_ru": "Мохито. Из коктейльной карты.",
+   "price": 21,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "თეთრი რომი",
+    "გაზიანი წყალი",
+    "ლაიმი",
+    "პიტნა",
+    "შაქრის სიროფი"
+   ],
+   "pairing_dish_ids": [],
+   "is_available": true,
+   "calories": 168,
+   "carbs": 17,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 6,
+   "bottle_price": 0,
+   "glass_price": 21,
+   "category": "კოქტეილები"
+  },
+  {
+   "id": "af15f69f-1667-4b83-95af-b17b3e841707",
+   "name": "შოკოლადის ნაყინი",
+   "name_en": "Chocolate Ice Cream",
+   "name_ru": "Шоколадное мороженое",
+   "description": "შოკოლადის ნაყინი — ერთი პორცია, ცივად.",
+   "description_en": "Chocolate Ice Cream. An individual serving, served cold.",
+   "description_ru": "Шоколадное мороженое. Одна порция, подаётся охлаждённой.",
+   "price": 7,
+   "allergens": [
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "რძე",
+    "ნაღები",
+    "კაკაო",
+    "შაქარი"
+   ],
+   "pairing_dish_ids": [
+    "6d2371fa-0b67-4624-93e0-c766fd474220",
+    "42f105fa-5090-40e0-858e-94d1a7272110"
+   ],
+   "is_available": true,
+   "calories": 147,
+   "carbs": 28,
+   "protein": 2,
+   "fat": 3,
+   "prep_minutes": 8,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ნაყინი და სორბეტი"
+  },
+  {
+   "id": "b040cc06-dd93-4e8b-84cf-2fa9b9c0641c",
+   "name": "ოლდ ფეშენდი",
+   "name_en": "Old Fashioned",
+   "name_ru": "Олд фэшн",
+   "description": "ოლდ ფეშენდი — ბარის კლასიკა.",
+   "description_en": "Old Fashioned. From the cocktail menu.",
+   "description_ru": "Олд фэшн. Из коктейльной карты.",
+   "price": 25,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ბურბონი",
+    "ანგოსტურა",
+    "შაქრის სიროფი"
+   ],
+   "pairing_dish_ids": [],
+   "is_available": true,
+   "calories": 168,
+   "carbs": 17,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 5,
+   "bottle_price": 0,
+   "glass_price": 25,
+   "category": "კოქტეილები"
+  },
+  {
+   "id": "b2f12935-af6f-43b6-bfe1-7b54a2e8d4af",
+   "name": "მარგარიტა კოქტეილი",
+   "name_en": "Margarita Cocktail",
+   "name_ru": "Коктейль маргарита",
+   "description": "მარგარიტა კოქტეილი — ბარის კლასიკა.",
+   "description_en": "Margarita Cocktail. From the cocktail menu.",
+   "description_ru": "Коктейль маргарита. Из коктейльной карты.",
+   "price": 23,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ტეკილა",
+    "ფორთოხლის ლიქიორი",
+    "ლაიმის წვენი",
+    "მარილი"
+   ],
+   "pairing_dish_ids": [],
+   "is_available": true,
+   "calories": 168,
+   "carbs": 17,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 11,
+   "bottle_price": 0,
+   "glass_price": 23,
+   "category": "კოქტეილები"
+  },
+  {
+   "id": "b60911a3-cfc8-492a-86da-51d1ebc2375a",
+   "name": "კარტოფილის პიურე",
+   "name_en": "Mashed Potatoes",
+   "name_ru": "Картофельное пюре",
+   "description": "კარტოფილის პიურე — დაუმატეთ ძირითად კერძს.",
+   "description_en": "Mashed Potatoes. Order alongside a main.",
+   "description_ru": "Картофельное пюре. Дополнение к основному блюду.",
+   "price": 8,
+   "allergens": [
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "კარტოფილი",
+    "რძე",
+    "კარაქი",
+    "მარილი"
+   ],
+   "pairing_dish_ids": [
+    "782a236f-df2e-4800-9751-d1d734e969db",
+    "3d127e8f-6da8-4454-b9e9-c2f2841a0aa2"
+   ],
+   "is_available": true,
+   "calories": 158,
+   "carbs": 22,
+   "protein": 4,
+   "fat": 6,
+   "prep_minutes": 8,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "გარნირები და სოუსები"
+  },
+  {
+   "id": "b66a99ed-4b99-4545-b0b0-4a0d0cc999cf",
+   "name": "ლინგვინი კრევეტებით",
+   "name_en": "Shrimp Linguine",
+   "name_ru": "Лингвини с креветками",
+   "description": "ლინგვინი კრევეტებით — ერთი პორცია.",
+   "description_en": "Shrimp Linguine. An individual serving.",
+   "description_ru": "Лингвини с креветками. Одна порция.",
+   "price": 29,
+   "allergens": [
+    "გლუტენი",
+    "კიბოსნაირები"
+   ],
+   "ingredients": [
+    "ლინგვინი",
+    "კრევეტი",
+    "პომიდორი",
+    "ნიორი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "97f43754-ba33-41e0-a915-1be737bda8eb"
+   ],
+   "is_available": true,
+   "calories": 379,
+   "carbs": 50,
+   "protein": 20,
+   "fat": 11,
+   "prep_minutes": 28,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "პასტა და რიზოტო"
+  },
+  {
+   "id": "ba3ac5f6-21d0-44eb-bfe8-0f6a24b1ac05",
+   "name": "ჩაშუშული ხბოს ხორცით",
+   "name_en": "Veal Chashushuli",
+   "name_ru": "Чашушули из телятины",
+   "description": "ჩაშუშული ხბოს ხორცით — ქართული სამზარეულოს კერძი.",
+   "description_en": "Veal Chashushuli. A main from the Georgian kitchen.",
+   "description_ru": "Чашушули из телятины. Горячее блюдо грузинской кухни.",
+   "price": 29,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ხბოს ხორცი",
+    "პომიდორი",
+    "ხახვი",
+    "ქინძი"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "7e11580b-6f02-4c67-ba5b-606918224511"
+   ],
+   "is_available": true,
+   "calories": 306,
+   "carbs": 21,
+   "protein": 24,
+   "fat": 14,
+   "prep_minutes": 31,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ქართული ძირითადი კერძები"
+  },
+  {
+   "id": "bb5483f0-9f49-42ef-bb91-3cd66ce5478a",
+   "name": "ნისუაზი ტუნით",
+   "name_en": "Tuna Niçoise",
+   "name_ru": "Нисуаз с тунцом",
+   "description": "ნისუაზი ტუნით — ახლად აწყობილი სალათი.",
+   "description_en": "Tuna Niçoise. Freshly assembled salad.",
+   "description_ru": "Нисуаз с тунцом. Свежеприготовленный салат.",
+   "price": 25,
+   "allergens": [
+    "თევზი",
+    "კვერცხი"
+   ],
+   "ingredients": [
+    "ტუნა",
+    "კარტოფილი",
+    "კვერცხი",
+    "მწვანე ლობიო"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "9516b268-6969-4f67-9827-015d64f85f63"
+   ],
+   "is_available": true,
+   "calories": 202,
+   "carbs": 11,
+   "protein": 8,
+   "fat": 14,
+   "prep_minutes": 12,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "სალათები"
+  },
+  {
+   "id": "bcffaf2c-a440-459a-af2c-760bccde638a",
+   "name": "პანაკოტა კენკრით",
+   "name_en": "Berry Panna Cotta",
+   "name_ru": "Панна-котта с ягодами",
+   "description": "პანაკოტა კენკრით — დესერტი ჭამის შემდეგ ან ყავასთან.",
+   "description_en": "Berry Panna Cotta. Dessert for after the meal or with coffee.",
+   "description_ru": "Панна-котта с ягодами. Десерт после еды или к кофе.",
+   "price": 13,
+   "allergens": [
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "ნაღები",
+    "კენკრა",
+    "ჟელატინი",
+    "შაქარი"
+   ],
+   "pairing_dish_ids": [
+    "6d2371fa-0b67-4624-93e0-c766fd474220",
+    "2e873f95-410e-4615-8a5f-7babc4ce79a2"
+   ],
+   "is_available": true,
+   "calories": 393,
+   "carbs": 46,
+   "protein": 5,
+   "fat": 21,
+   "prep_minutes": 14,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "დესერტები"
+  },
+  {
+   "id": "bd67d494-87c2-49bf-9f28-b11bf16a3767",
+   "name": "კაპუჩინო",
+   "name_en": "Cappuccino",
+   "name_ru": "Капучино",
+   "description": "კაპუჩინო — ახლად მომზადებული ცხელი სასმელი.",
+   "description_en": "Cappuccino. Freshly prepared hot drink.",
+   "description_ru": "Капучино. Свежеприготовленный горячий напиток.",
+   "price": 8,
+   "allergens": [
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "ყავა",
+    "რძე",
+    "წყალი"
+   ],
+   "pairing_dish_ids": [
+    "476da99f-c001-47af-b88d-5777af4c8207",
+    "d2196404-15de-4fb3-98f7-3e207c0fbd58"
+   ],
+   "is_available": true,
+   "calories": 104,
+   "carbs": 12,
+   "protein": 5,
+   "fat": 4,
+   "prep_minutes": 9,
+   "bottle_price": 0,
+   "glass_price": 8,
+   "category": "ყავა და ჩაი"
+  },
+  {
+   "id": "be72e925-54c4-4b64-a200-c8197566531b",
+   "name": "ცეზარი ქათმით",
+   "name_en": "Chicken Caesar Salad",
+   "name_ru": "Цезарь с курицей",
+   "description": "ცეზარი ქათმით — ახლად აწყობილი სალათი.",
+   "description_en": "Chicken Caesar Salad. Freshly assembled salad.",
+   "description_ru": "Цезарь с курицей. Свежеприготовленный салат.",
+   "price": 22,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები",
+    "კვერცხი",
+    "თევზი"
+   ],
+   "ingredients": [
+    "ქათმის ფილე",
+    "სალათის ფოთოლი",
+    "ხორბლის კრუტონები",
+    "პარმეზანი",
+    "კვერცხი",
+    "ანჩოუსი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "9516b268-6969-4f67-9827-015d64f85f63"
+   ],
+   "is_available": true,
+   "calories": 462,
+   "carbs": 26,
+   "protein": 31,
+   "fat": 26,
+   "prep_minutes": 14,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "სალათები"
+  },
+  {
+   "id": "be824cfa-ea4f-45f4-a670-b01bfa137c16",
+   "name": "მუქი სტაუტი (330 მლ)",
+   "name_en": "Dark Stout (330 ml)",
+   "name_ru": "Тёмный стаут (330 мл)",
+   "description": "მუქი სტაუტი (330 მლ) — ბარის მენიუდან.",
+   "description_en": "Dark Stout (330 ml). From the bar menu.",
+   "description_ru": "Тёмный стаут (330 мл). Из барной карты.",
+   "price": 14,
+   "allergens": [
+    "გლუტენი"
+   ],
+   "ingredients": [
+    "მუქი სტაუტი"
+   ],
+   "pairing_dish_ids": [
+    "62ed863a-9de1-4a05-84df-43bfddf96970",
+    "ff936c7e-cbd5-4585-93d2-86c2dadac39f"
+   ],
+   "is_available": false,
+   "calories": 140,
+   "carbs": 11,
+   "protein": 1,
+   "fat": 0,
+   "prep_minutes": 7,
+   "bottle_price": 14,
+   "glass_price": 0,
+   "category": "ლუდი და ძლიერი სასმელები"
+  },
+  {
+   "id": "bfaa81f9-54a8-4c3a-ad42-a5e149a5419f",
+   "name": "ფალაფელის თეფში",
+   "name_en": "Falafel Plate",
+   "name_ru": "Тарелка фалафеля",
+   "description": "ფალაფელის თეფში — მცენარეული ძირითადი კერძი.",
+   "description_en": "Falafel Plate. Plant-based main.",
+   "description_ru": "Тарелка фалафеля. Растительное горячее блюдо.",
+   "price": 19,
+   "allergens": [
+    "სეზამი"
+   ],
+   "ingredients": [
+    "მუხუდო",
+    "ტაჰინი",
+    "კიტრი",
+    "პომიდორი"
+   ],
+   "pairing_dish_ids": [
+    "7e11580b-6f02-4c67-ba5b-606918224511",
+    "aa49c741-ad52-4303-8be4-42a964d1b526"
+   ],
+   "is_available": true,
+   "calories": 435,
+   "carbs": 51,
+   "protein": 15,
+   "fat": 19,
+   "prep_minutes": 24,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ვეგანური ძირითადი კერძები"
+  },
+  {
+   "id": "c27241d8-363d-44ad-985f-05e03ce43df4",
+   "name": "თეთრი პიცა ლორით და სოკოთი",
+   "name_en": "White Pizza with Ham and Mushrooms",
+   "name_ru": "Белая пицца с ветчиной и грибами",
+   "description": "თეთრი პიცა ლორით და სოკოთი — ცხელ ღუმელში გამომცხვარი, გასაზიარებლად.",
+   "description_en": "White Pizza with Ham and Mushrooms. Oven-baked and made for sharing.",
+   "description_ru": "Белая пицца с ветчиной и грибами. Из печи, для общего стола.",
+   "price": 25,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "ხორბლის ცომი",
+    "ლორი",
+    "ქამა სოკო",
+    "მოცარელა",
+    "ნაღები"
+   ],
+   "pairing_dish_ids": [
+    "090d84ea-3394-42f8-a526-1cbddc0b2574",
+    "97f43754-ba33-41e0-a915-1be737bda8eb"
+   ],
+   "is_available": true,
+   "calories": 530,
+   "carbs": 64,
+   "protein": 28,
+   "fat": 18,
+   "prep_minutes": 21,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "პიცა"
+  },
+  {
+   "id": "c495b483-9e6f-46e0-94ec-7dbb57adb88b",
+   "name": "ატმისა და რეჰანის სორბეტი",
+   "name_en": "Peach and Basil Sorbet",
+   "name_ru": "Сорбет из персика и базилика",
+   "description": "ატმისა და რეჰანის სორბეტი — ერთი პორცია, ცივად.",
+   "description_en": "Peach and Basil Sorbet. An individual serving, served cold.",
+   "description_ru": "Сорбет из персика и базилика. Одна порция, подаётся охлаждённой.",
+   "price": 8.5,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ატამი",
+    "წყალი",
+    "რეჰანი",
+    "შაქარი"
+   ],
+   "pairing_dish_ids": [
+    "6d2371fa-0b67-4624-93e0-c766fd474220",
+    "42f105fa-5090-40e0-858e-94d1a7272110"
+   ],
+   "is_available": true,
+   "calories": 116,
+   "carbs": 29,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 8,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ნაყინი და სორბეტი"
+  },
+  {
+   "id": "c5323b7d-d99a-4ce1-b5fc-3b84b726911b",
+   "name": "ტარხუნა",
+   "name_en": "Tarkhuna Lemonade",
+   "name_ru": "Тархун",
+   "description": "გაზირებული ტარხუნას ლიმონათი — ნათელი და არომატული. სახლის ულკოჰოლო სასმელი.",
+   "description_en": "Sparkling tarragon soda, bright and herbal. The house non-alcoholic pour.",
+   "description_ru": "Газированный тархун — яркий и травянистый.",
+   "price": 5.5,
+   "allergens": [],
+   "ingredients": [],
+   "pairing_dish_ids": [],
+   "is_available": true,
+   "calories": null,
+   "carbs": null,
+   "protein": null,
+   "fat": null,
+   "prep_minutes": null,
+   "bottle_price": null,
+   "glass_price": null,
+   "category": "სასმელები"
+  },
+  {
+   "id": "c7e2439c-7437-4b43-938d-aa33050f1a6c",
+   "name": "ცივი ატმის ჩაი",
+   "name_en": "Peach Iced Tea",
+   "name_ru": "Холодный персиковый чай",
+   "description": "ცივი ატმის ჩაი — მიირთვით გაცივებული.",
+   "description_en": "Peach Iced Tea. Served chilled.",
+   "description_ru": "Холодный персиковый чай. Подаётся охлаждённым.",
+   "price": 8,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ცივი ჩაი",
+    "ატმის პიურე",
+    "ლიმონი"
+   ],
+   "pairing_dish_ids": [
+    "3a866cde-4d3d-47d9-a070-20a235031625",
+    "be72e925-54c4-4b64-a200-c8197566531b"
+   ],
+   "is_available": true,
+   "calories": 85,
+   "carbs": 19,
+   "protein": 0,
+   "fat": 1,
+   "prep_minutes": 1,
+   "bottle_price": 0,
+   "glass_price": 8,
+   "category": "ცივი უალკოჰოლო სასმელები"
+  },
+  {
+   "id": "c83adf30-ddee-4a07-ba0a-f5076d490db4",
+   "name": "ნაღების ნაყინი მარწყვით",
+   "name_en": "Strawberry Ice Cream",
+   "name_ru": "Клубничное мороженое",
+   "description": "ნაღების ნაყინი მარწყვით — ერთი პორცია, ცივად.",
+   "description_en": "Strawberry Ice Cream. An individual serving, served cold.",
+   "description_ru": "Клубничное мороженое. Одна порция, подаётся охлаждённой.",
+   "price": 7.5,
+   "allergens": [
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "ნაღები",
+    "რძე",
+    "მარწყვი",
+    "შაქარი"
+   ],
+   "pairing_dish_ids": [
+    "6d2371fa-0b67-4624-93e0-c766fd474220",
+    "42f105fa-5090-40e0-858e-94d1a7272110"
+   ],
+   "is_available": true,
+   "calories": 159,
+   "carbs": 23,
+   "protein": 1,
+   "fat": 7,
+   "prep_minutes": 6,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ნაყინი და სორბეტი"
+  },
+  {
+   "id": "c971fce6-7b07-4e68-8c01-e2746c6ac25d",
+   "name": "თევზი და ფრი",
+   "name_en": "Fish and Chips",
+   "name_ru": "Рыба с картофелем фри",
+   "description": "თევზი და ფრი — თევზისა და ზღვის პროდუქტების მენიუდან.",
+   "description_en": "Fish and Chips. From the fish and seafood menu.",
+   "description_ru": "Рыба с картофелем фри. Из раздела рыбы и морепродуктов.",
+   "price": 24,
+   "allergens": [
+    "თევზი",
+    "გლუტენი",
+    "კვერცხი"
+   ],
+   "ingredients": [
+    "თევზის ფილე",
+    "კარტოფილი",
+    "ხორბლის ფქვილი",
+    "კვერცხი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "c9caee91-6ea7-4bfc-8806-3f6e1eafb928"
+   ],
+   "is_available": true,
+   "calories": 264,
+   "carbs": 6,
+   "protein": 33,
+   "fat": 12,
+   "prep_minutes": 32,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "თევზი და ზღვის პროდუქტები"
+  },
+  {
+   "id": "c9caee91-6ea7-4bfc-8806-3f6e1eafb928",
+   "name": "ორთქლზე მომზადებული ბრინჯი",
+   "name_en": "Steamed Rice",
+   "name_ru": "Рис на пару",
+   "description": "ორთქლზე მომზადებული ბრინჯი — დაუმატეთ ძირითად კერძს.",
+   "description_en": "Steamed Rice. Order alongside a main.",
+   "description_ru": "Рис на пару. Дополнение к основному блюду.",
+   "price": 7,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ბრინჯი",
+    "წყალი",
+    "მარილი"
+   ],
+   "pairing_dish_ids": [
+    "782a236f-df2e-4800-9751-d1d734e969db",
+    "3d127e8f-6da8-4454-b9e9-c2f2841a0aa2"
+   ],
+   "is_available": true,
+   "calories": 199,
+   "carbs": 29,
+   "protein": 5,
+   "fat": 7,
+   "prep_minutes": 13,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "გარნირები და სოუსები"
+  },
+  {
+   "id": "ca74f4ce-40f2-42e6-9703-498883889c19",
+   "name": "საფერავი",
+   "name_en": "Saperavi Red Wine",
+   "name_ru": "Саперави",
+   "description": "მშრალი ქართული საფერავი — მუქი ალუბალი, სანელებლები და მსუბუქი კვამლი. კახეთი.",
+   "description_en": "A generous glass of dry Georgian saperavi — dark cherry, spice, and a little smoke. Grown in Kakheti.",
+   "description_ru": "Сухой грузинский саперави — тёмная вишня, специи и лёгкий дымок.",
+   "price": 11,
+   "allergens": [
+    "sulfites"
+   ],
+   "ingredients": [],
+   "pairing_dish_ids": [],
+   "is_available": true,
+   "calories": null,
+   "carbs": null,
+   "protein": null,
+   "fat": null,
+   "prep_minutes": null,
+   "bottle_price": null,
+   "glass_price": null,
+   "category": "სასმელები"
+  },
+  {
+   "id": "ca76c28e-ed1a-443d-9588-f34180f828f0",
+   "name": "ღორის ნეკნები ბარბექიუთი",
+   "name_en": "BBQ Pork Ribs",
+   "name_ru": "Свиные рёбра барбекю",
+   "description": "ღორის ნეკნები ბარბექიუთი — გრილისა და ხორცის მენიუდან.",
+   "description_en": "BBQ Pork Ribs. From the grill and meat menu.",
+   "description_ru": "Свиные рёбра барбекю. Из раздела мясных блюд и гриля.",
+   "price": 36,
+   "allergens": [
+    "მდოგვი"
+   ],
+   "ingredients": [
+    "ღორის ნეკნები",
+    "ბარბექიუს სოუსი",
+    "მდოგვი"
+   ],
+   "pairing_dish_ids": [
+    "e0771e4d-a26f-4a9c-8a06-2b7d9dbd2583",
+    "42c3b833-901c-4c13-8240-7549ec45048e"
+   ],
+   "is_available": true,
+   "calories": 353,
+   "carbs": 7,
+   "protein": 34,
+   "fat": 21,
+   "prep_minutes": 28,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "გრილი და ხორცი"
+  },
+  {
+   "id": "ca78c448-77da-46af-a06a-85090275bf1c",
+   "name": "ფისტის ნაყინი",
+   "name_en": "Pistachio Ice Cream",
+   "name_ru": "Фисташковое мороженое",
+   "description": "ფისტის ნაყინი — ერთი პორცია, ცივად.",
+   "description_en": "Pistachio Ice Cream. An individual serving, served cold.",
+   "description_ru": "Фисташковое мороженое. Одна порция, подаётся охлаждённой.",
+   "price": 9,
+   "allergens": [
+    "რძის პროდუქტები",
+    "თხილეული"
+   ],
+   "ingredients": [
+    "რძე",
+    "ნაღები",
+    "ფისტა",
+    "შაქარი"
+   ],
+   "pairing_dish_ids": [
+    "6d2371fa-0b67-4624-93e0-c766fd474220",
+    "42f105fa-5090-40e0-858e-94d1a7272110"
+   ],
+   "is_available": false,
+   "calories": 144,
+   "carbs": 24,
+   "protein": 3,
+   "fat": 4,
+   "prep_minutes": 5,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ნაყინი და სორბეტი"
+  },
+  {
+   "id": "cbf5412a-3515-4fee-881d-990d94c686a5",
+   "name": "კარტოფილი სოფლის სტილში",
+   "name_en": "Country-Style Potatoes",
+   "name_ru": "Картофель по-деревенски",
+   "description": "კარტოფილი სოფლის სტილში — დაუმატეთ ძირითად კერძს.",
+   "description_en": "Country-Style Potatoes. Order alongside a main.",
+   "description_ru": "Картофель по-деревенски. Дополнение к основному блюду.",
+   "price": 9,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "კარტოფილი",
+    "ზეთი",
+    "როზმარინი"
+   ],
+   "pairing_dish_ids": [
+    "782a236f-df2e-4800-9751-d1d734e969db",
+    "3d127e8f-6da8-4454-b9e9-c2f2841a0aa2"
+   ],
+   "is_available": true,
+   "calories": 161,
+   "carbs": 26,
+   "protein": 3,
+   "fat": 5,
+   "prep_minutes": 11,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "გარნირები და სოუსები"
+  },
+  {
+   "id": "cddc7c0a-e28b-4caa-8500-7e2e0658b90d",
+   "name": "ფრანგული ტოსტი კენკრით",
+   "name_en": "French Toast with Berries",
+   "name_ru": "Французские тосты с ягодами",
+   "description": "ფრანგული ტოსტი კენკრით — საუზმის მენიუდან.",
+   "description_en": "French Toast with Berries. From the breakfast menu.",
+   "description_ru": "Французские тосты с ягодами. Из меню завтраков.",
+   "price": 18,
+   "allergens": [
+    "გლუტენი",
+    "კვერცხი",
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "ხორბლის პური",
+    "კვერცხი",
+    "რძე",
+    "კენკრა",
+    "შაქარი"
+   ],
+   "pairing_dish_ids": [
+    "bd67d494-87c2-49bf-9f28-b11bf16a3767",
+    "9516b268-6969-4f67-9827-015d64f85f63"
+   ],
+   "is_available": true,
+   "calories": 291,
+   "carbs": 31,
+   "protein": 17,
+   "fat": 11,
+   "prep_minutes": 18,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "საუზმე და ბრანჩი"
+  },
+  {
+   "id": "ce8e4dc2-c038-4fb3-9aa2-c2070aae2530",
+   "name": "მუხუდოს ჩაშუშული",
+   "name_en": "Chickpea Stew",
+   "name_ru": "Тушёный нут",
+   "description": "მუხუდოს ჩაშუშული — მცენარეული ძირითადი კერძი.",
+   "description_en": "Chickpea Stew. Plant-based main.",
+   "description_ru": "Тушёный нут. Растительное горячее блюдо.",
+   "price": 17,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "მუხუდო",
+    "პომიდორი",
+    "ხახვი",
+    "სუნელები"
+   ],
+   "pairing_dish_ids": [
+    "7e11580b-6f02-4c67-ba5b-606918224511",
+    "aa49c741-ad52-4303-8be4-42a964d1b526"
+   ],
+   "is_available": true,
+   "calories": 259,
+   "carbs": 36,
+   "protein": 13,
+   "fat": 7,
+   "prep_minutes": 22,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ვეგანური ძირითადი კერძები"
+  },
+  {
+   "id": "cf4ce099-e783-435e-b92d-33666031d132",
+   "name": "ფეტუჩინი სოკოთი",
+   "name_en": "Mushroom Fettuccine",
+   "name_ru": "Феттучини с грибами",
+   "description": "ფეტუჩინი სოკოთი — ერთი პორცია.",
+   "description_en": "Mushroom Fettuccine. An individual serving.",
+   "description_ru": "Феттучини с грибами. Одна порция.",
+   "price": 23,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები",
+    "კვერცხი"
+   ],
+   "ingredients": [
+    "ფეტუჩინი",
+    "ქამა სოკო",
+    "ნაღები",
+    "პარმეზანი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "97f43754-ba33-41e0-a915-1be737bda8eb"
+   ],
+   "is_available": true,
+   "calories": 433,
+   "carbs": 59,
+   "protein": 20,
+   "fat": 13,
+   "prep_minutes": 27,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "პასტა და რიზოტო"
+  },
+  {
+   "id": "d2196404-15de-4fb3-98f7-3e207c0fbd58",
+   "name": "ლიმონის ტარტი",
+   "name_en": "Lemon Tart",
+   "name_ru": "Лимонный тарт",
+   "description": "ლიმონის ტარტი — დესერტი ჭამის შემდეგ ან ყავასთან.",
+   "description_en": "Lemon Tart. Dessert for after the meal or with coffee.",
+   "description_ru": "Лимонный тарт. Десерт после еды или к кофе.",
+   "price": 14.5,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები",
+    "კვერცხი"
+   ],
+   "ingredients": [
+    "ლიმონი",
+    "ხორბლის ფქვილი",
+    "კარაქი",
+    "კვერცხი",
+    "შაქარი"
+   ],
+   "pairing_dish_ids": [
+    "6d2371fa-0b67-4624-93e0-c766fd474220",
+    "2e873f95-410e-4615-8a5f-7babc4ce79a2"
+   ],
+   "is_available": true,
+   "calories": 378,
+   "carbs": 47,
+   "protein": 7,
+   "fat": 18,
+   "prep_minutes": 15,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "დესერტები"
+  },
+  {
+   "id": "d28b7630-3108-482d-8795-82b3ef08fd75",
+   "name": "ვანილის ნაყინი",
+   "name_en": "Vanilla Ice Cream",
+   "name_ru": "Ванильное мороженое",
+   "description": "ვანილის ნაყინი — ერთი პორცია, ცივად.",
+   "description_en": "Vanilla Ice Cream. An individual serving, served cold.",
+   "description_ru": "Ванильное мороженое. Одна порция, подаётся охлаждённой.",
+   "price": 7,
+   "allergens": [
+    "რძის პროდუქტები",
+    "კვერცხი"
+   ],
+   "ingredients": [
+    "რძე",
+    "ნაღები",
+    "კვერცხი",
+    "ვანილი",
+    "შაქარი"
+   ],
+   "pairing_dish_ids": [
+    "6d2371fa-0b67-4624-93e0-c766fd474220",
+    "42f105fa-5090-40e0-858e-94d1a7272110"
+   ],
+   "is_available": true,
+   "calories": 106,
+   "carbs": 21,
+   "protein": 1,
+   "fat": 2,
+   "prep_minutes": 6,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ნაყინი და სორბეტი"
+  },
+  {
+   "id": "d3cd682f-2bff-4f9c-a225-cafbf5a38b6b",
+   "name": "კრევეტები გრილზე",
+   "name_en": "Grilled Shrimp",
+   "name_ru": "Креветки на гриле",
+   "description": "კრევეტები გრილზე — თევზისა და ზღვის პროდუქტების მენიუდან.",
+   "description_en": "Grilled Shrimp. From the fish and seafood menu.",
+   "description_ru": "Креветки на гриле. Из раздела рыбы и морепродуктов.",
+   "price": 35,
+   "allergens": [
+    "კიბოსნაირები"
+   ],
+   "ingredients": [
+    "კრევეტი",
+    "ლიმონი",
+    "ნიორი",
+    "ზეითუნის ზეთი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "c9caee91-6ea7-4bfc-8806-3f6e1eafb928"
+   ],
+   "is_available": true,
+   "calories": 333,
+   "carbs": 14,
+   "protein": 31,
+   "fat": 17,
+   "prep_minutes": 30,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "თევზი და ზღვის პროდუქტები"
+  },
+  {
+   "id": "d66de929-30da-46c9-9afe-7cd2e656eb8c",
+   "name": "იოგურტის ნაყინი მოცვით",
+   "name_en": "Blueberry Frozen Yogurt",
+   "name_ru": "Замороженный йогурт с черникой",
+   "description": "იოგურტის ნაყინი მოცვით — ერთი პორცია, ცივად.",
+   "description_en": "Blueberry Frozen Yogurt. An individual serving, served cold.",
+   "description_ru": "Замороженный йогурт с черникой. Одна порция, подаётся охлаждённой.",
+   "price": 8.5,
+   "allergens": [
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "იოგურტი",
+    "მოცვი",
+    "შაქარი"
+   ],
+   "pairing_dish_ids": [
+    "6d2371fa-0b67-4624-93e0-c766fd474220",
+    "42f105fa-5090-40e0-858e-94d1a7272110"
+   ],
+   "is_available": true,
+   "calories": 182,
+   "carbs": 27,
+   "protein": 5,
+   "fat": 6,
+   "prep_minutes": 7,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ნაყინი და სორბეტი"
+  },
+  {
+   "id": "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+   "name": "წინანდალი",
+   "name_en": "Tsinandali",
+   "name_ru": "Цинандали",
+   "description": "წინანდალი — ქართული ღვინის მენიუდან.",
+   "description_en": "Tsinandali. From the Georgian wine list.",
+   "description_ru": "Цинандали. Из карты грузинских вин.",
+   "price": 11.5,
+   "allergens": [
+    "სულფიტები"
+   ],
+   "ingredients": [
+    "წინანდლის ღვინო"
+   ],
+   "pairing_dish_ids": [
+    "ef803c59-59c2-460f-9e9a-4f0273e06b54",
+    "3d127e8f-6da8-4454-b9e9-c2f2841a0aa2"
+   ],
+   "is_available": true,
+   "calories": 118,
+   "carbs": 4,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 5,
+   "bottle_price": 52,
+   "glass_price": 11.5,
+   "category": "ქართული ღვინო"
+  },
+  {
+   "id": "dbe4f89a-410b-4a48-ac97-bf6c603809a9",
+   "name": "ინდური ფერმკრთალი ელი (330 მლ)",
+   "name_en": "India Pale Ale (330 ml)",
+   "name_ru": "Индийский пейл-эль (330 мл)",
+   "description": "ინდური ფერმკრთალი ელი (330 მლ) — ბარის მენიუდან.",
+   "description_en": "India Pale Ale (330 ml). From the bar menu.",
+   "description_ru": "Индийский пейл-эль (330 мл). Из барной карты.",
+   "price": 14,
+   "allergens": [
+    "გლუტენი"
+   ],
+   "ingredients": [
+    "ინდური ფერმკრთალი ელი"
+   ],
+   "pairing_dish_ids": [
+    "62ed863a-9de1-4a05-84df-43bfddf96970",
+    "ff936c7e-cbd5-4585-93d2-86c2dadac39f"
+   ],
+   "is_available": true,
+   "calories": 140,
+   "carbs": 11,
+   "protein": 1,
+   "fat": 0,
+   "prep_minutes": 2,
+   "bottle_price": 14,
+   "glass_price": 0,
+   "category": "ლუდი და ძლიერი სასმელები"
+  },
+  {
+   "id": "dbe8d72e-c21c-417d-9b33-918be43a5d55",
+   "name": "რიზოტო ტყის სოკოთი",
+   "name_en": "Wild Mushroom Risotto",
+   "name_ru": "Ризотто с лесными грибами",
+   "description": "რიზოტო ტყის სოკოთი — ერთი პორცია.",
+   "description_en": "Wild Mushroom Risotto. An individual serving.",
+   "description_ru": "Ризотто с лесными грибами. Одна порция.",
+   "price": 25,
+   "allergens": [
+    "რძის პროდუქტები",
+    "სულფიტები"
+   ],
+   "ingredients": [
+    "ბრინჯი",
+    "ტყის სოკო",
+    "თეთრი ღვინო",
+    "პარმეზანი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "97f43754-ba33-41e0-a915-1be737bda8eb"
+   ],
+   "is_available": true,
+   "calories": 448,
+   "carbs": 58,
+   "protein": 18,
+   "fat": 16,
+   "prep_minutes": 26,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "პასტა და რიზოტო"
+  },
+  {
+   "id": "dce69a2e-ba79-4cf8-b3f6-dc9ffa2c8c39",
+   "name": "უალკოჰოლო ლუდი (330 მლ)",
+   "name_en": "Alcohol-Free Beer (330 ml)",
+   "name_ru": "Безалкогольное пиво (330 мл)",
+   "description": "უალკოჰოლო ლუდი (330 მლ) — ბარის მენიუდან.",
+   "description_en": "Alcohol-Free Beer (330 ml). From the bar menu.",
+   "description_ru": "Безалкогольное пиво (330 мл). Из барной карты.",
+   "price": 9,
+   "allergens": [
+    "გლუტენი"
+   ],
+   "ingredients": [
+    "უალკოჰოლო ლუდი"
+   ],
+   "pairing_dish_ids": [
+    "62ed863a-9de1-4a05-84df-43bfddf96970",
+    "ff936c7e-cbd5-4585-93d2-86c2dadac39f"
+   ],
+   "is_available": true,
+   "calories": 48,
+   "carbs": 11,
+   "protein": 1,
+   "fat": 0,
+   "prep_minutes": 4,
+   "bottle_price": 9,
+   "glass_price": 0,
+   "category": "ლუდი და ძლიერი სასმელები"
+  },
+  {
+   "id": "deb0d8ff-bc38-4a22-af36-79f9cb73cfce",
+   "name": "პიცა შემწვარი ბოსტნეულით",
+   "name_en": "Roasted Vegetable Pizza",
+   "name_ru": "Пицца с запечёнными овощами",
+   "description": "პიცა შემწვარი ბოსტნეულით — ცხელ ღუმელში გამომცხვარი, გასაზიარებლად.",
+   "description_en": "Roasted Vegetable Pizza. Oven-baked and made for sharing.",
+   "description_ru": "Пицца с запечёнными овощами. Из печи, для общего стола.",
+   "price": 21,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "ხორბლის ცომი",
+    "ბადრიჯანი",
+    "წიწაკა",
+    "პომიდორი",
+    "მოცარელა"
+   ],
+   "pairing_dish_ids": [
+    "090d84ea-3394-42f8-a526-1cbddc0b2574",
+    "97f43754-ba33-41e0-a915-1be737bda8eb"
+   ],
+   "is_available": true,
+   "calories": 517,
+   "carbs": 58,
+   "protein": 24,
+   "fat": 21,
+   "prep_minutes": 19,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "პიცა"
+  },
+  {
+   "id": "deb2f81d-6263-45ba-b67e-987512711d66",
+   "name": "ქალაქური ხინკალი (5 ც.)",
+   "name_en": "Kalakuri Khinkali (5 pcs)",
+   "name_ru": "Хинкали калакури (5 шт.)",
+   "description": "ქალაქური ხინკალი (5 ც.) — ადგილზე მომზადებული ცომეული.",
+   "description_en": "Kalakuri Khinkali (5 pcs). Prepared in-house.",
+   "description_ru": "Хинкали калакури (5 шт.). Приготовлено на месте.",
+   "price": 13.75,
+   "allergens": [
+    "გლუტენი"
+   ],
+   "ingredients": [
+    "ხორბლის ცომი",
+    "საქონლის ხორცი",
+    "ღორის ხორცი",
+    "ხახვი",
+    "ქინძი"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "feab73e0-1bf8-49af-9bc6-1a700cf2fe7c"
+   ],
+   "is_available": true,
+   "calories": 409,
+   "carbs": 52,
+   "protein": 21,
+   "fat": 13,
+   "prep_minutes": 22,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ცომეული და ხინკალი"
+  },
+  {
+   "id": "e0771e4d-a26f-4a9c-8a06-2b7d9dbd2583",
+   "name": "ქვევრის რქაწითელი",
+   "name_en": "Qvevri Rkatsiteli",
+   "name_ru": "Ркацители из квеври",
+   "description": "მშრალი ქარვისფერი ღვინო, 150 მლ ჭიქა ან 750 მლ ბოთლი.",
+   "description_en": "Dry amber wine, 150 ml glass or 750 ml bottle.",
+   "description_ru": "Янтарное сухое вино, бокал 150 мл или бутылка 750 мл.",
+   "price": 14,
+   "allergens": [
+    "სულფიტები"
+   ],
+   "ingredients": [
+    "რქაწითელის ღვინო"
+   ],
+   "pairing_dish_ids": [
+    "ef803c59-59c2-460f-9e9a-4f0273e06b54",
+    "3d127e8f-6da8-4454-b9e9-c2f2841a0aa2"
+   ],
+   "is_available": true,
+   "calories": 118,
+   "carbs": 4,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 2,
+   "bottle_price": 65,
+   "glass_price": 14,
+   "category": "ქართული ღვინო"
+  },
+  {
+   "id": "e2a4d13e-f6ac-4cb8-b48b-abd7d1b1207e",
+   "name": "ცოლიკოური",
+   "name_en": "Tsolikouri",
+   "name_ru": "Цоликоури",
+   "description": "ცოლიკოური — ქართული ღვინის მენიუდან.",
+   "description_en": "Tsolikouri. From the Georgian wine list.",
+   "description_ru": "Цоликоури. Из карты грузинских вин.",
+   "price": 12,
+   "allergens": [
+    "სულფიტები"
+   ],
+   "ingredients": [
+    "ცოლიკოურის ღვინო"
+   ],
+   "pairing_dish_ids": [
+    "ef803c59-59c2-460f-9e9a-4f0273e06b54",
+    "3d127e8f-6da8-4454-b9e9-c2f2841a0aa2"
+   ],
+   "is_available": true,
+   "calories": 118,
+   "carbs": 4,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 4,
+   "bottle_price": 55,
+   "glass_price": 12,
+   "category": "ქართული ღვინო"
+  },
+  {
+   "id": "e32fba14-1b7f-444b-ab05-72112cb2ce25",
+   "name": "მანგოსა და ბანანის სმუზი",
+   "name_en": "Mango and Banana Smoothie",
+   "name_ru": "Смузи из манго и банана",
+   "description": "მანგოსა და ბანანის სმუზი — მიირთვით გაცივებული.",
+   "description_en": "Mango and Banana Smoothie. Served chilled.",
+   "description_ru": "Смузи из манго и банана. Подаётся охлаждённым.",
+   "price": 12,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "მანგო",
+    "ბანანი",
+    "ვაშლის წვენი"
+   ],
+   "pairing_dish_ids": [
+    "3a866cde-4d3d-47d9-a070-20a235031625",
+    "be72e925-54c4-4b64-a200-c8197566531b"
+   ],
+   "is_available": true,
+   "calories": 85,
+   "carbs": 19,
+   "protein": 0,
+   "fat": 1,
+   "prep_minutes": 5,
+   "bottle_price": 0,
+   "glass_price": 12,
+   "category": "ცივი უალკოჰოლო სასმელები"
+  },
+  {
+   "id": "e3d881a3-c937-4e76-b0b9-b264fc82e271",
+   "name": "ბორში არაჟნით",
+   "name_en": "Borscht with Sour Cream",
+   "name_ru": "Борщ со сметаной",
+   "description": "ბორში არაჟნით — მიირთვით თასით.",
+   "description_en": "Borscht with Sour Cream. Served by the bowl.",
+   "description_ru": "Борщ со сметаной. Подаётся в глубокой тарелке.",
+   "price": 15,
+   "allergens": [
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "ჭარხალი",
+    "კომბოსტო",
+    "ბოსტნეულის ბულიონი",
+    "არაჟანი"
+   ],
+   "pairing_dish_ids": [
+    "4551ef9a-29b2-4b40-8391-b93658b67758",
+    "a473a351-b7f6-4c6c-bf55-a9d212a60d98"
+   ],
+   "is_available": true,
+   "calories": 198,
+   "carbs": 24,
+   "protein": 12,
+   "fat": 6,
+   "prep_minutes": 18,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "სუპები"
+  },
+  {
+   "id": "e6708000-b741-438c-b437-8ce8427a9395",
+   "name": "სოკო კეცზე სულგუნით",
+   "name_en": "Clay-Pan Mushrooms with Sulguni",
+   "name_ru": "Грибы с сулугуни на кеци",
+   "description": "სოკო კეცზე სულგუნით — მიირთვით ცხლად.",
+   "description_en": "Clay-Pan Mushrooms with Sulguni. Served hot.",
+   "description_ru": "Грибы с сулугуни на кеци. Подаётся горячим.",
+   "price": 19,
+   "allergens": [
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "ქამა სოკო",
+    "სულგუნი",
+    "კარაქი"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "cbf5412a-3515-4fee-881d-990d94c686a5"
+   ],
+   "is_available": true,
+   "calories": 206,
+   "carbs": 16,
+   "protein": 13,
+   "fat": 10,
+   "prep_minutes": 14,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ცხელი წინაკერძები"
+  },
+  {
+   "id": "e8cec49e-34d7-4329-9867-17be3aabb011",
+   "name": "საფერავი",
+   "name_en": "Saperavi",
+   "name_ru": "Саперави",
+   "description": "მშრალი წითელი ღვინო, 150 მლ ჭიქა ან 750 მლ ბოთლი.",
+   "description_en": "Dry red wine, 150 ml glass or 750 ml bottle.",
+   "description_ru": "Красное сухое вино, бокал 150 мл или бутылка 750 мл.",
+   "price": 13,
+   "allergens": [
+    "სულფიტები"
+   ],
+   "ingredients": [
+    "საფერავის ღვინო"
+   ],
+   "pairing_dish_ids": [
+    "ef803c59-59c2-460f-9e9a-4f0273e06b54",
+    "3d127e8f-6da8-4454-b9e9-c2f2841a0aa2"
+   ],
+   "is_available": true,
+   "calories": 118,
+   "carbs": 4,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 4,
+   "bottle_price": 60,
+   "glass_price": 13,
+   "category": "ქართული ღვინო"
+  },
+  {
+   "id": "ea901bd4-4aad-4e48-8da8-c979a513e507",
+   "name": "კალმარი გრილზე",
+   "name_en": "Grilled Calamari",
+   "name_ru": "Кальмар на гриле",
+   "description": "კალმარი გრილზე — თევზისა და ზღვის პროდუქტების მენიუდან.",
+   "description_en": "Grilled Calamari. From the fish and seafood menu.",
+   "description_ru": "Кальмар на гриле. Из раздела рыбы и морепродуктов.",
+   "price": 32,
+   "allergens": [
+    "მოლუსკები"
+   ],
+   "ingredients": [
+    "კალმარი",
+    "ლიმონი",
+    "ნიორი",
+    "ზეითუნის ზეთი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "c9caee91-6ea7-4bfc-8806-3f6e1eafb928"
+   ],
+   "is_available": true,
+   "calories": 305,
+   "carbs": 13,
+   "protein": 34,
+   "fat": 13,
+   "prep_minutes": 29,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "თევზი და ზღვის პროდუქტები"
+  },
+  {
+   "id": "ec1a6daf-bf34-45f7-b228-0efd0b2cd403",
+   "name": "ცხელი შოკოლადი",
+   "name_en": "Hot Chocolate",
+   "name_ru": "Горячий шоколад",
+   "description": "ცხელი შოკოლადი — ახლად მომზადებული ცხელი სასმელი.",
+   "description_en": "Hot Chocolate. Freshly prepared hot drink.",
+   "description_ru": "Горячий шоколад. Свежеприготовленный горячий напиток.",
+   "price": 9,
+   "allergens": [
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "რძე",
+    "შოკოლადი",
+    "კაკაო"
+   ],
+   "pairing_dish_ids": [
+    "476da99f-c001-47af-b88d-5777af4c8207",
+    "d2196404-15de-4fb3-98f7-3e207c0fbd58"
+   ],
+   "is_available": true,
+   "calories": 104,
+   "carbs": 12,
+   "protein": 5,
+   "fat": 4,
+   "prep_minutes": 8,
+   "bottle_price": 0,
+   "glass_price": 9,
+   "category": "ყავა და ჩაი"
+  },
+  {
+   "id": "ec8cd68f-a0fa-4928-94a5-e9a6b625533c",
+   "name": "სპაგეტი კარბონარა",
+   "name_en": "Spaghetti Carbonara",
+   "name_ru": "Спагетти карбонара",
+   "description": "სპაგეტი კარბონარა — ერთი პორცია.",
+   "description_en": "Spaghetti Carbonara. An individual serving.",
+   "description_ru": "Спагетти карбонара. Одна порция.",
+   "price": 24,
+   "allergens": [
+    "გლუტენი",
+    "კვერცხი",
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "სპაგეტი",
+    "გუანჩალე",
+    "კვერცხი",
+    "პეკორინო"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "97f43754-ba33-41e0-a915-1be737bda8eb"
+   ],
+   "is_available": true,
+   "calories": 395,
+   "carbs": 56,
+   "protein": 18,
+   "fat": 11,
+   "prep_minutes": 25,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "პასტა და რიზოტო"
+  },
+  {
+   "id": "eca0de83-baae-4124-89fa-1b6001282c58",
+   "name": "ცხვრის ქაბაბი",
+   "name_en": "Lamb Kebab",
+   "name_ru": "Люля-кебаб из баранины",
+   "description": "ცხვრის ქაბაბი — გრილისა და ხორცის მენიუდან.",
+   "description_en": "Lamb Kebab. From the grill and meat menu.",
+   "description_ru": "Люля-кебаб из баранины. Из раздела мясных блюд и гриля.",
+   "price": 26,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ცხვრის ხორცი",
+    "ხახვი",
+    "ქინძი",
+    "სუნელები"
+   ],
+   "pairing_dish_ids": [
+    "e0771e4d-a26f-4a9c-8a06-2b7d9dbd2583",
+    "42c3b833-901c-4c13-8240-7549ec45048e"
+   ],
+   "is_available": true,
+   "calories": 338,
+   "carbs": 8,
+   "protein": 36,
+   "fat": 18,
+   "prep_minutes": 27,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "გრილი და ხორცი"
+  },
+  {
+   "id": "ed3b66f9-c648-4b02-b81c-9c7b5d5e004a",
+   "name": "რავიოლი ისპანახით და რიკოტათი",
+   "name_en": "Spinach and Ricotta Ravioli",
+   "name_ru": "Равиоли со шпинатом и рикоттой",
+   "description": "რავიოლი ისპანახით და რიკოტათი — ერთი პორცია.",
+   "description_en": "Spinach and Ricotta Ravioli. An individual serving.",
+   "description_ru": "Равиоли со шпинатом и рикоттой. Одна порция.",
+   "price": 24,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები",
+    "კვერცხი"
+   ],
+   "ingredients": [
+    "ხორბლის ცომი",
+    "რიკოტა",
+    "ისპანახი",
+    "კვერცხი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "97f43754-ba33-41e0-a915-1be737bda8eb"
+   ],
+   "is_available": true,
+   "calories": 407,
+   "carbs": 51,
+   "protein": 17,
+   "fat": 15,
+   "prep_minutes": 23,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "პასტა და რიზოტო"
+  },
+  {
+   "id": "eebcaef9-1ab1-4921-aaa5-b87c08a4598c",
+   "name": "ჭვიშტარი",
+   "name_en": "Chvishtari",
+   "name_ru": "Чвиштари",
+   "description": "ჭვიშტარი — ადგილზე მომზადებული ცომეული.",
+   "description_en": "Chvishtari. Prepared in-house.",
+   "description_ru": "Чвиштари. Приготовлено на месте.",
+   "price": 10,
+   "allergens": [
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "სიმინდის ფქვილი",
+    "სულგუნი",
+    "წყალი"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "feab73e0-1bf8-49af-9bc6-1a700cf2fe7c"
+   ],
+   "is_available": true,
+   "calories": 434,
+   "carbs": 49,
+   "protein": 19,
+   "fat": 18,
+   "prep_minutes": 24,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ცომეული და ხინკალი"
+  },
+  {
+   "id": "eededd0e-d9db-4e9e-8541-5ce7acd29eed",
+   "name": "შქმერული",
+   "name_en": "Shkmeruli Garlic Chicken",
+   "name_ru": "Курица шкмерули",
+   "description": "შქმერული — ქართული სამზარეულოს კერძი.",
+   "description_en": "Shkmeruli Garlic Chicken. A main from the Georgian kitchen.",
+   "description_ru": "Курица шкмерули. Горячее блюдо грузинской кухни.",
+   "price": 29,
+   "allergens": [
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "ქათმის ხორცი",
+    "ნაღები",
+    "ნიორი",
+    "კარაქი"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "7e11580b-6f02-4c67-ba5b-606918224511"
+   ],
+   "is_available": true,
+   "calories": 359,
+   "carbs": 23,
+   "protein": 24,
+   "fat": 19,
+   "prep_minutes": 32,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ქართული ძირითადი კერძები"
+  },
+  {
+   "id": "ef803c59-59c2-460f-9e9a-4f0273e06b54",
+   "name": "აჭარული ხაჭაპური",
+   "name_en": "Adjarian Khachapuri",
+   "name_ru": "Хачапури по-аджарски",
+   "description": "ნავის ფორმის ხაჭაპური ყველით, კვერცხითა და კარაქით.",
+   "description_en": "Boat-shaped cheese bread with an egg and butter.",
+   "description_ru": "Лодочка с сыром, яйцом и сливочным маслом.",
+   "price": 22,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები",
+    "კვერცხი"
+   ],
+   "ingredients": [
+    "ხორბლის ცომი",
+    "იმერული ყველი",
+    "კვერცხი",
+    "კარაქი"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "feab73e0-1bf8-49af-9bc6-1a700cf2fe7c"
+   ],
+   "is_available": true,
+   "calories": 670,
+   "carbs": 72,
+   "protein": 28,
+   "fat": 30,
+   "prep_minutes": 24,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ცომეული და ხინკალი"
+  },
+  {
+   "id": "f1a6fe93-d6f1-4f4a-b69f-05638336443b",
+   "name": "ჟოლოს სორბეტი",
+   "name_en": "Raspberry Sorbet",
+   "name_ru": "Малиновый сорбет",
+   "description": "ჟოლოს სორბეტი — ერთი პორცია, ცივად.",
+   "description_en": "Raspberry Sorbet. An individual serving, served cold.",
+   "description_ru": "Малиновый сорбет. Одна порция, подаётся охлаждённой.",
+   "price": 8,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ჟოლო",
+    "წყალი",
+    "შაქარი"
+   ],
+   "pairing_dish_ids": [
+    "6d2371fa-0b67-4624-93e0-c766fd474220",
+    "42f105fa-5090-40e0-858e-94d1a7272110"
+   ],
+   "is_available": true,
+   "calories": 104,
+   "carbs": 26,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 4,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ნაყინი და სორბეტი"
+  },
+  {
+   "id": "f267ed5e-7303-46a7-9f92-6bdbec04c4ad",
+   "name": "ოსპის სუპი ლიმონით",
+   "name_en": "Lentil Soup with Lemon",
+   "name_ru": "Чечевичный суп с лимоном",
+   "description": "ოსპის სუპი ლიმონით — მიირთვით თასით.",
+   "description_en": "Lentil Soup with Lemon. Served by the bowl.",
+   "description_ru": "Чечевичный суп с лимоном. Подаётся в глубокой тарелке.",
+   "price": 12,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ოსპი",
+    "ბოსტნეულის ბულიონი",
+    "სტაფილო",
+    "ლიმონი"
+   ],
+   "pairing_dish_ids": [
+    "4551ef9a-29b2-4b40-8391-b93658b67758",
+    "a473a351-b7f6-4c6c-bf55-a9d212a60d98"
+   ],
+   "is_available": true,
+   "calories": 208,
+   "carbs": 22,
+   "protein": 12,
+   "fat": 8,
+   "prep_minutes": 17,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "სუპები"
+  },
+  {
+   "id": "f2f445df-60b0-4e6d-bca8-9fe8ced3674a",
+   "name": "მწვანე ჩაი ჟასმინით",
+   "name_en": "Jasmine Green Tea",
+   "name_ru": "Жасминовый зелёный чай",
+   "description": "მწვანე ჩაი ჟასმინით — ახლად მომზადებული ცხელი სასმელი.",
+   "description_en": "Jasmine Green Tea. Freshly prepared hot drink.",
+   "description_ru": "Жасминовый зелёный чай. Свежеприготовленный горячий напиток.",
+   "price": 7,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "მწვანე ჩაი",
+    "ჟასმინი",
+    "წყალი"
+   ],
+   "pairing_dish_ids": [
+    "476da99f-c001-47af-b88d-5777af4c8207",
+    "d2196404-15de-4fb3-98f7-3e207c0fbd58"
+   ],
+   "is_available": true,
+   "calories": 0,
+   "carbs": 0,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 10,
+   "bottle_price": 0,
+   "glass_price": 7,
+   "category": "ყავა და ჩაი"
+  },
+  {
+   "id": "f3247377-9a23-475f-980b-3a7f927bc16b",
+   "name": "სოკოს ხინკალი (5 ც.)",
+   "name_en": "Mushroom Khinkali (5 pcs)",
+   "name_ru": "Хинкали с грибами (5 шт.)",
+   "description": "სოკოს ხინკალი (5 ც.) — ადგილზე მომზადებული ცომეული.",
+   "description_en": "Mushroom Khinkali (5 pcs). Prepared in-house.",
+   "description_ru": "Хинкали с грибами (5 шт.). Приготовлено на месте.",
+   "price": 12.5,
+   "allergens": [
+    "გლუტენი"
+   ],
+   "ingredients": [
+    "ხორბლის ცომი",
+    "ქამა სოკო",
+    "ხახვი",
+    "ქინძი"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "feab73e0-1bf8-49af-9bc6-1a700cf2fe7c"
+   ],
+   "is_available": true,
+   "calories": 406,
+   "carbs": 48,
+   "protein": 22,
+   "fat": 14,
+   "prep_minutes": 29,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ცომეული და ხინკალი"
+  },
+  {
+   "id": "f32a3108-4aeb-43db-ab75-79c05c4b0055",
+   "name": "მარგარიტა",
+   "name_en": "Margherita Pizza",
+   "name_ru": "Пицца маргарита",
+   "description": "პომიდვრით, მოცარელათი და ბაზილიკით.",
+   "description_en": "With tomato, mozzarella and basil.",
+   "description_ru": "С томатами, моцареллой и базиликом.",
+   "price": 19,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "ხორბლის ცომი",
+    "პომიდორი",
+    "მოცარელა",
+    "ბაზილიკი"
+   ],
+   "pairing_dish_ids": [
+    "090d84ea-3394-42f8-a526-1cbddc0b2574",
+    "97f43754-ba33-41e0-a915-1be737bda8eb"
+   ],
+   "is_available": true,
+   "calories": 464,
+   "carbs": 56,
+   "protein": 24,
+   "fat": 16,
+   "prep_minutes": 19,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "პიცა"
+  },
+  {
+   "id": "f685eb04-30b5-4786-b8ec-226705154c1c",
+   "name": "ორაგულის სტეიკი ლიმონით",
+   "name_en": "Salmon Steak with Lemon",
+   "name_ru": "Стейк из лосося с лимоном",
+   "description": "ორაგულის სტეიკი ლიმონით — თევზისა და ზღვის პროდუქტების მენიუდან.",
+   "description_en": "Salmon Steak with Lemon. From the fish and seafood menu.",
+   "description_ru": "Стейк из лосося с лимоном. Из раздела рыбы и морепродуктов.",
+   "price": 38,
+   "allergens": [
+    "თევზი"
+   ],
+   "ingredients": [
+    "ორაგული",
+    "ლიმონი",
+    "ზეითუნის ზეთი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "c9caee91-6ea7-4bfc-8806-3f6e1eafb928"
+   ],
+   "is_available": true,
+   "calories": 280,
+   "carbs": 12,
+   "protein": 31,
+   "fat": 12,
+   "prep_minutes": 29,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "თევზი და ზღვის პროდუქტები"
+  },
+  {
+   "id": "f70377b0-a537-4604-bb07-5707fb25a029",
+   "name": "აჯაფსანდალი",
+   "name_en": "Ajapsandali",
+   "name_ru": "Аджапсандали",
+   "description": "აჯაფსანდალი — ქართული სამზარეულოს კერძი.",
+   "description_en": "Ajapsandali. A main from the Georgian kitchen.",
+   "description_ru": "Аджапсандали. Горячее блюдо грузинской кухни.",
+   "price": 16,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ბადრიჯანი",
+    "წიწაკა",
+    "პომიდორი",
+    "კარტოფილი",
+    "ბაზილიკი"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "7e11580b-6f02-4c67-ba5b-606918224511"
+   ],
+   "is_available": true,
+   "calories": 341,
+   "carbs": 20,
+   "protein": 27,
+   "fat": 17,
+   "prep_minutes": 30,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ქართული ძირითადი კერძები"
+  },
+  {
+   "id": "f7d1da8d-2899-41ea-99ed-8031b64f4bbf",
+   "name": "ჩურჩხელის ასორტი",
+   "name_en": "Churchkhela Selection",
+   "name_ru": "Ассорти чурчхелы",
+   "description": "ჩურჩხელის ასორტი — დესერტი ჭამის შემდეგ ან ყავასთან.",
+   "description_en": "Churchkhela Selection. Dessert for after the meal or with coffee.",
+   "description_ru": "Ассорти чурчхелы. Десерт после еды или к кофе.",
+   "price": 14,
+   "allergens": [
+    "თხილეული",
+    "გლუტენი"
+   ],
+   "ingredients": [
+    "ყურძნის წვენი",
+    "ნიგოზი",
+    "თხილი",
+    "ხორბლის ფქვილი"
+   ],
+   "pairing_dish_ids": [
+    "6d2371fa-0b67-4624-93e0-c766fd474220",
+    "2e873f95-410e-4615-8a5f-7babc4ce79a2"
+   ],
+   "is_available": true,
+   "calories": 324,
+   "carbs": 38,
+   "protein": 7,
+   "fat": 16,
+   "prep_minutes": 16,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "დესერტები"
+  },
+  {
+   "id": "f7ef4a9d-0063-4b03-b30f-72bd4fd4581e",
+   "name": "კიტრი-პომიდვრის სალათი ნიგვზით",
+   "name_en": "Cucumber and Tomato Salad with Walnuts",
+   "name_ru": "Салат из огурцов и томатов с орехами",
+   "description": "კიტრი-პომიდვრის სალათი ნიგვზით — ახლად აწყობილი სალათი.",
+   "description_en": "Cucumber and Tomato Salad with Walnuts. Freshly assembled salad.",
+   "description_ru": "Салат из огурцов и томатов с орехами. Свежеприготовленный салат.",
+   "price": 14,
+   "allergens": [
+    "თხილეული"
+   ],
+   "ingredients": [
+    "კიტრი",
+    "პომიდორი",
+    "ნიგოზი",
+    "წითელი ხახვი"
+   ],
+   "pairing_dish_ids": [
+    "dbd0dcf6-2b3d-4f2c-be57-94235cb8f421",
+    "9516b268-6969-4f67-9827-015d64f85f63"
+   ],
+   "is_available": true,
+   "calories": 149,
+   "carbs": 9,
+   "protein": 8,
+   "fat": 9,
+   "prep_minutes": 12,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "სალათები"
+  },
+  {
+   "id": "f90ceb22-f486-4f60-82a3-68233f2bd099",
+   "name": "ბლინები თაფლით",
+   "name_en": "Pancakes with Honey",
+   "name_ru": "Панкейки с мёдом",
+   "description": "ბლინები თაფლით — საუზმის მენიუდან.",
+   "description_en": "Pancakes with Honey. From the breakfast menu.",
+   "description_ru": "Панкейки с мёдом. Из меню завтраков.",
+   "price": 14,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები",
+    "კვერცხი"
+   ],
+   "ingredients": [
+    "ხორბლის ფქვილი",
+    "რძე",
+    "კვერცხი",
+    "თაფლი"
+   ],
+   "pairing_dish_ids": [
+    "bd67d494-87c2-49bf-9f28-b11bf16a3767",
+    "9516b268-6969-4f67-9827-015d64f85f63"
+   ],
+   "is_available": true,
+   "calories": 243,
+   "carbs": 30,
+   "protein": 15,
+   "fat": 7,
+   "prep_minutes": 15,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "საუზმე და ბრანჩი"
+  },
+  {
+   "id": "fa90fff1-637c-4985-8e56-2fdcab199215",
+   "name": "ბადრიჯნის მუსაკა ოსპით",
+   "name_en": "Eggplant and Lentil Moussaka",
+   "name_ru": "Мусака с баклажанами и чечевицей",
+   "description": "ბადრიჯნის მუსაკა ოსპით — მცენარეული ძირითადი კერძი.",
+   "description_en": "Eggplant and Lentil Moussaka. Plant-based main.",
+   "description_ru": "Мусака с баклажанами и чечевицей. Растительное горячее блюдо.",
+   "price": 20,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ბადრიჯანი",
+    "ოსპი",
+    "პომიდორი",
+    "კარტოფილი"
+   ],
+   "pairing_dish_ids": [
+    "7e11580b-6f02-4c67-ba5b-606918224511",
+    "aa49c741-ad52-4303-8be4-42a964d1b526"
+   ],
+   "is_available": true,
+   "calories": 307,
+   "carbs": 37,
+   "protein": 15,
+   "fat": 11,
+   "prep_minutes": 25,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ვეგანური ძირითადი კერძები"
+  },
+  {
+   "id": "fb879afb-fd56-41f1-bc98-455d7a8967dd",
+   "name": "იმერული ხაჭაპური",
+   "name_en": "Imeretian Khachapuri",
+   "name_ru": "Хачапури по-имеретински",
+   "description": "იმერული ხაჭაპური — ადგილზე მომზადებული ცომეული.",
+   "description_en": "Imeretian Khachapuri. Prepared in-house.",
+   "description_ru": "Хачапури по-имеретински. Приготовлено на месте.",
+   "price": 20,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები"
+   ],
+   "ingredients": [
+    "ხორბლის ცომი",
+    "იმერული ყველი",
+    "კარაქი"
+   ],
+   "pairing_dish_ids": [
+    "ca74f4ce-40f2-42e6-9703-498883889c19",
+    "feab73e0-1bf8-49af-9bc6-1a700cf2fe7c"
+   ],
+   "is_available": true,
+   "calories": 422,
+   "carbs": 54,
+   "protein": 20,
+   "fat": 14,
+   "prep_minutes": 26,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ცომეული და ხინკალი"
+  },
+  {
+   "id": "fc2c6991-baf0-4c69-996a-8473673fa796",
+   "name": "შოკოლადის ფონდანი",
+   "name_en": "Chocolate Fondant",
+   "name_ru": "Шоколадный фондан",
+   "description": "შოკოლადის ფონდანი — დესერტი ჭამის შემდეგ ან ყავასთან.",
+   "description_en": "Chocolate Fondant. Dessert for after the meal or with coffee.",
+   "description_ru": "Шоколадный фондан. Десерт после еды или к кофе.",
+   "price": 17,
+   "allergens": [
+    "გლუტენი",
+    "რძის პროდუქტები",
+    "კვერცხი"
+   ],
+   "ingredients": [
+    "შოკოლადი",
+    "კარაქი",
+    "კვერცხი",
+    "ხორბლის ფქვილი"
+   ],
+   "pairing_dish_ids": [
+    "6d2371fa-0b67-4624-93e0-c766fd474220",
+    "2e873f95-410e-4615-8a5f-7babc4ce79a2"
+   ],
+   "is_available": true,
+   "calories": 337,
+   "carbs": 40,
+   "protein": 6,
+   "fat": 17,
+   "prep_minutes": 10,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "დესერტები"
+  },
+  {
+   "id": "fcd0b53b-56f0-43ef-9bff-b4cce2efc831",
+   "name": "ორმაგი ესპრესო",
+   "name_en": "Double Espresso",
+   "name_ru": "Двойной эспрессо",
+   "description": "ორმაგი ესპრესო — ახლად მომზადებული ცხელი სასმელი.",
+   "description_en": "Double Espresso. Freshly prepared hot drink.",
+   "description_ru": "Двойной эспрессо. Свежеприготовленный горячий напиток.",
+   "price": 6,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ყავა",
+    "წყალი"
+   ],
+   "pairing_dish_ids": [
+    "476da99f-c001-47af-b88d-5777af4c8207",
+    "d2196404-15de-4fb3-98f7-3e207c0fbd58"
+   ],
+   "is_available": true,
+   "calories": 0,
+   "carbs": 0,
+   "protein": 0,
+   "fat": 0,
+   "prep_minutes": 7,
+   "bottle_price": 0,
+   "glass_price": 6,
+   "category": "ყავა და ჩაი"
+  },
+  {
+   "id": "fcf64f0f-cb68-426d-81ab-6b7465ffba1a",
+   "name": "ქინოას ბოული შავი ლობიოთი",
+   "name_en": "Quinoa and Black Bean Bowl",
+   "name_ru": "Боул с киноа и чёрной фасолью",
+   "description": "ქინოას ბოული შავი ლობიოთი — მცენარეული ძირითადი კერძი.",
+   "description_en": "Quinoa and Black Bean Bowl. Plant-based main.",
+   "description_ru": "Боул с киноа и чёрной фасолью. Растительное горячее блюдо.",
+   "price": 21,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "ქინოა",
+    "შავი ლობიო",
+    "ავოკადო",
+    "სიმინდი"
+   ],
+   "pairing_dish_ids": [
+    "7e11580b-6f02-4c67-ba5b-606918224511",
+    "aa49c741-ad52-4303-8be4-42a964d1b526"
+   ],
+   "is_available": true,
+   "calories": 325,
+   "carbs": 40,
+   "protein": 12,
+   "fat": 13,
+   "prep_minutes": 27,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "ვეგანური ძირითადი კერძები"
+  },
+  {
+   "id": "feab73e0-1bf8-49af-9bc6-1a700cf2fe7c",
+   "name": "მსხლის ლიმონათი",
+   "name_en": "Pear Lemonade",
+   "name_ru": "Грушевый лимонад",
+   "description": "მსხლის ლიმონათი — მიირთვით გაცივებული.",
+   "description_en": "Pear Lemonade. Served chilled.",
+   "description_ru": "Грушевый лимонад. Подаётся охлаждённым.",
+   "price": 6,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "გაზიანი წყალი",
+    "მსხლის სიროფი"
+   ],
+   "pairing_dish_ids": [
+    "3a866cde-4d3d-47d9-a070-20a235031625",
+    "be72e925-54c4-4b64-a200-c8197566531b"
+   ],
+   "is_available": true,
+   "calories": 85,
+   "carbs": 19,
+   "protein": 0,
+   "fat": 1,
+   "prep_minutes": 7,
+   "bottle_price": 0,
+   "glass_price": 6,
+   "category": "ცივი უალკოჰოლო სასმელები"
+  },
+  {
+   "id": "ff936c7e-cbd5-4585-93d2-86c2dadac39f",
+   "name": "კარტოფილი ფრი",
+   "name_en": "French Fries",
+   "name_ru": "Картофель фри",
+   "description": "კარტოფილი ფრი — დაუმატეთ ძირითად კერძს.",
+   "description_en": "French Fries. Order alongside a main.",
+   "description_ru": "Картофель фри. Дополнение к основному блюду.",
+   "price": 8.5,
+   "allergens": [
+    "არ არის მითითებული"
+   ],
+   "ingredients": [
+    "კარტოფილი",
+    "ზეთი",
+    "მარილი"
+   ],
+   "pairing_dish_ids": [
+    "782a236f-df2e-4800-9751-d1d734e969db",
+    "3d127e8f-6da8-4454-b9e9-c2f2841a0aa2"
+   ],
+   "is_available": true,
+   "calories": 338,
+   "carbs": 48,
+   "protein": 5,
+   "fat": 14,
+   "prep_minutes": 9,
+   "bottle_price": 0,
+   "glass_price": 0,
+   "category": "გარნირები და სოუსები"
+  }
+ ]
+}

@@ -38,19 +38,23 @@ export async function loadIngredientUse(
   to: Date,
 ): Promise<IngredientUseRow[]> {
   const supabase = createSupabaseAdminClient();
-  const movements = await pageRows((fromIndex, toIndex) =>
-    supabase
-      .from("inventory_movements")
-      .select("ingredient_id, quantity, created_at")
-      .eq("restaurant_id", restaurantId)
-      .gte("created_at", from.toISOString())
-      .lte("created_at", to.toISOString())
-      .range(fromIndex, toIndex),
-  );
+  const [movements, sold] = await Promise.all([
+    pageRows((fromIndex, toIndex) =>
+      supabase
+        .from("inventory_movements")
+        .select("ingredient_id, quantity, created_at")
+        .eq("restaurant_id", restaurantId)
+        .gte("created_at", from.toISOString())
+        .lte("created_at", to.toISOString())
+        .order("id")
+        .range(fromIndex, toIndex),
+    ),
+    loadSoldRows(supabase, restaurantId, from, to),
+  ]);
 
   if (movements.error) {
     if (isMissingRecipeSchema(movements.error)) {
-      return loadIngredientUseFromSold(supabase, restaurantId, from, to);
+      return loadIngredientUseFromSold(supabase, restaurantId, sold);
     }
     throw new Error(movements.error.message);
   }
@@ -64,27 +68,35 @@ export async function loadIngredientUse(
   }
 
   if (!totals.size) {
-    return loadIngredientUseFromSold(supabase, restaurantId, from, to);
+    return loadIngredientUseFromSold(supabase, restaurantId, sold);
   }
 
   return attachIngredientNames(supabase, restaurantId, totals);
 }
 
-async function loadIngredientUseFromSold(
+function loadSoldRows(
   supabase: SupabaseClient,
   restaurantId: string,
   from: Date,
   to: Date,
-): Promise<IngredientUseRow[]> {
-  const sold = await pageRows((fromIndex, toIndex) =>
+) {
+  return pageRows((fromIndex, toIndex) =>
     supabase
       .from("sold_dishes")
       .select("dish_id, quantity, sold_at")
       .eq("restaurant_id", restaurantId)
       .gte("sold_at", from.toISOString())
       .lte("sold_at", to.toISOString())
+      .order("id")
       .range(fromIndex, toIndex),
   );
+}
+
+async function loadIngredientUseFromSold(
+  supabase: SupabaseClient,
+  restaurantId: string,
+  sold: Awaited<ReturnType<typeof loadSoldRows>>,
+): Promise<IngredientUseRow[]> {
   if (sold.error) {
     if (isMissingRecipeSchema(sold.error)) return [];
     throw new Error(sold.error.message);

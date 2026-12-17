@@ -1,6 +1,8 @@
 import {
+  computeDailySales,
   computeSalesSummary,
   type MenuDishRef,
+  type SalesDayPoint,
   type SalesSummary,
 } from "@/lib/analytics-summary";
 import { comparisonRange, resolveAnalyticsWindow } from "@/lib/analytics-range";
@@ -34,7 +36,11 @@ import {
   loadOffMenuRequests,
   type DemandPeaksReport,
 } from "@/lib/guest-demand";
-import { computeHourlyAcknowledgedOrders } from "@/lib/overview-ops";
+import {
+  computeCategoryRevenueSplit,
+  computeHourlyAcknowledgedOrders,
+  type CategoryShare,
+} from "@/lib/overview-ops";
 import {
   loadIngredientUse,
   type IngredientUseRow,
@@ -42,6 +48,7 @@ import {
 import { isMissingCallTypeColumn } from "@/lib/waiter-calls-query";
 
 const PAGE_SIZE = 1000;
+const PARALLEL_PAGES = 8;
 
 const INTENT_COLUMNS =
   "dish_id, dish_name, event_type, quantity, unit_price, created_at, session_id, category_id, duration_ms, table_id";
@@ -73,14 +80,25 @@ async function fetchAllRows(
   ) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>,
 ): Promise<{ data: Record<string, unknown>[]; error: { message: string } | null }> {
   const rows: Record<string, unknown>[] = [];
-  for (let offset = 0; ; offset += PAGE_SIZE) {
-    const { data, error } = await loadPage(offset, offset + PAGE_SIZE - 1);
-    if (error) return { data: rows, error };
-    const chunk = (data ?? []) as Record<string, unknown>[];
-    rows.push(...chunk);
-    if (chunk.length < PAGE_SIZE) break;
+  const first = await loadPage(0, PAGE_SIZE - 1);
+  if (first.error) return { data: rows, error: first.error };
+  rows.push(...((first.data ?? []) as Record<string, unknown>[]));
+  if (rows.length < PAGE_SIZE) return { data: rows, error: null };
+
+  for (let offset = PAGE_SIZE; ; offset += PAGE_SIZE * PARALLEL_PAGES) {
+    const batch = await Promise.all(
+      Array.from({ length: PARALLEL_PAGES }, (_, index) => {
+        const start = offset + index * PAGE_SIZE;
+        return loadPage(start, start + PAGE_SIZE - 1);
+      }),
+    );
+    for (const { data, error } of batch) {
+      if (error) return { data: rows, error };
+      const chunk = (data ?? []) as Record<string, unknown>[];
+      rows.push(...chunk);
+      if (chunk.length < PAGE_SIZE) return { data: rows, error: null };
+    }
   }
-  return { data: rows, error: null };
 }
 
 function mapWaiterCall(row: Record<string, unknown>): WaiterCallMetric {
@@ -116,8 +134,7 @@ async function pageWaiterCalls(
     let query = supabase
       .from("waiter_calls")
       .select(select)
-      .eq("restaurant_id", restaurantId)
-      .range(start, end);
+      .eq("restaurant_id", restaurantId);
     if (options.from && options.column) {
       query = query.gte(options.column, options.from);
     }
@@ -127,7 +144,7 @@ async function pageWaiterCalls(
     if (options.status) {
       query = query.eq("status", options.status);
     }
-    return query;
+    return query.order("id").range(start, end);
   };
 
   const first = await fetchAllRows((start, end) =>
@@ -212,7 +229,9 @@ async function pageIntentEvents(
         .from("guest_intent_events")
         .select(INTENT_COLUMNS)
         .eq("restaurant_id", restaurantId),
-    ).range(start, end),
+    )
+      .order("id")
+      .range(start, end),
   );
   if (!full.error) return { ...full, columnsReady: true };
 
@@ -226,7 +245,9 @@ async function pageIntentEvents(
         .from("guest_intent_events")
         .select(INTENT_COLUMNS_BASE)
         .eq("restaurant_id", restaurantId),
-    ).range(start, end),
+    )
+      .order("id")
+      .range(start, end),
   );
   if (!base.error) return { ...base, columnsReady: false };
   if (isMissingIntentTable(base.error)) {
@@ -553,10 +574,13 @@ async function loadMenuDishCatalog(restaurantId: string): Promise<{
   categories: MenuReadingCategory[];
 }> {
   const supabase = createSupabaseAdminClient();
-  const categoriesResult = await supabase
-    .from("categories")
-    .select("id, name")
-    .eq("restaurant_id", restaurantId);
+  const [categoriesResult, restaurantDishes] = await Promise.all([
+    supabase.from("categories").select("id, name").eq("restaurant_id", restaurantId),
+    supabase
+      .from("dishes")
+      .select("id, name, category_id, price")
+      .eq("restaurant_id", restaurantId),
+  ]);
   if (categoriesResult.error) throw new Error(categoriesResult.error.message);
   const categories: MenuReadingCategory[] = (categoriesResult.data ?? [])
     .map((row) => {
@@ -576,7 +600,13 @@ async function loadMenuDishCatalog(restaurantId: string): Promise<{
     return query;
   };
 
-  let { data, error } = await loadDishes("id, name, category_id, price", true);
+  const categoryIdSet = new Set(categoryIds);
+  let data: unknown[] | null = restaurantDishes.error
+    ? null
+    : (restaurantDishes.data ?? []).filter((row) =>
+        categoryIdSet.has(String((row as { category_id?: string }).category_id ?? "")),
+      );
+  let error: { message: string } | null = restaurantDishes.error;
   if (error) {
     const retry = await loadDishes("id, name, category_id, price", false);
     data = retry.data;
@@ -627,6 +657,8 @@ export async function loadSalesSummary(
   window: string;
   windowFromYmd: string;
   windowToYmd: string;
+  trend: SalesDayPoint[];
+  categorySplit: CategoryShare[];
   menuReading: MenuReadingReport;
   ingredientUse: IngredientUseRow[];
   demandPeaks: DemandPeaksReport;
@@ -714,11 +746,30 @@ export async function loadSalesSummary(
     }),
   };
 
+  const categoryNameById = new Map(
+    catalog.categories.map((category) => [category.id, category.name]),
+  );
+  const categorySplit = computeCategoryRevenueSplit(
+    calls,
+    catalog.dishes.map((dish) => ({
+      id: dish.id,
+      name: dish.name,
+      price: dish.price,
+      margin_score: 0,
+      is_available: true,
+      category: categoryNameById.get(dish.category_id) ?? "",
+    })),
+    window.from,
+    window.to,
+  );
+
   return {
     ...summary,
     window: window.preset,
     windowFromYmd: window.fromYmd,
     windowToYmd: window.toYmd,
+    trend: computeDailySales(calls, window.from, window.to),
+    categorySplit,
     menuReading,
     ingredientUse,
     demandPeaks,

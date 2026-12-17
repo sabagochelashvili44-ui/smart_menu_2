@@ -12,6 +12,7 @@ import {
   archiveAcknowledgedWaiterCalls,
   isMissingArchivedAtColumn,
 } from "@/lib/waiter-calls-query";
+import { serverErrorResponse } from "@/lib/http-error";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -99,7 +100,7 @@ export async function PATCH(
       .select("id, status, ready_at")
       .maybeSingle();
     if (marked.error) {
-      return NextResponse.json({ error: marked.error.message }, { status: 500 });
+      return serverErrorResponse("waiter-calls:mark", marked.error, "Could not update the call.");
     }
     if (!marked.data) {
       const existingReady = await supabase
@@ -226,12 +227,12 @@ export async function PATCH(
       });
     }
     if (order.error) {
-      return NextResponse.json({ error: order.error.message }, { status: 500 });
+      return serverErrorResponse("waiter-calls:order", order.error, "Could not update the call.");
     }
   }
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return serverErrorResponse("waiter-calls:update", error, "Could not update the call.");
   }
 
   return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -270,14 +271,14 @@ export async function DELETE(
       if (isMissingArchivedAtColumn(archived.error)) {
         return NextResponse.json({ ok: true, archived: false });
       }
-      return NextResponse.json({ error: archived.error.message }, { status: 500 });
+      return serverErrorResponse("waiter-calls:archive", archived.error, "Could not update the call.");
     }
     await closeCartsForWaiterCalls(supabase, restaurantId, [id]);
     return NextResponse.json({ ok: true, archived: true });
   }
 
   if (existing.error && !existing.data) {
-    return NextResponse.json({ error: existing.error.message }, { status: 500 });
+    return serverErrorResponse("waiter-calls:read", existing.error, "Could not update the call.");
   }
 
   const { error } = await supabase
@@ -287,7 +288,7 @@ export async function DELETE(
     .eq("restaurant_id", restaurantId);
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return serverErrorResponse("waiter-calls:update", error, "Could not update the call.");
   }
 
   if (String(existing.data?.call_type ?? "call_waiter") === "call_waiter") {

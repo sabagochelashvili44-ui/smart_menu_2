@@ -112,7 +112,9 @@ export async function POST(request: Request) {
   }
 
   if (error) {
-    return NextResponse.json({ ok: true, skipped: true });
+    // Report the failure so the client keeps the events and retries.
+    console.error("[intent] insert failed", error.message);
+    return NextResponse.json({ ok: false }, { status: 503 });
   }
 
   return NextResponse.json({ ok: true, inserted: rows.length });

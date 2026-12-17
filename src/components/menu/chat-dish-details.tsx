@@ -12,12 +12,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { ChatSuggestDish } from "@/lib/chat-suggestions";
+import { resolveMenuServing } from "@/lib/menu-lane";
 import { useBodyScrollLock } from "@/lib/use-body-scroll-lock";
 import {
   allergenLabel,
   categoryLabel,
-  dishDescription,
-  dishLabel,
+  dishDescriptionFromFields,
+  dishNameFromFields,
   formatGel,
   ingredientLabel,
   type MenuLocale,
@@ -47,11 +48,9 @@ export function ChatDishDetailsDialog({
 
   if (!dish) return null;
 
-  const title = dishLabel(dish.name, locale);
+  const title = dishNameFromFields(dish, locale);
   const description =
-    dishDescription(dish.name, dish.description, locale) ||
-    dish.description?.trim() ||
-    "";
+    dishDescriptionFromFields(dish, locale) || dish.description?.trim() || "";
   const category = dish.category?.trim()
     ? categoryLabel(dish.category, locale)
     : "";
@@ -62,10 +61,12 @@ export function ChatDishDetailsDialog({
     allergenLabel(item, locale),
   );
   const safeFee = Math.max(0, Math.min(100, Number(serviceFeePercent) || 0));
+  const serving = resolveMenuServing(dish);
+  const price = serving?.price ?? 0;
   const totalWithFee =
     safeFee > 0
-      ? Math.round(dish.price * (1 + safeFee / 100) * 100) / 100
-      : dish.price;
+      ? Math.round(price * (1 + safeFee / 100) * 100) / 100
+      : price;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -79,9 +80,9 @@ export function ChatDishDetailsDialog({
             {category ? <span>{category}</span> : null}
             {category ? <span aria-hidden>·</span> : null}
             <span className="text-brand-price font-semibold tabular-nums">
-              {formatGel(dish.price)}
+              {serving?.pour === "glass" ? copy.priceGlass : serving?.pour === "bottle" ? copy.priceBottle : ""} {serving ? formatGel(price) : "—"}
             </span>
-            {safeFee > 0 ? (
+            {serving && safeFee > 0 ? (
               <span className="text-muted-foreground text-xs tabular-nums">
                 ({copy.serviceFee(safeFee)}: {formatGel(totalWithFee)})
               </span>
@@ -146,7 +147,7 @@ export function ChatDishDetailsDialog({
           labels={copy}
         />
 
-        {canAdd ? (
+        {canAdd && serving ? (
           <DialogFooter className="sm:justify-stretch">
             <Button
               type="button"

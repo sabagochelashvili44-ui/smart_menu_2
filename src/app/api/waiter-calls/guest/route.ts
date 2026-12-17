@@ -1,4 +1,4 @@
-import { assertGuestTable } from "@/lib/public-api-guard";
+import { assertGuestTable, rateLimitPublicApi } from "@/lib/public-api-guard";
 import { createSupabaseAdminClient } from "@/lib/supabaseAdmin";
 import { sanitizeWaiterCallItems } from "@/lib/waiter-call-items";
 import {
@@ -12,6 +12,7 @@ import {
   isGuestProgressCall,
   parseWaiterCallType,
 } from "@/lib/waiter-call-types";
+import { serverErrorResponse } from "@/lib/http-error";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -36,6 +37,10 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const restaurantId = url.searchParams.get("restaurant_id")?.trim() ?? "";
   const tableId = url.searchParams.get("table_id")?.trim() ?? "";
+  const limited = rateLimitPublicApi(request, "waiter-calls-guest", restaurantId, 240, {
+    scope: tableId,
+  });
+  if (!limited.ok) return limited.response;
   const table = await assertGuestTable(restaurantId, tableId);
   if (!table) {
     return NextResponse.json({ error: "Invalid table." }, { status: 400 });
@@ -99,7 +104,7 @@ export async function GET(request: Request) {
         { headers: { "Cache-Control": "no-store" } },
       );
     }
-    return NextResponse.json({ error: queryError.message }, { status: 500 });
+    return serverErrorResponse("waiter-calls:guest", queryError, "Could not load the table status.");
   }
 
   const calls = rows

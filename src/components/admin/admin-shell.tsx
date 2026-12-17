@@ -76,15 +76,68 @@ export function AdminShell({
     window.location.href = "/admin/super-admin";
   }
 
+  if (useNetworkHeader) {
+    return (
+      <div className="sa-shell min-h-dvh bg-[#f4f7fb] text-slate-900">
+        <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md print:hidden">
+          <div className="mx-auto flex w-full max-w-350 items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#2563eb] text-white shadow-[0_8px_20px_rgba(37,99,235,0.28)]">
+                <LayoutGrid className="size-5" aria-hidden />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-base font-semibold tracking-tight text-slate-900 sm:text-lg">
+                  {t.superAdminPanel}
+                </p>
+                <p className="truncate text-xs text-slate-500 sm:text-sm">
+                  {t.superAdminPanelHint}
+                </p>
+              </div>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+              <AdminLanguageSwitcher />
+              <SignOutButton />
+            </div>
+          </div>
+        </header>
+
+        <div className="mx-auto w-full max-w-350 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+          {viewingAsName ? (
+            <div
+              role="status"
+              className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+            >
+              <p className="font-medium">
+                {t.managingAsSuperAdmin.replace("{name}", viewingAsName)}
+              </p>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={exitingViewAs}
+                onClick={() => void exitViewAs()}
+              >
+                {t.returnToSuperAdmin}
+              </Button>
+            </div>
+          ) : null}
+
+          <AdminNav
+            showSuperAdmin={showSuperAdmin}
+            showRestaurantTabs={showRestaurantTabs}
+            staffRole={staffRole}
+          />
+          {children}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto flex w-full max-w-350 flex-col gap-6 p-6">
       <header className="border-secondary/30 flex items-start justify-between gap-4 border-b pb-4 print:hidden">
         <div className="flex min-w-0 items-center gap-3">
-          {useNetworkHeader ? (
-            <span className="bg-muted text-muted-foreground flex size-12 items-center justify-center rounded-full ring-1 ring-foreground/10">
-              <LayoutGrid className="size-5" aria-hidden />
-            </span>
-          ) : restaurantLogo ? (
+          {restaurantLogo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={restaurantLogo}
@@ -94,13 +147,9 @@ export function AdminShell({
           ) : null}
           <div className="min-w-0">
             <h1 className="truncate text-2xl font-semibold tracking-tight text-foreground">
-              {useNetworkHeader
-                ? t.superAdminPanel
-                : restaurantName || t.brand}
+              {restaurantName || t.brand}
             </h1>
-            <p className="text-muted-foreground text-sm">
-              {useNetworkHeader ? t.superAdminPanelHint : t.brandHint}
-            </p>
+            <p className="text-muted-foreground text-sm">{t.brandHint}</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">

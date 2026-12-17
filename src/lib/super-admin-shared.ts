@@ -3,11 +3,9 @@ export type SubscriptionStatus = "active" | "trial" | "suspended";
 export const SUPER_ADMIN_FALLBACK_EMAILS: string[] = [];
 
 export function parseSuperAdminEmails() {
-  const fromEnv = [
-    process.env.SUPER_ADMIN_EMAILS ?? "",
-    process.env.NEXT_PUBLIC_SUPER_ADMIN_EMAILS ?? "",
-  ]
-    .join(",")
+  // Server-only list. Never read a NEXT_PUBLIC_* variant: it would be inlined
+  // into any client bundle that imports this module.
+  const fromEnv = (process.env.SUPER_ADMIN_EMAILS ?? "")
     .split(",")
     .map((item) => item.trim().toLowerCase())
     .filter(Boolean);

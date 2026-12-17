@@ -1,0 +1,24 @@
+[
+  {
+    "q": "А если теперь всего 1 GEL на двоих?",
+    "history": [
+      {
+        "role": "user",
+        "content": "One Georgian main and one drink together for 30 GEL or less, before service?"
+      },
+      {
+        "role": "assistant",
+        "content": "One main and one drink at or below ₾30.00: Mchadi Cornbread at ₾5.00 and Still Water (500 ml) at ₾3.00, together ₾8.00."
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "elapsedMs": 851,
+    "input": 3964,
+    "cached": 0,
+    "output": 50,
+    "thoughts": 0,
+    "finishReason": "STOP",
+    "reply": "В нашем меню сейчас нет таких позиций, чтобы уложиться в 1 лари на двоих. Самая доступная позиция — это тархун за ₾5.50.\n\nDISH_IDS: none",
+    "served": "В нашем меню сейчас нет таких позиций, чтобы уложиться в 1 лари на двоих. Самая доступная позиция — это тархун за ₾5.50."
+  }
+]
