@@ -39,8 +39,11 @@ function loginPropsFromSearchParams(query: {
 
 export function LoginScreen({
   query,
+  restaurantName = null,
 }: {
   initialMode?: "signin" | "signup";
+  /** Resolved on the server: anon has no table access under RLS. */
+  restaurantName?: string | null;
   query?: {
     restaurant?: string | string[];
     slug?: string | string[];
@@ -53,6 +56,7 @@ export function LoginScreen({
   return (
     <AdminLocaleProvider>
       <LoginScreenInner
+        restaurantName={restaurantName}
         restaurantSlug={restaurantSlug}
         invitedEmail={invitedEmail}
         nextPath={nextPath}
@@ -62,28 +66,17 @@ export function LoginScreen({
 }
 
 function LoginScreenInner({
+  restaurantName,
   restaurantSlug,
   invitedEmail,
   nextPath,
 }: {
+  restaurantName: string | null;
   restaurantSlug: string;
   invitedEmail: string;
   nextPath: string | null;
 }) {
   const { t } = useAdminLocale();
-  const [restaurantName, setRestaurantName] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!restaurantSlug) return;
-    void createSupabaseBrowserClient()
-      .from("restaurants")
-      .select("name")
-      .eq("slug", restaurantSlug)
-      .maybeSingle()
-      .then((result: { data: { name?: string | null } | null }) => {
-        if (result.data?.name) setRestaurantName(String(result.data.name));
-      });
-  }, [restaurantSlug]);
 
   const heading = restaurantSlug
     ? `${t.loginForTenant}: ${restaurantName ?? restaurantSlug}`

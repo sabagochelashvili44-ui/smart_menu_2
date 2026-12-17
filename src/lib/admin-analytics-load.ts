@@ -129,12 +129,16 @@ async function pageWaiterCalls(
   } = {},
 ) {
   const supabase = createSupabaseAdminClient();
+  // Open calls feed the pending counters: archived ones are hidden from the
+  // kitchen board, so they must not count as pending here either.
+  let skipArchived = options.status === "open";
 
   const load = async (select: string, start: number, end: number) => {
     let query = supabase
       .from("waiter_calls")
       .select(select)
       .eq("restaurant_id", restaurantId);
+    if (skipArchived) query = query.is("archived_at", null);
     if (options.from && options.column) {
       query = query.gte(options.column, options.from);
     }
@@ -147,9 +151,15 @@ async function pageWaiterCalls(
     return query.order("id").range(start, end);
   };
 
-  const first = await fetchAllRows((start, end) =>
+  let first = await fetchAllRows((start, end) =>
     load(WAITER_CALL_COLUMNS, start, end),
   );
+  if (first.error && skipArchived && /archived_at/i.test(first.error.message)) {
+    skipArchived = false;
+    first = await fetchAllRows((start, end) =>
+      load(WAITER_CALL_COLUMNS, start, end),
+    );
+  }
   if (!first.error) return first;
   if (isMissingOpsColumn(first.error)) {
     const base = await fetchAllRows((start, end) =>
