@@ -51,3 +51,41 @@ export async function sendTelegramMessage(chatId: string, html: string) {
     return { ok: false as const, error: error instanceof Error ? error.message : "Telegram request failed." };
   }
 }
+
+let webhookReady = false;
+
+/**
+ * Makes sure Telegram sends updates to this deployment. Runs on the server,
+ * where the real token lives; cheap after the first success.
+ */
+export async function ensureTelegramWebhook(appUrl: string) {
+  const token = telegramBotToken();
+  const secret = telegramWebhookSecret();
+  if (!token || !secret) return { ok: false as const, error: "Telegram is not configured." };
+  if (webhookReady) return { ok: true as const, error: null };
+  const url = `${appUrl.replace(/\/$/, "")}/api/telegram/webhook`;
+  const call = async (method: string, body: unknown) => {
+    const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(8000),
+    });
+    return (await res.json().catch(() => null)) as
+      | { ok?: boolean; description?: string; result?: { url?: string } }
+      | null;
+  };
+  try {
+    const info = await call("getWebhookInfo", {});
+    if (info?.ok && info.result?.url === url) {
+      webhookReady = true;
+      return { ok: true as const, error: null };
+    }
+    const set = await call("setWebhook", { url, secret_token: secret, allowed_updates: ["message"] });
+    if (!set?.ok) return { ok: false as const, error: set?.description ?? "setWebhook failed" };
+    webhookReady = true;
+    return { ok: true as const, error: null };
+  } catch (error) {
+    return { ok: false as const, error: error instanceof Error ? error.message : "Telegram request failed." };
+  }
+}

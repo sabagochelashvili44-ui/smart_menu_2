@@ -10,7 +10,9 @@ import {
 } from "@/lib/restaurant-features";
 import { loadRestaurantFeatureState } from "@/lib/restaurant-features-server";
 import { createSupabaseAdminClient } from "@/lib/supabaseAdmin";
+import { getPublicAppUrl } from "@/lib/app-url";
 import {
+  ensureTelegramWebhook,
   isTelegramConfigured,
   sendTelegramMessage,
   telegramBotUsername,
@@ -95,6 +97,10 @@ export async function createTelegramLink() {
   const bot = telegramBotUsername();
   if (!isTelegramConfigured() || !bot) {
     return { error: "Telegram bot is not configured on the server.", groupUrl: null, directUrl: null };
+  }
+  const hook = await ensureTelegramWebhook(getPublicAppUrl());
+  if (!hook.ok) {
+    return { error: `Telegram: ${hook.error}`, groupUrl: null, directUrl: null };
   }
   const code = randomBytes(12).toString("hex");
   const saved = await createSupabaseAdminClient()

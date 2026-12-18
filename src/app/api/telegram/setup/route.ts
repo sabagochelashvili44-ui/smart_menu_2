@@ -1,7 +1,7 @@
 import { getPublicAppUrl } from "@/lib/app-url";
 import { isSuperAdminUser } from "@/lib/super-admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { telegramBotToken, telegramWebhookSecret } from "@/lib/telegram";
+import { ensureTelegramWebhook, telegramBotToken, telegramWebhookSecret } from "@/lib/telegram";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -25,13 +25,6 @@ export async function POST() {
       { status: 400 },
     );
   }
-  const url = `${getPublicAppUrl()}/api/telegram/webhook`;
-  const res = await fetch(`https://api.telegram.org/bot${token}/setWebhook`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ url, secret_token: secret, allowed_updates: ["message"] }),
-    signal: AbortSignal.timeout(10000),
-  });
-  const json = (await res.json().catch(() => null)) as { ok?: boolean; description?: string } | null;
-  return NextResponse.json({ ok: Boolean(json?.ok), webhook: url, telegram: json?.description ?? null });
+  const result = await ensureTelegramWebhook(getPublicAppUrl());
+  return NextResponse.json({ ok: result.ok, error: result.error });
 }
