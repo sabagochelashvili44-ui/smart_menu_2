@@ -1,5 +1,7 @@
 "use client";
 
+import { SuperAdminControl } from "@/components/admin/super-admin-control";
+import type { ControlRow } from "@/lib/super-admin-control";
 import {
   createSuperAdminRestaurant,
   deleteSuperAdminRestaurant,
@@ -64,11 +66,13 @@ import {
   type FormEvent,
 } from "react";
 
-type SuperAdminTab = "analytics" | "projects" | "cms";
+type SuperAdminTab = "control" | "analytics" | "projects" | "cms";
 
 function parseTab(value: string | null): SuperAdminTab {
-  if (value === "projects" || value === "cms" || value === "analytics") return value;
-  return "analytics";
+  if (value === "projects" || value === "cms" || value === "analytics" || value === "control") {
+    return value;
+  }
+  return "control";
 }
 
 function formatUsd(value: number) {
@@ -123,7 +127,9 @@ export function SuperAdminPanel({
   siteStats = EMPTY_SITE_STATS,
   cmsInventory = [],
   loadErrors = [],
+  control = { rows: [], errors: [] },
 }: {
+  control?: { rows: ControlRow[]; errors: string[] };
   kpis: SuperAdminKpis;
   restaurants: SuperAdminRestaurant[];
   hourly?: SuperAdminHourlyBucket[];
@@ -162,7 +168,7 @@ export function SuperAdminPanel({
   function selectTab(next: SuperAdminTab) {
     setTab(next);
     const params = new URLSearchParams(searchParams.toString());
-    if (next === "analytics") params.delete("tab");
+    if (next === "control") params.delete("tab");
     else params.set("tab", next);
     const query = params.toString();
     router.replace(query ? `?${query}` : "?", { scroll: false });
@@ -321,6 +327,7 @@ export function SuperAdminPanel({
   }
 
   const tabs: { id: SuperAdminTab; label: string }[] = [
+    { id: "control", label: t.tabControl },
     { id: "analytics", label: t.tabAnalytics },
     { id: "projects", label: t.tabProjectManagement },
     { id: "cms", label: t.tabCmsDashboard },
@@ -371,6 +378,17 @@ export function SuperAdminPanel({
         >
           <p className="font-medium">{actionError}</p>
         </div>
+      ) : null}
+
+      {tab === "control" ? (
+        <SuperAdminControl
+          rows={control.rows}
+          errors={control.errors}
+          onEdit={(id) => {
+            const row = restaurants.find((item) => item.id === id);
+            if (row) setEditing(row);
+          }}
+        />
       ) : null}
 
       {tab === "analytics" ? (

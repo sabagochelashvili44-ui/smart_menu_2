@@ -1,5 +1,6 @@
 "use server";
 
+import { clearAiQuotaCache } from "@/lib/ai-quota";
 import { revalidatePath } from "next/cache";
 import {
   DEFAULT_BRAND,
@@ -531,6 +532,7 @@ export async function updateSuperAdminRestaurant(formData: FormData) {
   }
 
   invalidateWaiterCaches(id);
+  clearAiQuotaCache(id);
   revalidatePath("/admin/super-admin");
   revalidatePath("/menu", "layout");
   return { error: null, credentialsEmailed, provisionError };
@@ -616,6 +618,7 @@ export async function resetSuperAdminAiUsage(restaurantId: string) {
   if (!isUuid(restaurantId)) return { error: "Restaurant not found." };
   const result = await resetRestaurantAiUsage(restaurantId);
   if (result.error) return result;
+  clearAiQuotaCache(restaurantId);
   revalidatePath("/admin/super-admin");
   return { error: null };
 }

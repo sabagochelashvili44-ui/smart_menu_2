@@ -1,4 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
+import { AI_QUOTA_REPLY, checkAiQuota } from "@/lib/ai-quota";
 import { chefReplyInWrongLanguage, polishGeorgianGrammar } from "@/lib/ai/waiter";
 import { combineChefAbortSignals, throwIfAborted } from "@/lib/chef-abort";
 import {
@@ -998,6 +999,22 @@ export async function handleAiWaiterPost(request: Request) {
             controller.enqueue(
               encoder.encode(sseChunk({ error: GUEST_ERROR })),
             );
+            return;
+          }
+
+          // Super admin token limits: local answers above stay free and keep
+          // working; only questions that need Gemini get a polite fallback.
+          const quota = await checkAiQuota(ctx.restaurantId);
+          if (!quota.allowed) {
+            console.warn("[ai-quota] limit reached", {
+              restaurantId: ctx.restaurantId,
+              reason: quota.reason,
+              usedToday: quota.usedToday,
+              usedWeek: quota.usedWeek,
+            });
+            emitLocal(AI_QUOTA_REPLY[ctx.locale] ?? AI_QUOTA_REPLY.ka, "local_fact", {
+              quota: quota.reason,
+            });
             return;
           }
 
