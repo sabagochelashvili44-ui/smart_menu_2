@@ -343,8 +343,8 @@ export const adminUi = {
     noIngredientMatch: "ინგრედიენტი ვერ მოიძებნა.",
     offMenuDemand: "მოითხოვეს, მენიუში არ არის",
     offMenuDemandHint:
-      "ძიებაში ან ჩატში ერთი და იგივე კერძის სახელი ამ პერიოდში მინიმუმ 5-ჯერ.",
-    offMenuDemandEmpty: "ჯერ არც ერთი კერძი არ მოუთხოვიათ 5-ჯერ მენიუს გარეთ.",
+      "კერძები, რომლებსაც სტუმრები ეძებდნენ ან შეფ-ასისტენტს ეკითხებოდნენ, მაგრამ მენიუში არ გაქვთ.",
+    offMenuDemandEmpty: "ამ პერიოდში სტუმრებს მენიუში არარსებული კერძი ხშირად არ უკითხავთ.",
     offMenuRequests: "მოთხოვნა",
     peakHoursRange: "პიკური საათები",
     peakHoursHint: "სამზარეულოს მიერ მიღებული შეკვეთები საათების მიხედვით, რესტორნის ადგილობრივი დროით.",
@@ -1057,8 +1057,8 @@ export const adminUi = {
     noIngredientMatch: "No matching ingredient.",
     offMenuDemand: "Asked for, not on the menu",
     offMenuDemandHint:
-      "The same dish name in search or chat at least 5 times in this period.",
-    offMenuDemandEmpty: "No off-menu dish has been asked for 5 times yet.",
+      "Dishes guests searched for or asked the chef assistant about, but that are not on your menu.",
+    offMenuDemandEmpty: "In this period guests have not often asked for dishes that are not on the menu.",
     offMenuRequests: "requests",
     peakHoursRange: "Busiest hours",
     peakHoursHint: "Orders accepted by the kitchen, by hour, in the restaurant's local time.",
@@ -1770,8 +1770,8 @@ export const adminUi = {
     noIngredientMatch: "Ингредиент не найден.",
     offMenuDemand: "Просили, но нет в меню",
     offMenuDemandHint:
-      "Одно и то же название блюда в поиске или чате не меньше 5 раз за период.",
-    offMenuDemandEmpty: "Пока ни одно блюдо вне меню не просили 5 раз.",
+      "Блюда, которые гости искали или спрашивали у шеф-ассистента, но которых нет в вашем меню.",
+    offMenuDemandEmpty: "За этот период гости редко спрашивали блюда, которых нет в меню.",
     offMenuRequests: "запросов",
     peakHoursRange: "Часы пик",
     peakHoursHint: "Заказы, принятые кухней, по часам — по местному времени ресторана.",
