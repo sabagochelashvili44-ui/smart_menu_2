@@ -1,10 +1,11 @@
 import "server-only";
 
 import { formatGel } from "@/lib/menu-copy";
+import { isServiceFeeItem } from "@/lib/service-fee";
 import { loadRestaurantFeatureState } from "@/lib/restaurant-features-server";
 import { sendTelegramMessage, tgEscape } from "@/lib/telegram";
 
-type AlertItem = { name?: string; quantity?: number; unit_price?: number; note?: string };
+type AlertItem = { dish_id?: string; name?: string; quantity?: number; unit_price?: number; note?: string };
 
 const CALL_TITLES: Record<string, string> = {
   call_waiter: "🔔 მიმტანის გამოძახება",
@@ -22,14 +23,17 @@ export function formatCallAlert(input: {
 }) {
   const title = input.appended ? "➕ დამატებითი შეკვეთა" : (CALL_TITLES[input.callType] ?? CALL_TITLES.call_waiter);
   const lines = [`<b>მაგიდა ${tgEscape(input.tableNumber || "?")}</b> — ${title}`];
-  const items = (input.items ?? []).filter((item) => item.name && (item.quantity ?? 0) > 0 && item.unit_price !== 0);
+  // Only what the waiter brings: the service fee line is not a dish.
+  const items = (input.items ?? []).filter(
+    (item) => item.name && (item.quantity ?? 0) > 0 && item.unit_price !== 0 && !isServiceFeeItem(item),
+  );
   for (const item of items.slice(0, 20)) {
     const note = item.note?.trim() ? ` <i>(${tgEscape(item.note.trim())})</i>` : "";
     lines.push(`• ${item.quantity}× ${tgEscape(String(item.name))}${note}`);
   }
   if (items.length) {
     const sum = items.reduce((total, item) => total + (item.unit_price ?? 0) * (item.quantity ?? 0), 0);
-    lines.push(`ჯამი: ${formatGel(Math.round(sum * 100) / 100)}`);
+    lines.push(`კერძების ჯამი: ${formatGel(Math.round(sum * 100) / 100)}`);
   }
   if (input.restaurantName) lines.push(`<i>${tgEscape(input.restaurantName)}</i>`);
   return lines.join("\n");
