@@ -1,7 +1,7 @@
 "use client";
 
 import { useStoredValue, writeStoredValue } from "@/lib/use-stored-value";
-import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
 import {
   DEFAULT_LANDING_LOCALE,
   LANDING_LOCALE_STORAGE_KEY,
@@ -25,9 +25,14 @@ export function LandingLocaleProvider({ children }: { children: ReactNode }) {
   const locale: LandingLocale =
     stored && isLandingLocale(stored) ? stored : DEFAULT_LANDING_LOCALE;
 
+  // The root layout is shared with the guest menu and admin, so it can't
+  // know the landing language; keep <html lang> in step here.
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
   function setLocale(next: LandingLocale) {
     writeStoredValue(LANDING_LOCALE_STORAGE_KEY, next);
-    document.documentElement.lang = next;
   }
 
   const value = useMemo(

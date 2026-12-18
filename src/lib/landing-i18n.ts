@@ -19,7 +19,7 @@ export const LANDING_LOCALES = [
 
 export type LandingLocale = (typeof LANDING_LOCALES)[number]["id"];
 
-export const DEFAULT_LANDING_LOCALE: LandingLocale = "ka";
+export const DEFAULT_LANDING_LOCALE: LandingLocale = "en";
 export const LANDING_LOCALE_STORAGE_KEY = "altatab-landing-locale";
 
 export function isLandingLocale(value: string): value is LandingLocale {
