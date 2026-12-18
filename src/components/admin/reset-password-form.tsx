@@ -5,6 +5,7 @@ import { useAdminLocale } from "@/components/admin/admin-locale";
 import { PasswordField } from "@/components/admin/password-field";
 import { Button } from "@/components/ui/button";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { authErrorMessage } from "@/lib/auth-error-message";
 import { establishRecoverySession } from "@/lib/supabase/recovery-session";
 import type { Session } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
@@ -23,7 +24,7 @@ export function ResetPasswordScreen() {
 }
 
 function ResetPasswordForm() {
-  const { t } = useAdminLocale();
+  const { t, locale } = useAdminLocale();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [pending, setPending] = useState(false);
@@ -72,7 +73,7 @@ function ResetPasswordForm() {
         }
         setReady(false);
         setChecking(false);
-        setError(result.message || t.resetLinkInvalid);
+        setError(result.message ? authErrorMessage({ message: result.message }, locale) : t.resetLinkInvalid);
       });
     });
 
@@ -80,7 +81,7 @@ function ResetPasswordForm() {
       cancelled = true;
       listener.subscription.unsubscribe();
     };
-  }, [t.resetLinkInvalid]);
+  }, [t.resetLinkInvalid, locale]);
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -103,7 +104,7 @@ function ResetPasswordForm() {
         password,
       });
       if (updateError) {
-        setError(updateError.message);
+        setError(authErrorMessage(updateError, locale));
         return;
       }
       setSuccess(t.passwordResetSuccess);

@@ -681,7 +681,7 @@ export const adminUi = {
     bgVar: "Background (--background)",
     loginTitle: "თანამშრომლის შესვლა",
     loginHint:
-      "შედით არსებული ანგარიშით, ან შექმენით ახალი სამზარეულოსა და მაგიდების ადმინისთვის.",
+      "შედით თქვენი ანგარიშით სამზარეულოსა და მაგიდების სამართავად.",
     signIn: "შესვლა",
     createAccount: "ანგარიშის შექმნა",
     email: "ელფოსტა",
@@ -1387,7 +1387,7 @@ export const adminUi = {
     bgVar: "Background (--background)",
     loginTitle: "Staff access",
     loginHint:
-      "Sign in with an existing account, or create one to open kitchen and tables admin.",
+      "Sign in with your account to manage the kitchen and tables.",
     signIn: "Sign in",
     createAccount: "Create account",
     email: "Email",
@@ -2092,7 +2092,7 @@ export const adminUi = {
     bgVar: "Background (--background)",
     loginTitle: "Вход для персонала",
     loginHint:
-      "Войдите в существующий аккаунт или создайте новый для кухни и столов.",
+      "Войдите в свой аккаунт, чтобы управлять кухней и столами.",
     signIn: "Войти",
     createAccount: "Создать аккаунт",
     email: "Email",

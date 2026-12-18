@@ -598,6 +598,7 @@ export function RestaurantMenu({
                 type="button"
                 size="sm"
                 variant={locale === code ? "default" : "outline"}
+                aria-pressed={locale === code}
                 className="min-w-9 px-2"
                 onClick={() => setActiveLanguage(code)}
               >

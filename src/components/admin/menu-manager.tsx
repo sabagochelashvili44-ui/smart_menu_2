@@ -670,7 +670,7 @@ export function MenuManager({
       <form
         ref={formRef}
         id="admin-dish-form"
-        className="grid gap-3 rounded-xl border p-4 sm:grid-cols-2"
+        className="grid grid-cols-1 gap-3 rounded-xl border p-4 sm:grid-cols-2"
         onSubmit={(event) => {
           event.preventDefault();
           void save();

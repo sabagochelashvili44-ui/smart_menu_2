@@ -367,6 +367,7 @@ export const ui = {
     feedbackCommentPlaceholder: "დაწერეთ კომენტარი…",
     feedbackSubmit: "გაგზავნა",
     feedbackSending: "იგზავნება…",
+    feedbackThanksPositive: "მადლობა შეფასებისთვის! გვიხარია, რომ მოგეწონათ — კვლავ გელით.",
     feedbackThanks:
       "მადლობა გამოხმაურებისთვის! თქვენი შენიშვნა მიღებულია და გადაეცემა ადმინისტრაციას მომსახურების გაუმჯობესების მიზნით.",
     feedbackSkip: "ახლა არა",
@@ -557,6 +558,7 @@ export const ui = {
     feedbackCommentPlaceholder: "Write a comment…",
     feedbackSubmit: "Submit",
     feedbackSending: "Sending…",
+    feedbackThanksPositive: "Thank you for your rating! We're glad you enjoyed it — hope to see you again.",
     feedbackThanks:
       "Thank you for your feedback! Your comments have been sent to management to help us improve our service.",
     feedbackSkip: "Not now",
@@ -740,6 +742,7 @@ export const ui = {
     feedbackCommentPlaceholder: "Напишите комментарий…",
     feedbackSubmit: "Отправить",
     feedbackSending: "Отправка…",
+    feedbackThanksPositive: "Спасибо за оценку! Рады, что вам понравилось — ждём вас снова.",
     feedbackThanks:
       "Спасибо за ваш отзыв! Замечания переданы администрации для улучшения качества обслуживания.",
     feedbackSkip: "Не сейчас",

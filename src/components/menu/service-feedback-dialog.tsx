@@ -15,7 +15,7 @@ import { ui } from "@/lib/menu-copy";
 import { StarIcon } from "lucide-react";
 import { useState } from "react";
 
-type Step = "rate" | "positive" | "thanks";
+type Step = "rate" | "positive" | "thanks" | "thanks-positive";
 
 const PRIMARY_ACTION =
   "h-11 w-full bg-gradient-to-r from-primary to-[#a33a3a] text-primary-foreground shadow-sm hover:from-primary/90 hover:to-[#a33a3a]/90";
@@ -120,9 +120,13 @@ export function ServiceFeedbackDialog({
         setStep("thanks");
         return;
       }
-      if (reviewUrl) {
-        window.open(reviewUrl, "_blank");
+      if (!reviewUrl) {
+        // No Google link set by the restaurant: just thank the guest, don't
+        // show them an inactive button with an admin-facing note.
+        setStep("thanks-positive");
+        return;
       }
+      window.open(reviewUrl, "_blank");
       setStep("positive");
     } catch {
       setError(copy.callFail);
@@ -256,11 +260,11 @@ export function ServiceFeedbackDialog({
           </>
         ) : null}
 
-        {step === "thanks" ? (
+        {step === "thanks" || step === "thanks-positive" ? (
           <>
             <DialogHeader className="text-center">
               <DialogTitle className="text-lg leading-snug">
-                {copy.feedbackThanks}
+                {step === "thanks-positive" ? copy.feedbackThanksPositive : copy.feedbackThanks}
               </DialogTitle>
             </DialogHeader>
             <Button
@@ -269,7 +273,7 @@ export function ServiceFeedbackDialog({
               className="text-muted-foreground hover:text-foreground w-full"
               onClick={() => handleOpenChange(false)}
             >
-              {copy.feedbackSkip}
+              {copy.closeDialog}
             </Button>
           </>
         ) : null}
