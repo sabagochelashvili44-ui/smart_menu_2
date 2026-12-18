@@ -1,5 +1,6 @@
 "use client";
 
+import { BillSplit } from "@/components/menu/bill-split";
 import { CrossSellSection } from "@/components/menu/cross-sell-section";
 import type { CartLine } from "@/components/menu/cart-drawer";
 import {
@@ -53,6 +54,7 @@ export function WaiterRequestDialog({
   actionsDisabled = false,
   lineTitle,
   translateName,
+  splitBill = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -69,6 +71,8 @@ export function WaiterRequestDialog({
   actionsDisabled?: boolean;
   lineTitle?: (line: CartLine) => string;
   translateName?: (text: string) => string;
+  /** Restaurant turned on "split the bill" in Settings. */
+  splitBill?: boolean;
 }) {
   const titleFor = (line: CartLine) =>
     lineTitle?.(line) ?? dishLabel(line.name, locale);
@@ -123,6 +127,15 @@ export function WaiterRequestDialog({
                 <span className="text-brand-price tabular-nums">{formatGel(total)}</span>
               </div>
             )}
+            {splitBill && cart.length > 0 ? (
+              <BillSplit
+                lines={cart}
+                subtotal={totals?.subtotal ?? total}
+                feePercent={totals?.percent ?? 0}
+                locale={locale}
+                titleFor={titleFor}
+              />
+            ) : null}
             <CrossSellSection
               layout="bar"
               heading={recommendationHeading}

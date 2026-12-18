@@ -67,6 +67,8 @@ export type RestaurantBrandFields = BrandExtendedColors & {
   hours_close?: string | null;
   /** IANA time zone; null until the owner saves one. */
   timezone?: string | null;
+  /** Owner turned on "split the bill" for guests. */
+  split_bill?: boolean;
   latitude?: number | null;
   longitude?: number | null;
   customization_extra_minutes?: number | null;

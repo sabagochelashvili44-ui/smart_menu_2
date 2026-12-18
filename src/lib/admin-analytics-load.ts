@@ -1,3 +1,5 @@
+import { computeDishProfit, type DishProfitReport } from "@/lib/dish-profit";
+import { loadRestaurantFeatureState } from "@/lib/restaurant-features-server";
 import {
   computeDailySales,
   computeSalesSummary,
@@ -658,6 +660,36 @@ function toMenuDishRefs(dishes: MenuReadingDish[]): MenuDishRef[] {
   return dishes.map((dish) => ({ id: dish.id, name: dish.name }));
 }
 
+/** Recipe costs for profitability; null when the restaurant keeps it off. */
+async function loadDishProfit(
+  restaurantId: string,
+  dishes: Array<{ id: string; name: string; price: number }>,
+  sales: Array<{ items: Array<{ dish_id: string; quantity: number; unit_price: number }> }>,
+): Promise<DishProfitReport | null> {
+  const state = await loadRestaurantFeatureState(restaurantId);
+  if (!state.features.profit_analytics) return null;
+  const supabase = createSupabaseAdminClient();
+  const ingredients = await supabase
+    .from("ingredients")
+    .select("id, cost_per_unit")
+    .eq("restaurant_id", restaurantId);
+  if (ingredients.error) return computeDishProfit({ dishes, recipes: [], ingredientCost: new Map(), sales });
+  const ingredientCost = new Map(
+    (ingredients.data ?? []).map((row) => [String(row.id), Number(row.cost_per_unit) || 0]),
+  );
+  const recipes: Array<{ dish_id: string; ingredient_id: string; quantity: number }> = [];
+  const ids = dishes.map((dish) => dish.id);
+  for (let i = 0; i < ids.length; i += 80) {
+    const chunk = await supabase
+      .from("dish_recipes")
+      .select("dish_id, ingredient_id, quantity")
+      .in("dish_id", ids.slice(i, i + 80));
+    if (chunk.error) break;
+    recipes.push(...((chunk.data ?? []) as typeof recipes));
+  }
+  return computeDishProfit({ dishes, recipes, ingredientCost, sales });
+}
+
 export async function loadSalesSummary(
   restaurantId: string,
   range?: string | null,
@@ -673,6 +705,8 @@ export async function loadSalesSummary(
   ingredientUse: IngredientUseRow[];
   demandPeaks: DemandPeaksReport;
   timeZone: string;
+  /** Present only when the owner turned on dish profitability. */
+  dishProfit: DishProfitReport | null;
 }> {
   const timeZone = await loadRestaurantTimeZone(restaurantId);
   const window = resolveAnalyticsWindow({
@@ -790,5 +824,13 @@ export async function loadSalesSummary(
     ingredientUse,
     demandPeaks,
     timeZone,
+    dishProfit: await loadDishProfit(
+      restaurantId,
+      catalog.dishes.map((dish) => ({ id: dish.id, name: dish.name, price: dish.price })),
+      confirmedSalesInWindow(calls, window.from, window.to),
+    ).catch((error) => {
+      console.error("[analytics] profit failed", error instanceof Error ? error.message : error);
+      return null;
+    }),
   };
 }

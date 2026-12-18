@@ -145,6 +145,19 @@ async function deductLine(
     throw new Error(movement.error.message);
   }
 
+  // One atomic UPDATE in the database: two orders accepted at the same moment
+  // can no longer read the same stock and overwrite each other's deduction.
+  const atomic = await supabase.rpc("deduct_ingredient_stock", {
+    p_restaurant_id: input.restaurantId,
+    p_ingredient_id: input.ingredientId,
+    p_quantity: input.quantity,
+  });
+  if (!atomic.error) return;
+  if (!/deduct_ingredient_stock|function|schema cache/i.test(atomic.error.message)) {
+    throw new Error(atomic.error.message);
+  }
+
+  // Older databases without the function: read-then-write as before.
   const current = await supabase
     .from("ingredients")
     .select("stock_qty")

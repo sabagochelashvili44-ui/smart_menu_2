@@ -65,6 +65,8 @@ const GUEST_LANG_KEY = "smart-ai-menu-guest-lang";
 
 export type MenuRestaurant = {
   id: string;
+  /** Owner turned on "split the bill" for guests. */
+  split_bill?: boolean;
   name: string;
   logo: string | null;
   google_review_url?: string | null;
@@ -1018,6 +1020,7 @@ export function RestaurantMenu({
         copy={copy}
         sending={calling}
         onSelect={(type) => void callWaiter(type)}
+        splitBill={Boolean(restaurant.split_bill)}
         cart={cart}
         total={total}
         totals={totals}

@@ -22,6 +22,7 @@ import {
 import { omitKeys } from "@/lib/object-omit";
 import { parseNutritionInput, parsePrepMinutes } from "@/lib/dish-nutrition";
 import { parsePortionSize, parseServes } from "@/lib/dish-portion";
+import { syncAutoSoldOut } from "@/lib/auto-sold-out";
 import { formatHourClock } from "@/lib/opening-hours";
 import { isValidTimeZone } from "@/lib/restaurant-day";
 import { parseServiceFeePercent } from "@/lib/service-fee";
@@ -563,6 +564,12 @@ async function setDishAvailability(
   isAvailable: boolean,
 ) {
   const supabase = createSupabaseAdminClient();
+  // A manual switch is the staff's decision: automatic sold-out leaves it alone.
+  await supabase
+    .from("dishes")
+    .update({ auto_sold_out: false })
+    .eq("id", id)
+    .eq("restaurant_id", restaurantId);
   let useRestaurantFilter = true;
   let result = await supabase
     .from("dishes")
@@ -930,6 +937,12 @@ export async function saveAdminDish(input: DishInput) {
     if (!/ingredients|dish_recipes|schema cache|does not exist|could not find the/i.test(message)) {
       return { error: message, dish };
     }
+  }
+  // Stock or recipe may have changed: refresh automatic sold-out (no-op when off).
+  if (input.recipe !== undefined) {
+    await syncAutoSoldOut(restaurant.id).catch((error) =>
+      console.error("[auto-sold-out] sync failed", error instanceof Error ? error.message : error),
+    );
   }
   return {
     error: null,

@@ -91,32 +91,7 @@ export function ServiceFeedbackDialog({
     try {
       await persistReview(rating, note);
       if (rating <= 3) {
-        const res = await fetch("/api/waiter-calls", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            restaurant_id: restaurantId,
-            table_id: tableId,
-            table_number: tableNumber,
-            call_type: "low_rating",
-            items: [
-              {
-                dish_id: "low_rating",
-                name: copy.feedbackStaffAlert(tableNumber, rating, note),
-                quantity: 1,
-                unit_price: 0,
-              },
-            ],
-          }),
-        });
-        const json = (await res.json()) as {
-          call?: { id: string };
-          error?: string;
-        };
-        if (!res.ok || !json.call) {
-          setError(json.error ?? copy.callFail);
-          return;
-        }
+        // The server raises the staff alert together with the review.
         setStep("thanks");
         return;
       }

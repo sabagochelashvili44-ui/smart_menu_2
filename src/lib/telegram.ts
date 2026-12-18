@@ -1,0 +1,53 @@
+import "server-only";
+
+/**
+ * Minimal Telegram Bot API client. One bot serves every restaurant; each
+ * restaurant links its own staff chat. Without TELEGRAM_BOT_TOKEN the
+ * feature reports "not configured" and sends nothing.
+ */
+
+export function telegramBotToken() {
+  return process.env.TELEGRAM_BOT_TOKEN?.trim() || null;
+}
+
+export function telegramBotUsername() {
+  return process.env.TELEGRAM_BOT_USERNAME?.trim().replace(/^@/, "") || null;
+}
+
+export function telegramWebhookSecret() {
+  return process.env.TELEGRAM_WEBHOOK_SECRET?.trim() || null;
+}
+
+export function isTelegramConfigured() {
+  return Boolean(telegramBotToken() && telegramBotUsername());
+}
+
+/** Escapes text for Telegram's HTML parse mode. */
+export function tgEscape(text: string) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+export async function sendTelegramMessage(chatId: string, html: string) {
+  const token = telegramBotToken();
+  if (!token || !chatId) return { ok: false as const, error: "Telegram is not configured." };
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: html.slice(0, 4000),
+        parse_mode: "HTML",
+        disable_web_page_preview: true,
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+    const json = (await res.json().catch(() => null)) as { ok?: boolean; description?: string } | null;
+    if (!res.ok || !json?.ok) {
+      return { ok: false as const, error: json?.description ?? `Telegram ${res.status}` };
+    }
+    return { ok: true as const, error: null };
+  } catch (error) {
+    return { ok: false as const, error: error instanceof Error ? error.message : "Telegram request failed." };
+  }
+}

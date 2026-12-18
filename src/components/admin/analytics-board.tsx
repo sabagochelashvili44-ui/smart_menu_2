@@ -1,4 +1,6 @@
 ﻿"use client";
+import { DishProfitSection } from "@/components/admin/dish-profit-section";
+import type { DishProfitReport } from "@/lib/dish-profit";
 
 import { useAdminLocale } from "@/components/admin/admin-locale";
 import {
@@ -53,6 +55,7 @@ type SalesPage = SalesSummary & {
   menuReading?: MenuReadingReport;
   ingredientUse?: IngredientUseRow[];
   demandPeaks?: DemandPeaksReport;
+  dishProfit?: DishProfitReport | null;
 };
 
 const RANGE_PRESETS: AnalyticsRangePreset[] = ["today", "last7", "last30", "month", "custom"];
@@ -361,6 +364,12 @@ export function AnalyticsBoard({
         <DashboardSection title={t.analyticsGuests}>
           <MenuReadingSection report={data.menuReading} />
         </DashboardSection>
+
+        {data.dishProfit ? (
+          <DashboardSection title={t.analyticsProfit}>
+            <DishProfitSection report={data.dishProfit} />
+          </DashboardSection>
+        ) : null}
 
         <DashboardSection title={t.analyticsStock}>
           <IngredientUseSection rows={data.ingredientUse} />

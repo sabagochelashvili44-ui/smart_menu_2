@@ -1,5 +1,7 @@
 import { loadAdminAiPrompts } from "@/app/admin/ai-prompts/actions";
 import { loadAdminBranding } from "@/app/admin/actions";
+import { loadFeatureSettings } from "@/app/admin/features-actions";
+import { FeaturesSettings } from "@/components/admin/features-settings";
 import { AdminEmptyRestaurant } from "@/components/admin/admin-empty-restaurant";
 import { AdminPageIntro } from "@/components/admin/admin-page-intro";
 import { AdminSectionFallback } from "@/components/admin/admin-section-fallback";
@@ -28,9 +30,10 @@ export default async function AdminSettingsPage() {
 }
 
 async function SettingsSection({ canEditBrand }: { canEditBrand: boolean }) {
-  const [{ restaurant }, prompts] = await Promise.all([
+  const [{ restaurant }, prompts, features] = await Promise.all([
     loadAdminBranding(),
     loadAdminAiPrompts(),
+    loadFeatureSettings(),
   ]);
   if (!restaurant) return <AdminEmptyRestaurant />;
   return (
@@ -38,6 +41,7 @@ async function SettingsSection({ canEditBrand }: { canEditBrand: boolean }) {
       {canEditBrand ? (
         <ServiceFeeSettings initialPercent={restaurant.service_fee_percent ?? 0} />
       ) : null}
+      {features ? <FeaturesSettings data={features} /> : null}
       {canEditBrand ? <BrandingSettings restaurant={restaurant} /> : null}
       <AiPromptsManager
         prompts={prompts.prompts}

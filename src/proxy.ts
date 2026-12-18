@@ -45,6 +45,7 @@ const GUEST_API_PREFIXES = [
   "/api/demand",
   "/api/access-request",
   "/api/contact",
+  "/api/telegram/",
 ];
 
 /**

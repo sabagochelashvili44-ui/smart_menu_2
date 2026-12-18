@@ -384,6 +384,16 @@ export const ui = {
       ][n] ?? "",
     feedbackStaffAlert: (table: string, rating: number, note: string) =>
       `⚠️ ყურადღება! მაგიდა ${table}-ზე დაბალი შეფასებაა (${rating}/5): ${note}`,
+    splitTitle: "ანგარიშის გაყოფა",
+    splitEqual: "თანაბრად",
+    splitByItems: "ვინ რა მიირთვა",
+    splitPeople: "რამდენი ვართ",
+    splitEach: "თითოეულს",
+    splitMine: "ჩემი ნაწილი",
+    splitPickHint: "მონიშნეთ, რა მიირთვით. საერთო კერძისთვის გამოიყენეთ „თანაბრად“.",
+    splitFeeNote: "მომსახურების ჩათვლით",
+    splitLess: "ნაკლები",
+    splitMore: "მეტი",
   },
   en: {
     all: "All",
@@ -569,6 +579,16 @@ export const ui = {
       ["", "Needs improvement", "Fair", "Okay", "Good", "Excellent!"][n] ?? "",
     feedbackStaffAlert: (table: string, rating: number, note: string) =>
       `⚠️ Attention! Table ${table} left a low rating (${rating}/5): ${note}`,
+    splitTitle: "Split the bill",
+    splitEqual: "Evenly",
+    splitByItems: "By what I had",
+    splitPeople: "How many of us",
+    splitEach: "Each pays",
+    splitMine: "My share",
+    splitPickHint: "Tick what you had. For shared plates, use “Evenly”.",
+    splitFeeNote: "service included",
+    splitLess: "Fewer",
+    splitMore: "More",
   },
   ru: {
     all: "Все",
@@ -755,6 +775,16 @@ export const ui = {
       "",
     feedbackStaffAlert: (table: string, rating: number, note: string) =>
       `⚠️ Внимание! Стол ${table} оставил низкую оценку (${rating}/5): ${note}`,
+    splitTitle: "Разделить счёт",
+    splitEqual: "Поровну",
+    splitByItems: "Кто что ел",
+    splitPeople: "Сколько нас",
+    splitEach: "С каждого",
+    splitMine: "Моя доля",
+    splitPickHint: "Отметьте, что вы заказывали. Для общих блюд выберите «Поровну».",
+    splitFeeNote: "с обслуживанием",
+    splitLess: "Меньше",
+    splitMore: "Больше",
   },
 } as const;
 

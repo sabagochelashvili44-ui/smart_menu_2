@@ -1,7 +1,8 @@
 import { priceWaiterCallItems } from "@/lib/price-waiter-call-items";
 import { createSupabaseAdminClient } from "@/lib/supabaseAdmin";
 import { closeCartsForWaiterCalls, closeOpenTableCart } from "@/lib/table-cart";
-import { deductInventoryForCall } from "@/lib/inventory";
+import { syncAutoSoldOut } from "@/lib/auto-sold-out";
+import { deductInventoryForCall as deductStock } from "@/lib/inventory";
 import { requireTenantApi } from "@/lib/tenant";
 import {
   waiterCallItemsTotal,
@@ -13,7 +14,18 @@ import {
   isMissingArchivedAtColumn,
 } from "@/lib/waiter-calls-query";
 import { serverErrorResponse } from "@/lib/http-error";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+
+/** Deducts stock, then (after the response) takes run-out dishes off the menu. */
+async function deductInventoryForCall(...args: Parameters<typeof deductStock>) {
+  await deductStock(...args);
+  const restaurantId = args[1];
+  after(() =>
+    syncAutoSoldOut(restaurantId).catch((error) =>
+      console.error("[auto-sold-out] sync failed", error instanceof Error ? error.message : error),
+    ),
+  );
+}
 
 export const runtime = "nodejs";
 

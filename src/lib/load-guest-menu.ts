@@ -4,6 +4,7 @@ import {
 } from "@/lib/altatab-demo-menu";
 import { parseNutritionInput, parsePrepMinutes } from "@/lib/dish-nutrition";
 import { parsePortionSize, parseServes } from "@/lib/dish-portion";
+import { parseRestaurantFeatures } from "@/lib/restaurant-features";
 import { normalizeDishPrices } from "@/lib/menu-lane";
 import { normalizeMenuTextList } from "@/lib/menu-list-normalize";
 import { loadRestaurantAiPrompts } from "@/lib/restaurant-ai-prompts";
@@ -168,16 +169,20 @@ async function fetchRestaurantHours(
     .select("hours_enabled, hours_open, hours_close")
     .eq("id", row.id)
     .maybeSingle();
-  const zone = await supabase
+  let zone = await supabase
     .from("restaurants")
-    .select("timezone")
+    .select("timezone, features")
     .eq("id", row.id)
     .maybeSingle();
-  const timezone = zone.error
-    ? null
-    : ((zone.data as { timezone?: string | null } | null)?.timezone ?? null);
-  if (extra.error || !extra.data) return { ...row, timezone };
-  return { ...row, ...extra.data, timezone };
+  if (zone.error) {
+    zone = await supabase.from("restaurants").select("timezone").eq("id", row.id).maybeSingle();
+  }
+  const zoneRow = zone.error ? null : (zone.data as { timezone?: string | null; features?: unknown } | null);
+  const timezone = zoneRow?.timezone ?? null;
+  // Only the guest-facing switch leaves the server.
+  const split_bill = parseRestaurantFeatures(zoneRow?.features).split_bill;
+  if (extra.error || !extra.data) return { ...row, timezone, split_bill };
+  return { ...row, ...extra.data, timezone, split_bill };
 }
 
 async function selectDishes(
