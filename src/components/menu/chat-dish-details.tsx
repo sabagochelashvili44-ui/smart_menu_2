@@ -71,6 +71,7 @@ export function ChatDishDetailsDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
+        closeLabel={ui[locale].closeDialog}
         overlayClassName="z-100"
         className="z-100 max-h-[85dvh] overflow-y-auto sm:max-w-md"
       >

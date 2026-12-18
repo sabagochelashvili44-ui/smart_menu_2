@@ -253,6 +253,7 @@ export const ui = {
     ticketSeen: "მიმტანმა ნახა",
     ticketReady: "გამზადდა — მიართვით",
     ticketDone: "შესრულებულია",
+    closeDialog: "დახურვა",
     closedTitle: "ახლა დახურულია",
     closedHours: (range: string) => `სამუშაო საათები: ${range}`,
     closedHint: "გთხოვთ, შემოგვიერთდეთ გახსნისას.",
@@ -294,7 +295,7 @@ export const ui = {
       "შეფ-ასისტენტი ამჟამად მიუწვდომელია. გთხოვთ სცადოთ ოდნავ მოგვიანებით.",
     vegetarian: "🌱 მირჩიე სამარხვო/ვეგეტარიანული",
     wine: "🍷 რა ღვინო შევუხამო ხინკალს?",
-    spicy: "🌶️ რა არის ყველაზე პოპულარული?",
+    spicy: "⭐ რა არის ყველაზე პოპულარული?",
     vegetarianPrompt:
       "მირჩიე სამარხვო ან ვეგეტარიანული კერძები, რომლებიც ახლა მენიუშია.",
     winePrompt:
@@ -344,9 +345,9 @@ export const ui = {
     pairKhinkali: "ხინკალს განსაკუთრებით უხდება ჩვენი ქვევრის საფერავი!",
     pairWith: (pairing: string) => `შეხამება: ${pairing}`,
     noOfficialPairing: (dish: string) =>
-      `${dish}-სთვის ცალკე შეხამება ამჟამად არ მაქვს შემოთავაზებული. სხვა კერძი ან სასმელი მკითხეთ — სიამოვნებით დაგეხმარებით.`,
+      `${dish} — ამ კერძისთვის ცალკე შეხამება ამჟამად არ მაქვს შემოთავაზებული. სხვა კერძი ან სასმელი მკითხეთ — სიამოვნებით დაგეხმარებით.`,
     officialPairingIntro: (dish: string) =>
-      `${dish}-ს განსაკუთრებით უხდება`,
+      `${dish} — ამ კერძს განსაკუთრებით უხდება`,
     dietNote: (label: string) => `გავითვალისწინებ: ${label}.`,
     dietRemovedNote: (label: string) => `ფილტრი მოიხსნა: ${label}.`,
     noCategoryDish: "ჩვენს მენიუში ამ კატეგორიის კერძი ამჟამად არ არის.",
@@ -446,6 +447,7 @@ export const ui = {
     ticketSeen: "Waiter has seen it",
     ticketReady: "Ready to serve",
     ticketDone: "Done",
+    closeDialog: "Close",
     closedTitle: "We're closed right now",
     closedHours: (range: string) => `Hours: ${range}`,
     closedHint: "Please come back during opening hours.",
@@ -487,7 +489,7 @@ export const ui = {
       "The Chef Assistant is unavailable right now. Please try again.",
     vegetarian: "🌱 Suggest fasting / vegetarian",
     wine: "🍷 What wine pairs with khinkali?",
-    spicy: "🌶️ What's most popular?",
+    spicy: "⭐ What's most popular?",
     vegetarianPrompt:
       "Suggest fasting or vegetarian dishes that are on the menu now.",
     winePrompt:
@@ -628,6 +630,7 @@ export const ui = {
     ticketSeen: "Официант видел",
     ticketReady: "Готово к подаче",
     ticketDone: "Готово",
+    closeDialog: "Закрыть",
     closedTitle: "Сейчас закрыто",
     closedHours: (range: string) => `Часы работы: ${range}`,
     closedHint: "Пожалуйста, приходите в часы работы.",
@@ -669,7 +672,7 @@ export const ui = {
       "Шеф-помощник сейчас недоступен. Пожалуйста, попробуйте ещё раз.",
     vegetarian: "🌱 Постный / вегетарианский",
     wine: "🍷 Какое вино к хинкали?",
-    spicy: "🌶️ Что самое популярное?",
+    spicy: "⭐ Что самое популярное?",
     vegetarianPrompt:
       "Посоветуй постные или вегетарианские блюда, которые сейчас в меню.",
     winePrompt:

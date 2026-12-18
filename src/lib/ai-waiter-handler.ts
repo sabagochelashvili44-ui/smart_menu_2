@@ -1,5 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
-import { polishGeorgianGrammar } from "@/lib/ai/waiter";
+import { chefReplyInWrongLanguage, polishGeorgianGrammar } from "@/lib/ai/waiter";
 import { combineChefAbortSignals, throwIfAborted } from "@/lib/chef-abort";
 import {
   type ChefBudgetPlan,
@@ -310,6 +310,17 @@ function maxOutputTokensForRoute(route: "flash" | "lite") {
 /** Model sees only the last 3 guest/chef exchanges; older turns are not resent. */
 const MODEL_HISTORY_MESSAGES = 6;
 
+const REPLY_LANGUAGE_TAIL: Record<"ka" | "en" | "ru", string> = {
+  ka: "[უპასუხე მხოლოდ ქართულად.]",
+  en: "[Reply only in English.]",
+  ru: "[Отвечай только на русском.]",
+};
+
+const REPLY_LANGUAGE_RETRY: Record<"en" | "ru", string> = {
+  en: "[Your draft was not in English. The guest wrote in English: write the whole reply in English, with English dish names from the menu.]",
+  ru: "[Черновик был не на русском. Гость пишет по-русски: весь ответ на русском, названия блюд из меню по-русски.]",
+};
+
 function finalizeChefReply(raw: string) {
   const withIds = ensureChefDishIdsTrailer(raw);
   if (!isAcceptableChefReply(withIds)) return null;
@@ -377,6 +388,7 @@ async function completeChefReply(
   maxOutputTokens = 320,
   requestSignal?: AbortSignal,
   expandRefs: (text: string) => string = (text) => text,
+  locale: "ka" | "en" | "ru" = "ka",
 ): Promise<{ text: string; model: string; attempts: number }> {
   throwIfAborted(requestSignal);
   const ai = new GoogleGenAI({
@@ -396,6 +408,7 @@ async function completeChefReply(
     model: string,
     useCache: boolean,
     emit: boolean,
+    turnContents: GeminiTurn[] = contents,
   ) {
     attempts += 1;
     const chunks: GeminiChunk[] = [];
@@ -404,7 +417,7 @@ async function completeChefReply(
     for await (const chunk of streamModel(
       modelsApi,
       model,
-      contents,
+      turnContents,
       systemInstruction,
       useCache ? cachedContent || undefined : undefined,
       maxOutputTokens,
@@ -443,10 +456,32 @@ async function completeChefReply(
     return expandRefs(text);
   }
 
+  /** One same-model retry when an EN/RU guest got a Georgian reply. */
+  async function inGuestLanguage(ok: string) {
+    if (locale === "ka" || !chefReplyInWrongLanguage(ok, locale)) return ok;
+    const nudged = contents.map((turn) => ({
+      role: turn.role,
+      parts: turn.parts.map((part) => ({ text: part.text })),
+    }));
+    const last = nudged[nudged.length - 1];
+    if (last?.role === "user") {
+      last.parts[0].text = `${last.parts[0].text}\n${REPLY_LANGUAGE_RETRY[locale]}`;
+    }
+    try {
+      const retried = finalizeChefReply(
+        await runModel(primaryModel, Boolean(cachedContent), false, nudged),
+      );
+      if (retried && !chefReplyInWrongLanguage(retried, locale)) return retried;
+    } catch (error) {
+      console.error("Gemini Failure Details:", error);
+    }
+    return ok;
+  }
+
   try {
     assembled = await runModel(primaryModel, Boolean(cachedContent), true);
     const ok = finalizeChefReply(assembled);
-    if (ok) return { text: ok, model: primaryModel, attempts };
+    if (ok) return { text: await inGuestLanguage(ok), model: primaryModel, attempts };
     // Incomplete/leaky after DISH_IDS recovery: one same-model uncached retry,
     // then accept recovered prose — do NOT cross-bill Lite/Flash.
     if (cachedContent) {
@@ -587,9 +622,15 @@ function withCachedTurnCards(
 }
 
 export async function handleAiWaiterPost(request: Request) {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+  }
   try {
     const ctx = waiterPromptContext(
-      (await request.json()) as {
+      (body ?? {}) as {
         messages?: ChatMessage[];
         menuContext?: MenuContext;
         activeFilters?: string[];
@@ -630,6 +671,14 @@ export async function handleAiWaiterPost(request: Request) {
     const venueLimited = await rateLimitRestaurant("ai-waiter", ctx.restaurantId, 120);
     if (!venueLimited.ok) return venueLimited.response;
 
+    // Unknown restaurant: a plain 404 before the stream opens (once streaming,
+    // the status is already 200). A read failure still goes to the stream's
+    // retryable MENU_UNAVAILABLE path.
+    const knownRestaurant = await loadWaiterRestaurant(ctx.restaurantId).catch(() => null);
+    if (knownRestaurant && !knownRestaurant.name) {
+      return NextResponse.json({ error: "Restaurant not found." }, { status: 404 });
+    }
+
     const encoder = new TextEncoder();
     const stream = new ReadableStream({
       async start(controller) {
@@ -655,7 +704,7 @@ export async function handleAiWaiterPost(request: Request) {
           let dishes: AssistantDish[];
           try {
             [restaurant, dishes] = await Promise.all([
-              loadWaiterRestaurant(ctx.restaurantId),
+              knownRestaurant ?? loadWaiterRestaurant(ctx.restaurantId),
               loadWaiterMenuDishes(ctx.restaurantId),
             ]);
           } catch (error) {
@@ -671,7 +720,7 @@ export async function handleAiWaiterPost(request: Request) {
             .map((dish) => dish.id?.trim() ?? "")
             .filter(Boolean);
           if (available.length) {
-            const miss = offMenuDishQuery(ctx.message);
+            const miss = offMenuDishQuery(ctx.message, { requireAsk: true });
             if (miss && !menuCoversQuery(available, miss)) {
               void insertOffMenuRequest({
                 restaurantId: ctx.restaurantId,
@@ -1069,9 +1118,11 @@ export async function handleAiWaiterPost(request: Request) {
               systemInstruction: cacheable,
             });
           }
+          // The language reminder goes after the guest's words, where the
+          // model weighs it most; the long cached prompt has Georgian examples.
           const turnContents = buildConversationTurns(
             ctx.history,
-            ctx.message,
+            `${ctx.message}\n\n${REPLY_LANGUAGE_TAIL[ctx.locale]}`,
           );
           // Always keep full system text for uncached retries. When the
           // generate call uses cachedContent, streamModel omits
@@ -1095,6 +1146,7 @@ export async function handleAiWaiterPost(request: Request) {
             maxOutputTokensForRoute(route),
             requestSignal,
             refs.expand,
+            ctx.locale,
           );
           const duration_ms = Date.now() - turnStartedAt;
           logChefTiming({

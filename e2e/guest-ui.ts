@@ -180,7 +180,9 @@ export async function askChef(page: Page, prompt: string) {
     has: page.getByPlaceholder(/Ask the chef|ჰკითხე შეფს|Спросите шефа/),
   });
   const box = chat.getByPlaceholder(/Ask the chef|ჰკითხე შეფს|Спросите шефа/);
-  const bubbles = chat.locator("p.whitespace-pre-wrap");
+  // One element per message: an assistant reply can hold several paragraphs
+  // (e.g. the allergen note), so read the whole message, not the last <p>.
+  const bubbles = chat.locator("[data-chat-text]");
   const before = await bubbles.count();
   await box.fill(prompt);
   const response = page.waitForResponse(

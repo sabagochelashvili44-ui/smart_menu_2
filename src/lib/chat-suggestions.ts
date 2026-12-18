@@ -37,13 +37,27 @@ export function isChefRecommendTurn(userText: string, ids: string[]) {
   );
 }
 
-/** Open / multi-constraint recommend — Flash. Simple browse stays Lite. */
+const CONSTRAINT_GROUPS: RegExp[] = [
+  // diet / allergy
+  /სამარხვ|ვეგეტარ|ვეგან|გლუტენ|რძის|ალერგ|vegetarian|vegan|gluten|dairy|allerg|вегетар|веган|постн|глютен|молоч|аллерг/i,
+  // budget
+  /ბიუჯეტ|budget|₾|\$|\bgel\b|\blari\b|ლარ|лари|бюджет|under\s*\d|დან\s*\d|до\s*\d/i,
+  // party size
+  /ორი\s*სტუმრ|სტუმარ|პერსონ|ადამიან|for\s+(?:two|three|four|\d)|party|people|guests|на\s+(?:двоих|троих|\d)|человек|гост/i,
+  // meal / course plan
+  /ლანჩ|სადილ|ვახშ|საუზმ|lunch|dinner|breakfast|full meal|course|обед|ужин|завтрак/i,
+];
+
+/**
+ * Flash only when a recommendation has to satisfy 2+ kinds of constraint
+ * (diet + budget, guests + meal, …). Single-constraint asks ("recommend a
+ * dessert", "vegetarian dishes") go to Lite: the server already filters the
+ * menu for them, and Flash costs 2.5× (5× from 2027-01-01).
+ */
 export function isComplexChefRecommend(message: string) {
   const text = message.trim();
   if (!text) return false;
-  return /მირჩიე|მირჩიეთ|recommend|suggest|ბესტსელ|bestseller|ტოპ\s*\d|top\s*\d|სხვა\s*რამე|what else|посовет|ლანჩ|lunch|ბიუჯეტ|budget|under\s*₾|under\s*\$|ორი\s*სტუმრ|dinner for|party|რა\s*შევუკვეთოთ|choose for me|სამარხვ|ვეგეტარ|vegetarian|vegan|გლუტენ|gluten|რძის|dairy|allergen/i.test(
-    text,
-  );
+  return CONSTRAINT_GROUPS.filter((group) => group.test(text)).length >= 2;
 }
 
 const CHEF_FACT_RE =

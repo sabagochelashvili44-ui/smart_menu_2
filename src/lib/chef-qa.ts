@@ -686,9 +686,9 @@ function pillarRouting(menu: AssistantDish[]): ChefQaCheck[] {
   }
 
   const flash = [
-    "მირჩიე სამარხვო ან ვეგეტარიანული კერძები",
-    "ტოპ 3 ბესტსელერი",
-    "სხვა რამე მირჩიე",
+    "vegetarian dinner for four",
+    "ვეგეტარიანული ვახშამი 3 პერსონაზე",
+    "ужин на двоих до 100 лари",
     "recommend something under ₾25 for lunch",
   ];
   for (const [i, message] of flash.entries()) {

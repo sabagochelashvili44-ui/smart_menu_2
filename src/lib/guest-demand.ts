@@ -67,13 +67,27 @@ export function demandQueryKey(raw: string) {
     .slice(0, 80);
 }
 
-export function offMenuDishQuery(raw: string): string | null {
+/** Vague or non-dish words: "ცხარე რამე", "is it spicy", "сколько ждать". */
+const NOT_A_DISH_RE =
+  /რამე|რაიმე|რატომ|ბავშვ|ცხარე|მსუბუქ|ნოყიერ|ვეგეტარ|ვეგან|სამარხვ|ჯამ|სასმელ|something|anything|why|spicy|light|vegan|vegetarian|kids?|dishes|drinks?|options|is it|wait|что-нибудь|что-то|почему|остр|сытн|лёгк|легк|вегетар|веган|ждать|напит|блюд/i;
+
+/**
+ * The dish a guest asked for that may be missing from the menu.
+ * Chat (`requireAsk`): only a direct availability question ("სუში გაქვთ?",
+ * "do you have pizza?", "Есть суши?") counts; free conversation never does.
+ * Search: the typed text is the dish name.
+ */
+export function offMenuDishQuery(
+  raw: string,
+  options: { requireAsk?: boolean } = {},
+): string | null {
   const original = raw.trim();
   if (original.length < 3 || original.length > 120) return null;
 
   const extracted = original.match(
-    /^(?:do you have|have you got|is there|got any|can i (?:get|have)|გაქვთ(?:\s+თუ)?|არის(?:\s+თუ\s+არა)?|მინდა|გინდა|მომეცით|есть ли|у вас есть|можно|хочу)\s+(.+)$/i,
+    /^(?:do you have|have you got|is there|got any|can i (?:get|have)|გაქვთ(?:\s+თუ)?|არის(?:\s+თუ\s+არა)?|მინდა|გინდა|მომეცით|есть ли(?:\s+у\s+вас)?|у вас есть|есть|можно|хочу)\s+(.+)$/i,
   );
+  let asked = Boolean(extracted);
   let text = (extracted?.[1] ?? original).replace(/[?؟!.,!;:]+$/g, "").trim();
   // Georgian and Russian usually put the verb last: "სუში გაქვთ?", "суши есть?".
   // Without this the same dish is counted under two keys and never reaches
@@ -86,8 +100,11 @@ export function offMenuDishQuery(raw: string): string | null {
       // "რა სალათები გაქვთ?" browses the menu; it is not an ask for a dish.
       if (/^(?:რა|რომელი|რამე|what|which|any|что|какие|какой)(?:\s|$)/i.test(trailing[1])) return null;
       text = trailing[1].trim();
+      asked = true;
     }
   }
+  if (options.requireAsk && !asked) return null;
+  if (NOT_A_DISH_RE.test(text)) return null;
   if (SKIP_WHOLE.test(text)) return null;
   // Asking for advice ("რომელი სალათი მირჩიე", "ღვინო მირჩიე ცეზარს") is not
   // an ask for a dish the menu lacks; logging it pollutes the demand report.

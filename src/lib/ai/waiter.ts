@@ -187,3 +187,19 @@ export function localWaiterReply(input: {
     .join(", ")}. Chef wants ${pick?.name ?? "the risotto"} on more tables — ${pick?.wine_pairing ?? "ask for a pairing"}. You said: "${input.message}". Want me to build a ${input.mood ?? "classic"} three-course? Language: ${input.language}.`;
 }
 
+
+/**
+ * True when an EN/RU guest got a reply mostly in Georgian script. The long
+ * cached system prompt has Georgian examples, and the model sometimes drifts
+ * into them; the menu names for EN/RU are Latin/Cyrillic, so Georgian
+ * letters in the spoken text mean the wrong language.
+ */
+export function chefReplyInWrongLanguage(text: string, locale: "ka" | "en" | "ru") {
+  if (locale === "ka") return false;
+  const spoken = text.replace(/\n?DISH_IDS:[\s\S]*$/, "");
+  const georgian = (spoken.match(/[\u10A0-\u10FF]/g) ?? []).length;
+  const letters = (
+    spoken.match(/[A-Za-z\u00C0-\u024F\u0400-\u04FF\u10A0-\u10FF]/g) ?? []
+  ).length;
+  return letters > 0 && georgian / letters > 0.15;
+}

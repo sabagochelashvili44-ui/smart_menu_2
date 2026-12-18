@@ -72,6 +72,50 @@ function memoryKey(restaurantId: string, locale: string, model: string) {
   return `${restaurantId}::${locale}::${model}`;
 }
 
+/** Stable across serverless instances, so a cold instance can find the cache. */
+function remoteDisplayName(restaurantId: string, locale: string, model: string, hash: string) {
+  const modelTag = model.replace(/^models\//, "").replace(/[^a-z0-9.-]/gi, "");
+  return `chef-${restaurantId.slice(0, 8)}-${locale}-${modelTag}-${hash.slice(0, 10)}`.slice(0, 128);
+}
+
+/**
+ * Storage is billed per hour, and a hit only saves ~90% of the static input.
+ * Create a cache only after repeat traffic (2+ uncached turns in 10 min for
+ * this restaurant+locale+model on this instance); quiet restaurants pay no
+ * storage at all.
+ */
+export const GEMINI_MENU_CACHE_MIN_TURNS = 2;
+const DEMAND_WINDOW_MS = 10 * 60 * 1000;
+const LOOKUP_COOLDOWN_MS = 5 * 60 * 1000;
+const demand = new Map<string, number[]>();
+const lastLookup = new Map<string, number>();
+
+function noteDemand(key: string) {
+  const now = Date.now();
+  const recent = (demand.get(key) ?? []).filter((at) => now - at < DEMAND_WINDOW_MS);
+  recent.push(now);
+  demand.set(key, recent);
+  return recent.length;
+}
+
+/** Reuse a cache another instance already created instead of paying for a duplicate. */
+async function findRemoteCache(
+  ai: GoogleGenAI,
+  displayName: string,
+  model: string,
+): Promise<{ name: string; expiresAt: number } | null> {
+  const wanted = model.replace(/^models\//, "");
+  const pager = await ai.caches.list({ config: { pageSize: 100 } });
+  for await (const cache of pager) {
+    if (cache.displayName !== displayName) continue;
+    if (!String(cache.model ?? "").replace(/^models\//, "").startsWith(wanted)) continue;
+    const expiresAt = cache.expireTime ? Date.parse(cache.expireTime) : 0;
+    if (!cache.name || !Number.isFinite(expiresAt) || expiresAt < Date.now() + 60_000) continue;
+    return { name: cache.name, expiresAt };
+  }
+  return null;
+}
+
 function stillFresh(entry: MenuCacheEntry, hash: string) {
   return entry.hash === hash && entry.expiresAt > Date.now() + 15_000;
 }
@@ -124,6 +168,8 @@ export async function getOrCreateGeminiMenuCache(input: {
   model: string;
   hash: string;
   systemInstruction: string;
+  /** false: only reuse a cache another instance made; never create one. */
+  allowCreate?: boolean;
 }): Promise<string | null> {
   const restaurantId = input.restaurantId.trim();
   const locale = input.locale.trim() || "ka";
@@ -148,22 +194,38 @@ export async function getOrCreateGeminiMenuCache(input: {
   if (cacheCreateBlocked()) return null;
   if (!shouldCreateGeminiMenuCache(input.systemInstruction)) return null;
 
+  const displayName = remoteDisplayName(restaurantId, locale, model, hash);
   try {
     const ai = new GoogleGenAI({ apiKey });
+    const found = await findRemoteCache(ai, displayName, model).catch((error) => {
+      console.warn("[gemini-menu-cache] list failed", error);
+      return null;
+    });
+    if (found) {
+      memory.set(key, { name: found.name, hash, expiresAt: found.expiresAt, restaurantId, locale, model });
+      return found.name;
+    }
+    if (input.allowCreate === false) return null;
     const created = await ai.caches.create({
       model,
       config: {
-        displayName:
-          `chef-${restaurantId.slice(0, 8)}-${locale}-${hash.slice(0, 10)}`.slice(
-            0,
-            128,
-          ),
+        displayName,
         systemInstruction: input.systemInstruction,
         ttl: `${GEMINI_MENU_CACHE_TTL_SECONDS}s`,
       },
     });
     const name = created.name?.trim();
     if (!name) return null;
+    const cachedTokens = Number(created.usageMetadata?.totalTokenCount) || 0;
+    // Storage is not in restaurant_ai_usage (its feature check allows only
+    // request types); log the estimate so the bill can be reconciled.
+    console.info("[gemini-menu-cache] created", {
+      restaurantId,
+      locale,
+      model,
+      cachedTokens,
+      ttlSeconds: GEMINI_MENU_CACHE_TTL_SECONDS,
+    });
     const expireMs = created.expireTime
       ? Date.parse(created.expireTime)
       : Date.now() + GEMINI_MENU_CACHE_TTL_SECONDS * 1000;
@@ -197,7 +259,17 @@ export function warmGeminiMenuCache(input: {
   if (cacheCreateBlocked()) return;
   if (!shouldCreateGeminiMenuCache(input.systemInstruction)) return;
   if (peekGeminiMenuCache(input)) return;
-  void getOrCreateGeminiMenuCache(input).catch(() => {});
+  const key = memoryKey(input.restaurantId.trim(), input.locale.trim() || "ka", input.model.trim());
+  const turns = noteDemand(key);
+  const allowCreate = turns >= GEMINI_MENU_CACHE_MIN_TURNS;
+  // Below the traffic bar, still look for a cache another instance made,
+  // but not on every turn (a list call per message would add up).
+  if (!allowCreate) {
+    const last = lastLookup.get(key) ?? 0;
+    if (Date.now() - last < LOOKUP_COOLDOWN_MS) return;
+    lastLookup.set(key, Date.now());
+  }
+  void getOrCreateGeminiMenuCache({ ...input, allowCreate }).catch(() => {});
 }
 
 /** Dev/QA: seed an in-memory cache entry without calling Gemini. */

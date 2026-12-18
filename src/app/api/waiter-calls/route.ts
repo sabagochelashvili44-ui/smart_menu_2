@@ -21,6 +21,7 @@ import {
 import {
   filterLowRatingCalls,
   isGuestWaiterCallType,
+  isWaiterCallType,
   parseWaiterCallType,
   type WaiterCallType,
 } from "@/lib/waiter-call-types";
@@ -117,6 +118,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid waiter call" }, { status: 400 });
   }
 
+  // A missing type means "call the waiter" (older clients send none); an
+  // unknown one is a bad request, not a silent call_waiter.
+  const rawType = String(body?.call_type ?? "").trim();
+  if (rawType && !isWaiterCallType(rawType)) {
+    return NextResponse.json({ error: "Invalid call type." }, { status: 400 });
+  }
   const callType = parseWaiterCallType(body?.call_type);
   if (!isGuestWaiterCallType(callType)) {
     return NextResponse.json({ error: "Invalid waiter call" }, { status: 400 });

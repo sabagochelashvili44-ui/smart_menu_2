@@ -301,6 +301,48 @@ function withAllergenNote(
   return `${text}\n\n${note}`;
 }
 
+/** Built-in chips whose Georgian prompt text a saved restaurant chip may carry. */
+const BUILT_IN_CHIPS = [
+  ["wineMains", "wineMainsPrompt"],
+  ["wine", "winePrompt"],
+  ["vegetarian", "vegetarianPrompt"],
+  ["spicy", "spicyPrompt"],
+  ["chipQuickLunch", "chipQuickLunchPrompt"],
+  ["chipBestsellers", "chipBestsellersPrompt"],
+  ["chipDessert", "chipDessertPrompt"],
+  ["chipKids", "chipKidsPrompt"],
+  ["chipOther", "chipOtherPrompt"],
+] as const;
+
+/**
+ * Saved chips are stored in the language the admin typed (the defaults are
+ * Georgian). EN/RU guests get the translated built-in chip for a standard
+ * prompt; a custom chip written only in Georgian is hidden for them.
+ */
+function localizedQuickPrompts(
+  prompts: RestaurantAiPrompt[] | null | undefined,
+  locale: MenuLocale,
+): { id: string; label: string; prompt: string }[] {
+  const out: { id: string; label: string; prompt: string }[] = [];
+  for (const prompt of prompts ?? []) {
+    if (!prompt.isActive) continue;
+    const query = prompt.queryText.trim();
+    if (!query) continue;
+    if (locale === "ka") {
+      out.push({ id: prompt.id, label: promptChipLabel(prompt), prompt: query });
+      continue;
+    }
+    const known = BUILT_IN_CHIPS.find(([, promptKey]) => ui.ka[promptKey].trim() === query);
+    if (known) {
+      out.push({ id: prompt.id, label: ui[locale][known[0]], prompt: ui[locale][known[1]] });
+      continue;
+    }
+    if (/[\u10A0-\u10FF]/.test(`${prompt.label} ${query}`)) continue;
+    out.push({ id: prompt.id, label: promptChipLabel(prompt), prompt: query });
+  }
+  return out;
+}
+
 export function AiChatbot({
   open,
   onOpenChange,
@@ -947,18 +989,10 @@ export function AiChatbot({
 
   const hasMenu = dishes.some((dish) => dish.is_available !== false);
   const actionChips: { id: string; label: string; prompt: string }[] = [];
+  const customChips = localizedQuickPrompts(quickPrompts, locale);
   if (hasMenu) {
-    if (quickPrompts) {
-      for (const prompt of quickPrompts) {
-        if (!prompt.isActive) continue;
-        const query = prompt.queryText.trim();
-        if (!query) continue;
-        actionChips.push({
-          id: prompt.id,
-          label: promptChipLabel(prompt),
-          prompt: query,
-        });
-      }
+    if (customChips.length) {
+      actionChips.push(...customChips);
     } else {
       if (menuHasDrink(dishes)) {
         actionChips.push(
@@ -1161,9 +1195,9 @@ export function AiChatbot({
                   }
                 >
                 {message.role === "assistant" ? (
-                  <ChatRichText text={message.content} />
+                  <ChatRichText text={message.content} data-chat-text="assistant" />
                 ) : (
-                  <p className="whitespace-pre-wrap">{message.content}</p>
+                  <p className="whitespace-pre-wrap" data-chat-text="user">{message.content}</p>
                 )}
                 {message.dishes?.map((dish) => (
                   <ChatDishCard

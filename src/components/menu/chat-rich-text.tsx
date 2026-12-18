@@ -25,7 +25,15 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
  * Minimal markdown for chef replies: **bold** dish names and "- " bullet lines.
  * Renders React nodes only (no HTML injection); everything else stays plain text.
  */
-export function ChatRichText({ text, className }: { text: string; className?: string }) {
+export function ChatRichText({
+  text,
+  className,
+  "data-chat-text": dataChatText,
+}: {
+  text: string;
+  className?: string;
+  "data-chat-text"?: string;
+}) {
   const lines = text.split("\n");
   const blocks: ReactNode[] = [];
   let bullets: string[] = [];
@@ -69,5 +77,9 @@ export function ChatRichText({ text, className }: { text: string; className?: st
   flushParagraph();
   flushBullets();
 
-  return <div className={className ?? "space-y-1.5"}>{blocks}</div>;
+  return (
+    <div className={className ?? "space-y-1.5"} data-chat-text={dataChatText}>
+      {blocks}
+    </div>
+  );
 }

@@ -44,10 +44,13 @@ function DialogContent({
   children,
   showCloseButton = true,
   overlayClassName,
+  closeLabel = "Close",
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
   overlayClassName?: string
+  /** Screen-reader label for the X button, in the page's language. */
+  closeLabel?: string
 }) {
   return (
     <DialogPortal>
@@ -74,7 +77,7 @@ function DialogContent({
           >
             <XIcon
             />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{closeLabel}</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>

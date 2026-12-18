@@ -124,6 +124,28 @@ export function matchesCatalogType(d: AssistantDish, type: CatalogType): boolean
   }
 }
 
+/** Up to 3 dishes from different sections, closest to the section's median price. */
+function popularityFallbackPicks(pool: AssistantDish[], type: CatalogType | null) {
+  const mains = type ? pool : pool.filter(d => matchesCatalogType(d, "main"));
+  const source = mains.length ? mains : pool;
+  const priced = source.filter(d => (resolveMenuServing(d)?.price ?? 0) > 0);
+  const byCategory = new Map<string, AssistantDish[]>();
+  for (const d of priced) {
+    const key = (d.category ?? "").trim().toLowerCase();
+    byCategory.set(key, [...(byCategory.get(key) ?? []), d]);
+  }
+  const picks: AssistantDish[] = [];
+  for (const group of [...byCategory.values()].sort((a, b) => b.length - a.length)) {
+    const prices = group.map(d => resolveMenuServing(d)?.price ?? 0).sort((a, b) => a - b);
+    const median = prices[Math.floor(prices.length / 2)];
+    const pick = [...group].sort((a, b) =>
+      Math.abs((resolveMenuServing(a)?.price ?? 0) - median) - Math.abs((resolveMenuServing(b)?.price ?? 0) - median))[0];
+    if (pick) picks.push(pick);
+    if (picks.length === 3) break;
+  }
+  return picks;
+}
+
 /** Only rank stored measurements, over the complete available pool before limiting cards. */
 export function buildLocalChefGlobalReply({message:m,dishes,locale:l}: FactsInput): string|null {
   const min = /cheapest|least expensive|сам\p{L}*\s+деш[её]в|ყველაზე\s+იაფ/iu.test(m);
@@ -143,6 +165,14 @@ export function buildLocalChefGlobalReply({message:m,dishes,locale:l}: FactsInpu
     ? (top && pop ? rows.slice(0,Number(top[1])) : rows.filter(r=>r.v===first.v)).map(r=>r.d)
     : pop ? pool.filter(d=>d.is_popular) : [];
   const t = (en:string,ru:string,ka:string)=>localText(l,en,ru,ka);
+  if (!picks.length && pop) {
+    // No accepted orders yet: say so honestly, then still give the guest a
+    // useful start instead of a dead end (one main per section, mid-priced).
+    const starters = popularityFallbackPicks(pool.length ? pool : dishes.filter(d => d.is_available !== false), type);
+    if (starters.length) {
+      return `${t("We don't have enough orders yet to name bestsellers. A good place to start", "Пока недостаточно заказов, чтобы назвать хиты продаж. Для начала советую", "ბესტსელერების დასასახელებლად ჯერ საკმარისი შეკვეთები არ გვაქვს. დასაწყისისთვის გირჩევთ")}: ${starters.map(d => `**${dishNameFromFields(d,l)}** (${formatGel(resolveMenuServing(d)?.price ?? Number(d.price) ?? 0)})`).join(", ")}.\nDISH_IDS: ${starters.map(d=>d.id).filter(Boolean).join(",") || "none"}`;
+    }
+  }
   if (!picks.length) return t("The menu does not list enough information to rank these items.", "В меню недостаточно данных для такого сравнения.", "მენიუში ამ შედარებისთვის საკმარისი ინფორმაცია არ არის.")+"\nDISH_IDS: none";
   const label = slow ? t("Longest listed preparation time","Самое долгое указанное время приготовления","მომზადების ყველაზე ხანგრძლივი მითითებული დრო") : pop ? first ? t("Highest recorded order count","Больше всего зарегистрированных заказов","ყველაზე მეტი დაფიქსირებული შეკვეთა") : t("Marked popular on the menu","Отмечено в меню как популярное","მენიუში პოპულარულად მონიშნული") : min ? t("Lowest listed price","Самая низкая указанная цена","ყველაზე დაბალი მითითებული ფასი") : t("Highest listed price","Самая высокая указанная цена","ყველაზე მაღალი მითითებული ფასი");
   const value = !first ? "" : slow ? ` (${first.v} ${t("minutes","мин","წუთი")})` : pop ? ` (${first.v})` : ` (${formatGel(first.v)})`;

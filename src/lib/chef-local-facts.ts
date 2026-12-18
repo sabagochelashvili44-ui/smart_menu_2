@@ -26,7 +26,7 @@ import { canonicalDishPrice, resolveMenuServing, type DrinkPour } from "@/lib/me
 import { cartTotals } from "@/lib/service-fee";
 import {
   budgetAmount, buildLocalChefGlobalReply, countBeforeUnit, feeInclusive, fitsLimit, hasBudget,
-  hasServing, isExactMenuName, localText, matchesCatalogType, mentionedMenuDishes, servingQuote,
+  hasServing, isExactMenuName, isSideCategory, localText, matchesCatalogType, mentionedMenuDishes, servingQuote,
   requestedPour, strictlyUnder, validBudgetPrompt, type CatalogType,
 } from "@/lib/chef-catalog-facts";
 export { buildLocalChefGlobalReply } from "@/lib/chef-catalog-facts";
@@ -153,7 +153,7 @@ function scoreDishMatch(dish: AssistantDish, needles: string[]) {
 
 export function detectChefFactKind(message: string): ChefFactKind | null {
   const text = message.trim();
-  if (/^(?:do you (?:have|serve)|у вас есть|есть ли у вас|გაქვთ(?: თუ არა)?)\s+/iu.test(text) || /\sგაქვთ[?!.\s]*$|^is .+ on (?:your|the) menu[?!.\s]*$/iu.test(text)) return "availability";
+  if (/^(?:do you (?:have|serve)|у вас есть|есть(?: ли)?(?: у вас)?|გაქვთ(?: თუ არა)?)\s+/iu.test(text) || /\sგაქვთ[?!.\s]*$|^is .+ on (?:your|the) menu[?!.\s]*$/iu.test(text)) return "availability";
   if (/how (?:much time|long)|сколько (?:времени|минут)|რამდენ ხან/iu.test(text)) return "prep";
   if (/(?:how much|cost|сколько сто|რა ღირს|რამდენი ღირს)/iu.test(text)) return "price";
   if (/ინგრედიენტ|შემადგენლ|ingredients?|ингредиент|из чего|состав/i.test(text) && !isChefRecommendTurn(text, [])) return "ingredients";
@@ -261,11 +261,20 @@ const PERSONAL_DIET_ASK_RE =
 const CATEGORY_ASK_RE =
   /^(?:რა|რომელი|რანაირი|what|which|any|do you have|что|какие|какое|какой|есть ли)\s[\s\S]*(?:კერძ|სასმელ|დესერტ|სალათ|სუპ|ღვინ|ლიმონათ|ცხელ|ცივ|dish|drink|dessert|salad|soup|wine|main|starter|блюд|напит|десерт|салат|суп|вин|горяч|закуск)/iu;
 
+/**
+ * "ცხარე რამე გაქვთ?", "ბავშვისთვის რა გაქვთ?", "რა ღირს ჯამში?",
+ * "сколько ждать?": vague asks, totals and waiting time are not dish names,
+ * so they must never get "no item by that name".
+ */
+const VAGUE_SUBJECT_RE =
+  /რამე|რაიმე|ბავშვ|საბავშვ|ჯამ|სულ\s|მთლიან|ცხარე|მსუბუქ|ნოყიერ|something|anything|kids?|child|spicy|light|filling|total|altogether|in all|wait|что-нибудь|что-то|детск|ребен|ребён|остр|лёгк|легк|сытн|итого|в сумме|всего|ждать|ожидан/iu;
+
 function missingNamedFactReply(
   input: { message: string; dishes: AssistantDish[]; locale: MenuLocale },
   kind: ChefFactKind,
 ) {
   if (PERSONAL_DIET_ASK_RE.test(input.message)) return null;
+  if (VAGUE_SUBJECT_RE.test(input.message)) return null;
   if (CATEGORY_ASK_RE.test(input.message.trim())) return null;
   const subject = namedFactSubject(input.message);
   if (!subject) return null;
@@ -322,8 +331,12 @@ function displayName(dish: AssistantDish, locale: MenuLocale, siblings: Assistan
       ) || row.name.trim();
     return other === title;
   });
+  if (same.length <= 1) return title;
+  // Categories are stored in Georgian; EN/RU guests get the price instead.
   const category = dish.category?.trim();
-  return same.length > 1 && category ? `${title} (${category})` : title;
+  if (locale === "ka" && category) return `${title} (${category})`;
+  const price = resolveMenuServing(dish)?.price;
+  return price ? `${title} (${formatGel(price)})` : title;
 }
 
 function constrainedPool(
@@ -558,11 +571,11 @@ export function buildLocalChefFactReply(input: {
     (followUpDish && isChefFactFollowUp(input.message) ? "price" : null) ??
     (followUpDish && chefFollowUpOrdinal(input.message) != null ? "price" : null);
   if (!kind) return null;
-  const namedLookup = input.message.trim().match(/^(?:do you (?:have|serve)|у вас есть|есть ли(?: у вас)?|გაქვთ(?: თუ არა)?)\s+(.+?)\s*[?!.]*$|^(.+?)\s+გაქვთ[?!.\s]*$|^is\s+(.+?)\s+(?:available|on (?:your|the) menu)[?!.\s]*$/iu);
+  const namedLookup = input.message.trim().match(/^(?:do you (?:have|serve)|у вас есть|есть(?: ли)?(?: у вас)?|გაქვთ(?: თუ არა)?)\s+(.+?)\s*[?!.]*$|^(.+?)\s+გაქვთ[?!.\s]*$|^is\s+(.+?)\s+(?:available|on (?:your|the) menu)[?!.\s]*$/iu);
   const sought = (namedLookup?.[1] || namedLookup?.[2] || namedLookup?.[3])?.replace(/^(?:a|an|any|the)\s+/i,"").trim();
   if (sought && !exact.some(d=>isExactMenuName(d,sought))) {
     // Generic category and dietary questions belong to browse, not absence lookup.
-    if (CATEGORY_ASK_RE.test(input.message.trim()) || PERSONAL_DIET_ASK_RE.test(input.message)) return null;
+    if (CATEGORY_ASK_RE.test(input.message.trim()) || PERSONAL_DIET_ASK_RE.test(input.message) || VAGUE_SUBJECT_RE.test(sought)) return null;
     // "ხინკალი გაქვთ?" must not be "not found" when "ქალაქური ხინკალი" is listed.
     const soughtKey = stripKaEnding(queryKey(sought));
     if (
@@ -811,7 +824,10 @@ export function resolvePairingSubject(
   history: Array<{ role?: string; content?: string }> = [],
   state?: ChefConversationState,
 ): AssistantDish | null {
-  const named = matchNamedDishForFact(dishes, message, {
+  // "რა ღვინო შევუხამო…?": the guest's drink word must not pick a dish whose
+  // name contains it ("მიდიები თეთრ ღვინოში").
+  const subjectText = message.replace(DRINK_WORD_RE, " ");
+  const named = matchNamedDishForFact(dishes, subjectText, {
     includeUnavailable: true,
   });
   if (named) return named;
@@ -838,6 +854,9 @@ export function resolvePairingSubject(
   }
   return null;
 }
+
+const DRINK_WORD_RE =
+  /\S*(?:ღვინ|სასმელ|ლუდ|ლიმონათ|კოქტეილ)\S*|(?<![a-z])(?:wines?|drinks?|beers?|lemonades?|cocktails?|beverages?)(?![a-z])|\S*(?:вин[оауе]|напит|пив[оау]|лимонад|коктейл)\S*/giu;
 
 const DRINK_ASK_RE =
   /ღვინ|სასმელ|ლუდ|ლიმონათ|კოქტეილ|(?<![a-z])(?:wines?|drinks?|beers?|lemonades?|cocktails?|beverages?)(?![a-z])|вин[оауе]|напит|пив[оау]|лимонад|коктейл/i;
@@ -871,23 +890,17 @@ function tokenStem(token: string) {
   return token.length <= 4 ? token : token.slice(0, Math.max(4, token.length - 2));
 }
 
-/**
- * "ღვინო მირჩიე ცეზარს" / "wine for the caesar salad" / "вино к цезарю":
- * a drink ask about one specific food dish. Returns that dish only when it is
- * the single best match, so ambiguous asks fall through to other handlers.
- */
-export function drinkForDishSubject(
+/** Food dishes that best match the guest's words in a drink ask (ties included). */
+export function drinkSubjectCandidates(
   dishes: AssistantDish[],
   message: string,
-): AssistantDish | null {
+): AssistantDish[] {
   const text = message.trim();
-  if (!text || text.length > 140 || !DRINK_ASK_RE.test(text)) return null;
-  if (hasBudget(text) || detectChefFactKind(text)) return null;
+  if (!text || text.length > 140 || !DRINK_ASK_RE.test(text)) return [];
+  if (hasBudget(text) || detectChefFactKind(text)) return [];
   const guestTokens = wordTokens(text);
-  if (!guestTokens.length) return null;
-  let best: AssistantDish | null = null;
-  let bestScore = 0;
-  let tie = false;
+  if (!guestTokens.length) return [];
+  const best = new Map<AssistantDish, number>();
   for (const dish of dishes) {
     if (matchesCatalogType(dish, "drink") || matchesCatalogType(dish, "wine")) continue;
     for (const name of [dish.name, dish.name_en, dish.name_ru]) {
@@ -900,16 +913,111 @@ export function drinkForDishSubject(
       if (!hits || matched.every(isWeakDishToken)) continue;
       // Prefer the dish whose name is covered best, then the most words matched.
       const score = hits / tokens.length + hits * 0.01;
-      if (score > bestScore + 1e-9) {
-        best = dish;
-        bestScore = score;
-        tie = false;
-      } else if (Math.abs(score - bestScore) <= 1e-9 && best !== dish) {
-        tie = true;
-      }
+      if (score > (best.get(dish) ?? 0)) best.set(dish, score);
     }
   }
-  return best && !tie ? best : null;
+  // Sauces and sides only when nothing else matched ("მწვანე ტყემალი" must
+  // not join "მწვადი" on the short stem "მწვა").
+  const isSide = (dish: AssistantDish) =>
+    isSideCategory(dish.category) ||
+    /სოუს|ტყემალ|საწებელ|sauce|tkemali|соус|ткемали/i.test(
+      [dish.name, dish.name_en, dish.name_ru].filter(Boolean).join(" "),
+    );
+  const mains = [...best].filter(([dish]) => !isSide(dish));
+  const rows = mains.length ? mains : [...best];
+  const top = Math.max(0, ...rows.map(([, score]) => score));
+  if (!top) return [];
+  return rows.filter(([, score]) => Math.abs(score - top) <= 1e-9).map(([dish]) => dish);
+}
+
+/**
+ * "ღვინო მირჩიე ცეზარს" / "wine for the caesar salad" / "вино к цезарю":
+ * a drink ask about one specific food dish. Returns that dish only when it is
+ * the single best match, so ambiguous asks fall through to other handlers.
+ */
+export function drinkForDishSubject(
+  dishes: AssistantDish[],
+  message: string,
+): AssistantDish | null {
+  const candidates = drinkSubjectCandidates(dishes, message);
+  return candidates.length === 1 ? candidates[0]! : null;
+}
+
+const MEAT_ASK_RE = /ხორც|meat|мяс/i;
+const MAINS_ASK_RE = /ძირითად|კერძებ|mains?\b|main (?:dish|course)|dishes|основн|блюд/i;
+const MEAT_DISH_RE =
+  /ხორც|ქათამ|ქათმ|ღორ|ხბო|საქონ|ცხვრ|მწვად|ქაბაბ|ოჯახურ|ჩაქაფ|ჩაშუშ|chicken|pork|beef|veal|lamb|steak|kebab|mtsvadi|курин|цыпл|свин|говя|теля|баран|стейк|шашлык|кебаб/i;
+
+/**
+ * "რა ღვინო შევუხამო ძირითად კერძებს?" / "Какое вино к мясу?": no single
+ * dish is named, so rank the drinks the admin paired with the most mains
+ * (meat mains when the guest says meat).
+ */
+function generalDrinkPairingReply(input: {
+  message: string;
+  dishes: AssistantDish[];
+  locale: MenuLocale;
+  constraints?: ChefActiveConstraints;
+}): string | null {
+  const text = input.message;
+  if (!DRINK_ASK_RE.test(text)) return null;
+  const meat = MEAT_ASK_RE.test(text);
+  if (!meat && !MAINS_ASK_RE.test(text)) return null;
+  const wantsWine = /wine|ღვინ|вин[оауе]/i.test(text) && !/სასმელ|drink|напит/i.test(text);
+  const byId = new Map(
+    input.dishes
+      .filter((dish) => dish.id)
+      .map((dish) => [String(dish.id).toLowerCase(), dish] as const),
+  );
+  const mains = input.dishes.filter(
+    (dish) =>
+      dish.is_available !== false &&
+      matchesCatalogType(dish, "main") &&
+      (!meat ||
+        MEAT_DISH_RE.test(
+          [dish.name, dish.name_en, dish.name_ru, dish.category].filter(Boolean).join(" "),
+        )),
+  );
+  const tally = new Map<string, { drink: AssistantDish; mains: AssistantDish[] }>();
+  for (const main of mains) {
+    for (const raw of main.pairing_dish_ids ?? []) {
+      const drink = byId.get(String(raw).trim().toLowerCase());
+      if (!drink || drink.is_available === false) continue;
+      const isWine = matchesCatalogType(drink, "wine");
+      if (wantsWine ? !isWine : !(isWine || matchesCatalogType(drink, "drink"))) continue;
+      const key = String(drink.id).toLowerCase();
+      const row = tally.get(key) ?? { drink, mains: [] };
+      if (!row.mains.includes(main)) row.mains.push(main);
+      tally.set(key, row);
+    }
+  }
+  const allowed = new Set(
+    constrainedPool([...tally.values()].map((row) => row.drink), input.constraints),
+  );
+  const ranked = [...tally.values()]
+    .filter((row) => allowed.has(row.drink))
+    .sort((a, b) => b.mains.length - a.mains.length)
+    .slice(0, 3);
+  if (!ranked.length) return null;
+  const lines = ranked.map((row) => {
+    const dishesList = joinNames(
+      row.mains.slice(0, 3).map((main) => displayName(main, input.locale)),
+      input.locale,
+    );
+    return `- **${displayName(row.drink, input.locale)}** — ${localText(
+      input.locale,
+      `with ${dishesList}`,
+      `для блюд: ${dishesList}`,
+      polishGeorgianGrammar(`უხდება: ${dishesList}`),
+    )}`;
+  });
+  const intro = localText(
+    input.locale,
+    meat ? "For our meat dishes, the house pairings are:" : "For our main dishes, the house pairings are:",
+    meat ? "К мясным блюдам у нас рекомендуют:" : "К основным блюдам у нас рекомендуют:",
+    meat ? "ხორციან კერძებს ჩვენთან ასე ვუხამებთ:" : "ძირითად კერძებს ჩვენთან ასე ვუხამებთ:",
+  );
+  return `${intro}\n${lines.join("\n")}\nDISH_IDS: ${ranked.map((row) => row.drink.id).join(",")}`;
 }
 
 /**
@@ -928,6 +1036,27 @@ export function buildLocalChefPairingReply(input: {
   // "ღვინო მირჩიე ცეზარს": a drink ask about a named dish is a pairing ask,
   // even without pairing words, and must beat the generic wine list.
   const drinkSubject = drinkForDishSubject(input.dishes, input.message);
+  // "Какое вино к мясу?" names a food group, not a dish: answer from the
+  // admin's pairings before the plain wine list can take it.
+  if (!drinkSubject && MEAT_ASK_RE.test(input.message)) {
+    const meatPairing = generalDrinkPairingReply(input);
+    if (meatPairing) return meatPairing;
+  }
+  // "მწვადს რა ღვინო უხდება?": several dishes tie on the guest's words, so
+  // ask which one, listing them, instead of a generic "name a dish".
+  const tied = drinkSubjectCandidates(input.dishes, input.message);
+  if (!drinkSubject && tied.length > 1) {
+    const list = joinNames(
+      tied.slice(0, 4).map((dish) => displayName(dish, input.locale)),
+      input.locale,
+    );
+    return `${localText(
+      input.locale,
+      `Which one do you mean: ${list}? I'll tell you its house pairing.`,
+      `Какое именно блюдо: ${list}? Подскажу, что к нему подходит.`,
+      `რომელს გულისხმობთ: ${list}? გეტყვით, რა უხდება.`,
+    )}\nDISH_IDS: ${tied.slice(0, 4).map((dish) => dish.id).filter(Boolean).join(",") || "none"}`;
+  }
   if (
     !drinkSubject &&
     !hasPairingIntent(input.message, history) &&
@@ -950,6 +1079,8 @@ export function buildLocalChefPairingReply(input: {
     drinkSubject ??
     resolvePairingSubject(input.dishes, input.message, history, input.state);
   if (!subject) {
+    const general = generalDrinkPairingReply(input);
+    if (general) return general;
     // Explicit pairing ask without a dish → ask for a name.
     // Ambiguous follow-ups fall through to Gemini (e.g. category browse).
     if (!isOfficialPairingQuestion(input.message)) return null;
@@ -1075,6 +1206,9 @@ export function buildLocalChefCategoryReply(input: {
   )
     .filter((dish) => matchesCatalogType(dish, kind))
     .slice(0, 5);
+  // No kids' section: let the chef suggest light, mild dishes instead of
+  // telling a parent there is nothing for the child.
+  if (kind === "kids" && !matches.length) return null;
   const labels =
     input.locale === "en"
       ? {
@@ -1559,10 +1693,25 @@ export function buildLocalChefBudgetMenuReply(input: {
   };
   const drinkCandidates = drinkOptions();
   const mainsFloor = cheapestMain * party;
+  // The guest named a drink but no lemonade/wine fits: water, tea or coffee
+  // is a better answer than "a drink no longer fits".
+  const guestAskedDrink = /სასმ|სასმლ|ღვინ|ლიმონათ|drink|wine|lemonade|напит|вин[оа]|лимонад/i.test(input.message);
+  const basicDrinks = (): Line[] =>
+    skipDrinks || !guestAskedDrink
+      ? []
+      : available
+          .filter((dish) => matchesCatalogType(dish, "drink") && (!noAlcohol || !matchesCatalogType(dish, "wine")))
+          .flatMap((dish) => {
+            const serving = resolveMenuServing(dish, "glass") ?? resolveMenuServing(dish);
+            const unit = serving?.price ?? canonicalDishPrice(dish);
+            return unit > 0 ? [{ dish, qty: party, unit, pour: serving?.pour ?? null }] : [];
+          })
+          .sort((a, b) => a.unit - b.unit);
   const drinkLine =
     drinkCandidates.find((row) => fits(mainsFloor + row.unit * row.qty) &&
       row.unit * row.qty <= Math.max(budget * 0.3, row.unit * (row.pour === "bottle" ? row.qty : 1))) ??
-    [...drinkCandidates].sort((a, b) => a.unit * a.qty - b.unit * b.qty).find((row) => fits(mainsFloor + row.unit * row.qty));
+    [...drinkCandidates].sort((a, b) => a.unit * a.qty - b.unit * b.qty).find((row) => fits(mainsFloor + row.unit * row.qty)) ??
+    basicDrinks().find((row) => fits(mainsFloor + row.unit * row.qty));
   const drinkCost = drinkLine ? drinkLine.unit * drinkLine.qty : 0;
 
   const capForMains = Math.max(mainsFloor, budget / (1 + fee / 100) - drinkCost);

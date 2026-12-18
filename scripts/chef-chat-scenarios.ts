@@ -17,10 +17,13 @@ import {
   buildLocalChefFactReply,
   buildLocalChefRecommendReply,
   buildLocalChefPairingReply,
+  buildLocalChefGlobalReply,
   detectChefFactKind,
   drinkForDishSubject,
   matchNamedDishForFact,
+  resolvePairingSubject,
 } from "../src/lib/chef-local-facts";
+import { chefReplyInWrongLanguage } from "../src/lib/ai/waiter";
 import {
   dishesForLiveStock,
   dishesFromIds,
@@ -345,16 +348,13 @@ function add(id: string, name: string, run: () => void) {
 }
 
 // ─── Routing ───────────────────────────────────────────────────────────────
+// Flash only for 2+ constraint kinds (diet, budget, guests, meal).
 const flashMsgs = [
-  "მირჩიე სამარხვო ან ვეგეტარიანული კერძები, რომლებიც ახლა მენიუშია.",
-  "მირჩიეთ სწრაფი ლანჩი",
-  "რომელია ტოპ 3 ბესტსელერი?",
-  "სხვა რამე მირჩიე",
-  "recommend something hearty",
-  "посоветуй блюда",
-  "მირჩიე დესერტი",
   "dinner for two please",
   "lunch under 25 gel please",
+  "ვეგეტარიანული ვახშამი 3 პერსონაზე",
+  "vegan options under ₾30",
+  "ужин на двоих до 100 лари",
 ];
 flashMsgs.forEach((m, i) =>
   add(`route-flash-${i + 1}`, `route flash: ${m.slice(0, 40)}`, () => {
@@ -363,6 +363,13 @@ flashMsgs.forEach((m, i) =>
 );
 
 const liteMsgs = [
+  "მირჩიე სამარხვო ან ვეგეტარიანული კერძები, რომლებიც ახლა მენიუშია.",
+  "მირჩიეთ სწრაფი ლანჩი",
+  "რომელია ტოპ 3 ბესტსელერი?",
+  "სხვა რამე მირჩიე",
+  "recommend something hearty",
+  "посоветуй блюда",
+  "მირჩიე დესერტი",
   "რა ღირს ლობიო?",
   "ლობიოს ინგრედიენტები რა არის?",
   "ხაჭაპურის ალერგენები?",
@@ -1065,7 +1072,8 @@ add("diet-wine-no-diet-tag", "wine not tagged vegetarian meal", () => {
 add("e2e-chip-veg", "vegetarian chip full local path", () => {
   const message =
     "მირჩიე სამარხვო ან ვეგეტარიანული კერძები, რომლებიც ახლა მენიუშია.";
-  assert(routeChefModel(message) === "flash", "would be flash if gemini");
+  // One constraint kind (diet): Lite, and the server filters the menu first.
+  assert(routeChefModel(message) === "lite", "would be lite if gemini");
   const local = buildLocalChefRecommendReply({
     message,
     dishes: menu,
@@ -1108,8 +1116,8 @@ add("e2e-bestsellers-not-local-veg", "bestsellers not captured by veg local", ()
     routeChefModel(
       "რომელია დღეს თქვენი მენიუს ტოპ 3 ყველაზე პოპულარული კერძი?",
     ),
-    "flash",
-    "flash",
+    "lite",
+    "lite (answered locally from order counts anyway)",
   );
 });
 
@@ -1363,6 +1371,75 @@ add("drink-for-named-dish", "wine ask about a named dish returns its curated pai
   eq(drinkForDishSubject(pairMenu, "რა ღირს ცეზარი ღვინით?"), null, "price question");
 });
 
+add("reply-language-check", "EN/RU replies written in Georgian are caught", () => {
+  eq(chefReplyInWrongLanguage("მოგესალმებით! გირჩევთ **ხინკალს**.\nDISH_IDS: none", "en"), true, "ka reply to en");
+  eq(chefReplyInWrongLanguage("We recommend **Khinkali** and Saperavi.\nDISH_IDS: none", "en"), false, "en reply");
+  eq(chefReplyInWrongLanguage("Рекомендую **Хинкали** — сочные и горячие.", "ru"), false, "ru reply");
+  eq(chefReplyInWrongLanguage("გირჩევთ ხინკალს.", "ka"), false, "ka guest");
+  // One Georgian dish name inside an English sentence is fine.
+  eq(chefReplyInWrongLanguage("Try our Khinkali, called ხინკალი locally, with Saperavi red wine tonight.", "en"), false, "one ka word");
+});
+
+add("popular-without-orders", "bestseller asks without order data still suggest dishes", () => {
+  const noOrders = menu.map((d) => ({ ...d, order_count: 0, is_popular: false }));
+  for (const [message, locale] of [
+    ["რომელია დღეს თქვენი მენიუს ტოპ 3 ყველაზე პოპულარული კერძი?", "ka"],
+    ["What are your top 3 bestsellers today?", "en"],
+    ["რა არის დღეს ყველაზე პოპულარული კერძები მენიუში?", "ka"],
+  ] as const) {
+    const reply = buildLocalChefGlobalReply({ message, dishes: noOrders, locale }) ?? "";
+    assert(!/enough information|საკმარისი ინფორმაცია/.test(reply), `no dead end: ${message}`);
+    includes(reply, /DISH_IDS: [0-9a-f-]{36}/, `cards: ${message}`);
+  }
+  // With real order counts it still ranks by them.
+  const ranked = menu.map((d, i) => ({ ...d, order_count: i === 0 ? 50 : 0 }));
+  includes(buildLocalChefGlobalReply({ message: "most popular dish?", dishes: ranked, locale: "en" }) ?? "", /Highest recorded order count/, "ranked");
+});
+
+add("wine-word-in-dish-name", "general wine asks don't pick 'mussels in white wine'", () => {
+  const mussels = "33333333-3333-4333-8333-333333333333";
+  const tsinandali = "22222222-2222-4222-8222-222222222222";
+  const pork = "55555555-5555-4555-8555-555555555555";
+  const rkatsiteli = "66666666-6666-4666-8666-666666666666";
+  const pairMenu: AssistantDish[] = [
+    { id: mussels, name: "მიდიები თეთრ ღვინოში", name_en: "Mussels in White Wine", price: 32, category: "ძირითადი კერძები", ingredients: [], allergens: [], is_available: true, pairing_dish_ids: [tsinandali] },
+    { id: pork, name: "ღორის მწვადი", name_en: "Pork Mtsvadi", name_ru: "Шашлык из свинины", price: 24, category: "ძირითადი კერძები", ingredients: [], allergens: [], is_available: true, pairing_dish_ids: [rkatsiteli] },
+    { id: tsinandali, name: "წინანდალი", name_en: "Tsinandali", name_ru: "Цинандали", price: 52, category: "ღვინო", ingredients: [], allergens: [], is_available: true },
+    { id: rkatsiteli, name: "ქვევრის რქაწითელი", name_en: "Qvevri Rkatsiteli", name_ru: "Ркацители из квеври", price: 48, category: "ღვინო", ingredients: [], allergens: [], is_available: true },
+  ];
+  const chip = "რა ღვინო ან სასმელი შევუხამო ამ მენიუს ძირითად კერძებს? მხოლოდ ის, რაც ამ მენიუშია.";
+  eq(resolvePairingSubject(pairMenu, chip), null, "no single subject");
+  const general = buildLocalChefPairingReply({ message: chip, dishes: pairMenu, locale: "ka" }) ?? "";
+  includes(general, /წინანდალი/, "lists tsinandali");
+  includes(general, /ქვევრის რქაწითელი/, "lists rkatsiteli");
+  // Meat ask: only the wine paired with meat.
+  const meat = buildLocalChefPairingReply({ message: "Какое вино к мясу?", dishes: pairMenu, locale: "ru" }) ?? "";
+  includes(meat, new RegExp(`DISH_IDS: ${rkatsiteli}$`), "meat → rkatsiteli only");
+  // Asking about the mussels dish itself still works.
+  eq(resolvePairingSubject(pairMenu, "რა ღვინო უხდება მიდიებს თეთრ ღვინოში?")?.id, mussels, "named mussels");
+});
+
+add("vague-asks-not-missing-dish", "vague asks never say 'no item by that name'", () => {
+  for (const [message, locale] of [
+    ["ცხარე რამე გაქვთ?", "ka"],
+    ["ბავშვისთვის რა გაქვთ?", "ka"],
+    ["რა ღირს ჯამში?", "ka"],
+    ["сколько ждать?", "ru"],
+    ["Есть что-нибудь острое?", "ru"],
+  ] as const) {
+    const reply = buildLocalChefFactReply({ message, dishes: menu, locale }) ?? "";
+    assert(!/ვერ მოიძებნა|нет позиции|can't find/.test(reply), `not 'missing': ${message}`);
+  }
+  // Real misses are still answered for free.
+  includes(buildLocalChefFactReply({ message: "სუში გაქვთ?", dishes: menu, locale: "ka" }) ?? "", /ვერ მოიძებნა/, "sushi ka");
+  includes(buildLocalChefFactReply({ message: "Есть суши?", dishes: menu, locale: "ru" }) ?? "", /нет позиции/, "sushi ru");
+});
+
+add("kids-without-section", "no kids' section → chef suggests instead of 'none'", () => {
+  const noKids = menu.filter((d) => !/საბავშვ|kids|детск/i.test(d.category ?? ""));
+  eq(buildLocalChefCategoryReply({ message: "What works as a kids' dish on this menu?", dishes: noKids, locale: "en" }), null, "falls through");
+});
+
 add("budget-party-too-small", "tiny budget for a party is declined honestly", () => {
   const reply = buildLocalChefBudgetMenuReply({
     message: "5 ლარში 4 პერსონაზე მირჩიე",
@@ -1492,7 +1569,8 @@ geminiOnlyChips.forEach((m, i) =>
       null,
       "not local fact",
     );
-    eq(routeChefModel(m), "flash", "flash");
+    // Only "dinner for two" combines two constraint kinds (meal + guests).
+    eq(routeChefModel(m), /dinner for two/.test(m) ? "flash" : "lite", "route");
   }),
 );
 

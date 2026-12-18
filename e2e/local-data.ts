@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { isBarCategory } from "./rules";
+import { matchesCatalogType } from "../src/lib/chef-catalog-facts";
 
 export const TABLE_NUMBERS = {
   lunch: "E2E-A",
@@ -23,6 +24,7 @@ export type CatalogDish = {
   prices: number[];
   lane: "food" | "bar";
   categoryId: string;
+  categoryName: string;
   station: string;
   menuRole: string;
   available: boolean;
@@ -236,6 +238,7 @@ export async function loadFixture(
       prices,
       lane,
       categoryId: String(dish.category_id ?? ""),
+      categoryName: String(category.name ?? ""),
       station: String(category.station ?? ""),
       menuRole: String(category.menu_role ?? ""),
       available: dish.is_available !== false,
@@ -288,7 +291,18 @@ export async function loadFixture(
       ? drinkSource.bottlePrice!
       : drinkSource.price;
 
-  const mains = catalog.filter((dish) => dish.available && dish.lane === "food" && dish.price > 0);
+  // Real mains only, by the same rule the chef uses (no sauces, sides,
+  // salads, soups or desserts).
+  const mains = catalog.filter(
+    (dish) =>
+      dish.available &&
+      dish.lane === "food" &&
+      dish.price > 0 &&
+      matchesCatalogType(
+        { name: dish.name, name_en: dish.name_en, name_ru: dish.name_ru, category: dish.categoryName },
+        "main",
+      ),
+  );
   const prices = [...new Set(mains.map((dish) => dish.price))].sort((a, b) => a - b);
   const cheapest = prices[0] ?? 0;
   const nextPrice = prices.find((price) => price > cheapest);
@@ -306,7 +320,12 @@ export async function loadFixture(
   const cheapestDrink = Math.min(
     ...drinks.map((dish) => dish.glassPrice || dish.bottlePrice || dish.price || Number.POSITIVE_INFINITY),
   );
-  const pairBudget = Number((cheapest + (Number.isFinite(cheapestDrink) ? cheapestDrink : 0)).toFixed(2));
+  // The chef checks budgets with the service fee included, so the fixture
+  // budget must cover the cheapest main + drink plus the fee.
+  const feeFactor = 1 + Number(house.service_fee_percent ?? 0) / 100;
+  const pairBudget = Math.ceil(
+    (cheapest + (Number.isFinite(cheapestDrink) ? cheapestDrink : 0)) * feeFactor,
+  );
 
   const haystack = catalog
     .flatMap((dish) => [dish.name, dish.name_en, dish.name_ru, ...dish.prices.map(String)])

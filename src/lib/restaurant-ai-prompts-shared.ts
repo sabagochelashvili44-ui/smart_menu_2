@@ -34,7 +34,7 @@ export const DEFAULT_AI_PROMPTS: Omit<
     sortOrder: 1,
   },
   {
-    icon: "🌶️",
+    icon: "⭐",
     label: "რა არის ყველაზე პოპულარული?",
     queryText: "რა არის დღეს ყველაზე პოპულარული კერძები მენიუში?",
     isActive: true,

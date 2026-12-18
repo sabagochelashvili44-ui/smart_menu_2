@@ -133,7 +133,7 @@ export function ServiceFeedbackDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="gap-5 rounded-2xl bg-popover/90 p-6 backdrop-blur-md sm:max-w-md">
+      <DialogContent closeLabel={copy.closeDialog} className="gap-5 rounded-2xl bg-popover/90 p-6 backdrop-blur-md sm:max-w-md">
         {step === "rate" ? (
           <>
             <DialogHeader className="text-center">

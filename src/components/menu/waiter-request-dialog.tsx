@@ -74,7 +74,7 @@ export function WaiterRequestDialog({
     lineTitle?.(line) ?? dishLabel(line.name, locale);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="top-auto bottom-(--vv-bottom,0px) left-0 flex max-h-[min(40rem,calc(100dvh-var(--vv-bottom,0px)))] w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-t-2xl rounded-b-none p-0 sm:left-1/2 sm:max-w-md sm:-translate-x-1/2 sm:translate-y-0 sm:rounded-2xl">
+      <DialogContent closeLabel={ui[locale].closeDialog} className="top-auto bottom-(--vv-bottom,0px) left-0 flex max-h-[min(40rem,calc(100dvh-var(--vv-bottom,0px)))] w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-t-2xl rounded-b-none p-0 sm:left-1/2 sm:max-w-md sm:-translate-x-1/2 sm:translate-y-0 sm:rounded-2xl">
         <DialogHeader className="shrink-0 px-4 pt-4 pr-12 pb-3">
           <DialogTitle>{copy.requestTitle}</DialogTitle>
           <DialogDescription>{copy.requestHint}</DialogDescription>
