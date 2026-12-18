@@ -1,6 +1,7 @@
 "use client";
 
 import type { WaiterCallAlert } from "@/app/admin/actions";
+import { freeTable } from "@/app/admin/table-actions";
 import { useAdminLocale } from "@/components/admin/admin-locale";
 import {
   OrderEditDialog,
@@ -1006,6 +1007,20 @@ export function KitchenBoard({
     }
   }
 
+  /** Guests left: close the table's cart and its tickets for the next guests. */
+  async function releaseTableFromBoard(call: WaiterCallAlert) {
+    if (!call.table_id || !window.confirm(t.freeTableConfirm)) return;
+    const previous = calls;
+    const ids = calls.filter((row) => row.table_id === call.table_id).map((row) => row.id);
+    for (const id of ids) dismissedIdsRef.current.add(id);
+    setCalls((current) => current.filter((row) => row.table_id !== call.table_id));
+    const result = await freeTable(call.table_id).catch(() => ({ error: "failed" }));
+    if (result.error) {
+      for (const id of ids) dismissedIdsRef.current.delete(id);
+      setCalls(previous);
+    }
+  }
+
   async function completeFloorCall(id: string) {
     const previous = calls;
     dismissedIdsRef.current.add(id);
@@ -1315,6 +1330,15 @@ export function KitchenBoard({
                     >
                       {t.editOrder}
                     </Button>
+                    {call.table_id ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => void releaseTableFromBoard(call)}
+                      >
+                        {t.freeTable}
+                      </Button>
+                    ) : null}
                   </div>
                 )}
               </article>

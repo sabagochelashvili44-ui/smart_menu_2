@@ -1,12 +1,15 @@
 "use client";
 
 import { addAdminTable, deleteAdminTable } from "@/app/admin/actions";
+import { freeTable, loadTableSessionsAction } from "@/app/admin/table-actions";
+import { formatGel } from "@/lib/menu-copy";
+import type { TableSession } from "@/lib/table-release";
 import { useAdminLocale } from "@/components/admin/admin-locale";
 import { Button } from "@/components/ui/button";
 import { guestMenuUrl } from "@/lib/app-url";
 import { restaurantPublicKey } from "@/lib/restaurant-brand";
 import type { AdminRestaurant, AdminTable } from "@/lib/supabaseAdmin";
-import { PrinterIcon, Trash2Icon } from "lucide-react";
+import { DoorOpenIcon, PrinterIcon, Trash2Icon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import QRCode from "qrcode";
 
@@ -42,6 +45,53 @@ export function QrTables({
   const [pending, setPending] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [printId, setPrintId] = useState<string | null>(null);
+  const [sessions, setSessions] = useState<Record<string, TableSession>>({});
+  const [freeingId, setFreeingId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const refreshSessions = useCallback(async () => {
+    const rows = await loadTableSessionsAction().catch(() => null);
+    if (!rows) return;
+    setSessions(Object.fromEntries(rows.map((row) => [row.tableId, row])));
+  }, []);
+
+  // Who is seated where; refreshed while the page is open.
+  useEffect(() => {
+    const first = window.setTimeout(() => void refreshSessions(), 0);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refreshSessions();
+    }, 15000);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(timer);
+    };
+  }, [refreshSessions]);
+
+  const releaseTable = useCallback(
+    async (table: AdminTable) => {
+      if (freeingId) return;
+      const session = sessions[table.id];
+      const warning = session?.unconfirmed
+        ? "\n\n" + t.freeTableUnconfirmed.replace("{n}", String(session.unconfirmed))
+        : "";
+      if (!window.confirm(t.freeTableConfirm + warning)) return;
+      setFreeingId(table.id);
+      const result = await freeTable(table.id);
+      setFreeingId(null);
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+      setError(null);
+      setNotice(t.tableFreed.replace("{table}", table.table_number));
+      setSessions((current) => {
+        const next = { ...current };
+        delete next[table.id];
+        return next;
+      });
+    },
+    [freeingId, sessions, t.freeTableConfirm, t.freeTableUnconfirmed, t.tableFreed],
+  );
 
   // Fresh server data replaces the local copy.
   const [shownTables, setShownTables] = useState(tables);
@@ -153,8 +203,12 @@ export function QrTables({
           {t.printQr}
         </Button>
       </div>
+      <p className="text-muted-foreground text-xs leading-relaxed print:hidden">{t.freeTableHint}</p>
       {error ? (
         <p className="text-destructive text-sm print:hidden">{error}</p>
+      ) : null}
+      {notice ? (
+        <p className="text-sm text-emerald-700 print:hidden" role="status">{notice}</p>
       ) : null}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 print:grid-cols-2">
         {rows.map((table) => (
@@ -179,12 +233,39 @@ export function QrTables({
             <p className="font-medium">
               {restaurant.name} · {table.table_number}
             </p>
+            {table.id.startsWith("temp-") ? null : (
+              <p
+                className={
+                  sessions[table.id]
+                    ? "rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-900 print:hidden"
+                    : "rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs text-emerald-800 print:hidden"
+                }
+              >
+                {!sessions[table.id]
+                  ? t.tableStatusFree
+                  : sessions[table.id].items > 0
+                    ? t.tableBusy
+                        .replace("{n}", String(sessions[table.id].items))
+                        .replace("{sum}", formatGel(sessions[table.id].subtotal))
+                    : t.tableBusyTickets.replace("{n}", String(sessions[table.id].tickets))}
+              </p>
+            )}
             <p className="text-muted-foreground break-all text-center text-xs print:hidden">
               {table.id.startsWith("temp-")
                 ? ""
                 : guestMenuUrl(restaurantKey, table.id)}
             </p>
             <div className="mt-1 flex w-full flex-col gap-2 print:hidden">
+              {sessions[table.id] ? (
+                <Button
+                  size="sm"
+                  disabled={Boolean(freeingId)}
+                  onClick={() => void releaseTable(table)}
+                >
+                  <DoorOpenIcon data-icon="inline-start" />
+                  {t.freeTable}
+                </Button>
+              ) : null}
               <Button
                 variant="outline"
                 size="sm"
