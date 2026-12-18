@@ -30,7 +30,9 @@ const AdminLocaleContext = createContext<{
 
 export function AdminLocaleProvider({
   children,
-  initialLocale = "ka",
+  // Sign-in and password pages open in English until a language is chosen;
+  // the admin layout passes the saved language.
+  initialLocale = "en",
 }: {
   children: ReactNode;
   /** From the cookie, so the server and the first client render agree. */

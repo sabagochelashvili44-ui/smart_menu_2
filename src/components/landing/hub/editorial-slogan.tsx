@@ -4,12 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
+import { useLandingLocale } from "@/components/landing/landing-locale";
 
 export function EditorialSlogan({ className }: { className?: string }) {
   const sectionRef = useRef<HTMLElement>(null);
   const [inView, setSloganIn] = useState(false);
   const [animKey, setAnimKey] = useState(0);
   const reduced = usePrefersReducedMotion();
+  const { t } = useLandingLocale();
   const sloganIn = inView || reduced;
 
   useEffect(() => {
@@ -91,7 +93,7 @@ export function EditorialSlogan({ className }: { className?: string }) {
                 sloganIn && "is-in",
               )}
             >
-              ახალი სტანდარტი
+              {t.sloganLine1}
             </span>
             <span
               key={`l2-${animKey}`}
@@ -100,7 +102,7 @@ export function EditorialSlogan({ className }: { className?: string }) {
                 sloganIn && "is-in",
               )}
             >
-              შენი სივრცისთვის
+              {t.sloganLine2}
             </span>
           </h2>
         </div>

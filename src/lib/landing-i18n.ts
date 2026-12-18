@@ -41,6 +41,8 @@ type LandingCopy = {
   language: string;
   heroTitle: string;
   heroSub: string;
+  sloganLine1: string;
+  sloganLine2: string;
   ctaDemo: string;
   ctaAdmin: string;
   platformEyebrow: string;
@@ -109,6 +111,8 @@ const en: LandingCopy = {
   requestAccess: "Request Access",
   language: "Language",
   heroTitle: "The new standard of gastronomic service.",
+  sloganLine1: "A new standard",
+  sloganLine2: "for your space",
   heroSub:
     "Take your restaurant to the highest level. Give guests a flawless interactive experience, simplify order management, and boost efficiency with a personal digital assistant.",
   ctaDemo: "Explore Sample Menu",
@@ -188,6 +192,8 @@ const ka: LandingCopy = {
   requestAccess: "წვდომის მოთხოვნა",
   language: "ენა",
   heroTitle: "გასტრონომიული სერვისის ახალი სტანდარტი.",
+  sloganLine1: "ახალი სტანდარტი",
+  sloganLine2: "შენი სივრცისთვის",
   heroSub:
     "აიყვანე შენი რესტორანი უმაღლეს საფეხურზე. შეუქმენი სტუმრებს უნაკლო ინტერაქტიული გამოცდილება, გაამარტივე შეკვეთების მართვა და გაზარდე ეფექტურობა პერსონალური ციფრული ასისტენტით.",
   ctaDemo: "სანიმუშო მენიუს ნახვა",
@@ -268,6 +274,8 @@ const ru: LandingCopy = {
   requestAccess: "Запросить доступ",
   language: "Язык",
   heroTitle: "Новый стандарт гастрономического сервиса.",
+  sloganLine1: "Новый стандарт",
+  sloganLine2: "для вашего заведения",
   heroSub:
     "Поднимите ресторан на новый уровень. Дайте гостям безупречный интерактивный опыт, упростите управление заказами и повысьте эффективность с персональным цифровым ассистентом.",
   ctaDemo: "Смотреть демо-меню",
