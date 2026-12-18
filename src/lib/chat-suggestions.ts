@@ -27,6 +27,8 @@ export type ChatSuggestDish = {
   carbs?: number | null;
   fat?: number | null;
   prep_minutes?: number | null;
+  serves?: number | null;
+  portion_size?: string | null;
   pairReason?: string;
 };
 

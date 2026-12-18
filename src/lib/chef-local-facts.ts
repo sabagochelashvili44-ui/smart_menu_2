@@ -46,6 +46,12 @@ import {
   type ChefBudgetPlan,
   type ChefConversationState,
 } from "@/lib/chef-chat-state";
+import { localizePortionSize, parseServes, servesLabel, servesOf, servingsFor } from "@/lib/dish-portion";
+
+/** Bottles for a party: the restaurant-set "serves", else ~4 glasses a bottle. */
+function bottlesFor(dish: AssistantDish, party: number) {
+  return parseServes(dish.serves) ? servingsFor(dish, party) : Math.ceil(Math.max(1, party) / 4);
+}
 
 export type ChefFactKind =
   | "price"
@@ -53,6 +59,7 @@ export type ChefFactKind =
   | "allergens"
   | "macros"
   | "prep"
+  | "portion"
   | "availability";
 
 function stripKaEnding(word: string) {
@@ -155,6 +162,8 @@ export function detectChefFactKind(message: string): ChefFactKind | null {
   const text = message.trim();
   if (/^(?:do you (?:have|serve)|у вас есть|есть(?: ли)?(?: у вас)?|გაქვთ(?: თუ არა)?)\s+/iu.test(text) || /\sგაქვთ[?!.\s]*$|^is .+ on (?:your|the) menu[?!.\s]*$/iu.test(text)) return "availability";
   if (/how (?:much time|long)|сколько (?:времени|минут)|რამდენ ხან/iu.test(text)) return "prep";
+  // Size / "is it enough for two" — never a budget question ("100 ლარი გვეყოფა?").
+  if (PORTION_ASK_RE.test(text) && !hasBudget(text)) return "portion";
   if (/(?:how much|cost|сколько сто|რა ღირს|რამდენი ღირს)/iu.test(text)) return "price";
   if (/ინგრედიენტ|შემადგენლ|ingredients?|ингредиент|из чего|состав/i.test(text) && !isChefRecommendTurn(text, [])) return "ingredients";
   if (!text || isChefRecommendTurn(text, []) || !isChefFactTurn(text)) {
@@ -510,6 +519,46 @@ function buildPrepReply(dish: AssistantDish, locale: MenuLocale) {
   return `${name} დაახლოებით ${minutes} წუთში მზადდება.`;
 }
 
+
+const PORTION_ASK_RE =
+  /how (?:big|large)|portion size|size of (?:the |a |one )?(?:portion|serving)|how many (?:people|persons|guests)|is (?:it|one|that) enough|enough for|(?:serves?|feeds?) how many|how many (?:grams|pieces)|რამხელა|რა ზომ|ზომა|ულუფა რამდენ|რამდენ(?:ი)? (?:კაც|ადამიან|პერსონ|გრამ|ცალ)|ეყოფა|ეყოფათ|გვეყოფა|ჰყოფნის|какого размера|размер порци|на сколько (?:человек|персон|гостей)|хватит|сколько грамм|сколько штук|большая (?:ли )?порци/iu;
+
+/** "ორზე" / "სამზე" — Georgian "for two/three" that partySizeFromText leaves alone. */
+function portionPartySize(message: string) {
+  const fromText = partySizeFromText(message);
+  if (fromText) return fromText;
+  const ka = message.match(/(?<![\p{L}\d])(ერთ|ორ|სამ|ოთხ|ხუთ|ექვს|შვიდ|რვა|ცხრა|ათ|\d{1,2})(?:-?ზე)(?![\p{L}])/iu);
+  if (!ka) return null;
+  const words: Record<string, number> = { ერთ: 1, ორ: 2, სამ: 3, ოთხ: 4, ხუთ: 5, ექვს: 6, შვიდ: 7, რვა: 8, ცხრა: 9, ათ: 10 };
+  const n = /^\d+$/.test(ka[1]) ? Number(ka[1]) : words[ka[1]];
+  return n && n >= 1 && n <= 20 ? n : null;
+}
+
+function buildPortionReply(dish: AssistantDish, message: string, locale: MenuLocale) {
+  const name = displayName(dish, locale);
+  const size = localizePortionSize(dish.portion_size, locale);
+  const serves = parseServes(dish.serves);
+  const party = portionPartySize(message);
+  const t = (en: string, ru: string, ka: string) => localText(locale, en, ru, ka);
+  const facts = [
+    size,
+    serves && serves > 1 ? servesLabel(serves, locale)?.toLowerCase() : serves === 1 ? t("for one", "на одного", "ერთ პერსონაზე") : null,
+  ].filter(Boolean).join(", ");
+  const lead = facts
+    ? t(`${name}: one serving is ${facts}.`, `${name}: одна порция — ${facts}.`, `${name}: ერთი ულუფა — ${facts}.`)
+    : t(
+        `${name} is a regular single serving; your waiter can confirm the exact size.`,
+        `${name} — обычная порция на одного; точный размер уточнит официант.`,
+        `${name} ჩვეულებრივი, ერთპერსონიანი ულუფაა; ზუსტ ზომას მიმტანი დაგიზუსტებთ.`,
+      );
+  if (!party) return lead;
+  const need = servingsFor(dish, party);
+  const ruPortions = need % 10 >= 2 && need % 10 <= 4 && (need % 100 < 12 || need % 100 > 14) ? "порции" : "порций";
+  const advice = need === 1
+    ? t(`One serving is enough for ${party}.`, `На ${party} хватит одной порции.`, `${party} პერსონას ერთი ულუფა ეყოფა.`)
+    : t(`For ${party} people order ${need} servings.`, `На ${party} человек понадобится ${need} ${ruPortions}.`, `${party} პერსონაზე ${need} ულუფა დაგჭირდებათ.`);
+  return `${lead} ${advice}`;
+}
 function buildAvailabilityReply(dish: AssistantDish, locale: MenuLocale) {
   const name = displayName(dish, locale);
   const available = dish.is_available !== false;
@@ -621,6 +670,9 @@ export function buildLocalChefFactReply(input: {
       break;
     case "prep":
       spoken = buildPrepReply(dish, input.locale);
+      break;
+    case "portion":
+      spoken = buildPortionReply(dish, input.message, input.locale);
       break;
     case "availability":
       spoken = buildAvailabilityReply(dish, input.locale);
@@ -1631,9 +1683,16 @@ export function buildLocalChefBudgetMenuReply(input: {
     .map((dish) => ({ dish, price: canonicalDishPrice(dish) }))
     .filter((row) => row.price > 0)
     .sort((a, b) => a.price - b.price);
+  // A sharing dish ("serves 3") covers several guests with one serving.
+  const seatsOf = (dish: AssistantDish) => servesOf(dish);
+  const perSeat = (row: { dish: AssistantDish; price: number }) => row.price / seatsOf(row.dish);
   const cheapestMain = mainPool[0]?.price;
-  if (cheapestMain == null || !fits(cheapestMain * party)) {
-    const need = cheapestMain != null ? formatGel(grand(cheapestMain * party)) : null;
+  const cheapestSeat = mainPool.length ? Math.min(...mainPool.map(perSeat)) : null;
+  const minMainsCost = mainPool.length
+    ? Math.min(...mainPool.map((row) => servingsFor(row.dish, party) * row.price))
+    : null;
+  if (cheapestMain == null || cheapestSeat == null || minMainsCost == null || !fits(minMainsCost)) {
+    const need = minMainsCost != null ? formatGel(grand(minMainsCost)) : null;
     const who = party > 1 ? t(` for ${party} guests`, ` на ${party} гостей`, ` ${party} პერსონაზე`) : "";
     return `${t(
       `${formatGel(budget)} is not enough for a main dish${who}.${need ? ` The minimum, with service, is ${need}.` : ""}`,
@@ -1663,7 +1722,7 @@ export function buildLocalChefBudgetMenuReply(input: {
       for (const dish of wines) {
         const bottle = party >= 2 ? resolveMenuServing(dish, "bottle") : null;
         if (bottle && bottle.price > 0) {
-          options.push({ dish, qty: Math.ceil(party / 4), unit: bottle.price, pour: "bottle" });
+          options.push({ dish, qty: bottlesFor(dish, party), unit: bottle.price, pour: "bottle" });
           continue;
         }
         const glass = resolveMenuServing(dish, "glass") ?? resolveMenuServing(dish);
@@ -1673,7 +1732,7 @@ export function buildLocalChefBudgetMenuReply(input: {
       for (const dish of softDrinks) {
         const serving = resolveMenuServing(dish);
         const unit = serving?.price ?? canonicalDishPrice(dish);
-        if (unit > 0) options.push({ dish, qty: party, unit, pour: serving?.pour ?? null });
+        if (unit > 0) options.push({ dish, qty: servingsFor(dish, party), unit, pour: serving?.pour ?? null });
       }
     }
     if (wantsWine) {
@@ -1692,7 +1751,7 @@ export function buildLocalChefBudgetMenuReply(input: {
     );
   };
   const drinkCandidates = drinkOptions();
-  const mainsFloor = cheapestMain * party;
+  const mainsFloor = minMainsCost;
   // The guest named a drink but no lemonade/wine fits: water, tea or coffee
   // is a better answer than "a drink no longer fits".
   const guestAskedDrink = /სასმ|სასმლ|ღვინ|ლიმონათ|drink|wine|lemonade|напит|вин[оа]|лимонад/i.test(input.message);
@@ -1721,32 +1780,40 @@ export function buildLocalChefBudgetMenuReply(input: {
   const ranked = [...mainPool].sort((a, b) => {
     const pa = Number(Boolean(a.dish.is_popular));
     const pb = Number(Boolean(b.dish.is_popular));
-    const da = Math.abs(a.price - aim);
-    const db = Math.abs(b.price - aim);
-    return (a.price <= perGuest ? 0 : 1) - (b.price <= perGuest ? 0 : 1) || pb - pa || da - db;
+    const da = Math.abs(perSeat(a) - aim);
+    const db = Math.abs(perSeat(b) - aim);
+    // A sharing dish that fits the table ("serves 4" for 4 guests) goes first: it is
+    // the restaurant's own answer for a group.
+    const sa = seatsOf(a.dish) > 1 && seatsOf(a.dish) <= party + 1 && a.price <= capForMains ? 0 : 1;
+    const sb = seatsOf(b.dish) > 1 && seatsOf(b.dish) <= party + 1 && b.price <= capForMains ? 0 : 1;
+    return sa - sb || (perSeat(a) <= perGuest ? 0 : 1) - (perSeat(b) <= perGuest ? 0 : 1) || pb - pa || da - db;
   });
+  const seatsPlaced = (rows: Line[]) => rows.reduce((sum, line) => sum + line.qty * seatsOf(line.dish), 0);
   const mains: Line[] = [];
   const usedCategories = new Set<string>();
   let mainSpend = 0;
   for (const pass of [0, 1]) {
     for (const row of ranked) {
-      const placed = mains.reduce((sum, line) => sum + line.qty, 0);
+      const placed = seatsPlaced(mains);
       if (placed >= party) break;
       if (mains.some((line) => line.dish === row.dish)) continue;
+      // A big sharing dish is not offered to a table it would mostly go to waste on.
+      if (seatsOf(row.dish) > party - placed + 1) continue;
       const category = String(row.dish.category ?? "");
       if (pass === 0 && party > 1 && usedCategories.has(category) && ranked.length > party) continue;
-      const slotsAfter = party - placed - 1;
-      if (mainSpend + row.price + slotsAfter * cheapestMain > capForMains + 1e-9) continue;
+      const slotsAfter = Math.max(0, party - placed - seatsOf(row.dish));
+      if (mainSpend + row.price + slotsAfter * cheapestSeat > capForMains + 1e-9) continue;
       mains.push({ dish: row.dish, qty: 1, unit: row.price });
       usedCategories.add(category);
       mainSpend += row.price;
     }
   }
   // Fewer distinct dishes than guests: repeat the cheapest chosen main.
-  while (mains.reduce((sum, line) => sum + line.qty, 0) < party) {
+  while (seatsPlaced(mains) < party) {
+    const cheapestPool = [...mainPool].sort((a, b) => servingsFor(a.dish, party) * a.price - servingsFor(b.dish, party) * b.price)[0];
     const target =
-      [...mains].sort((a, b) => a.unit - b.unit)[0] ??
-      (mains.push({ dish: mainPool[0].dish, qty: 0, unit: cheapestMain }), mains[mains.length - 1]);
+      [...mains].sort((a, b) => a.unit / seatsOf(a.dish) - b.unit / seatsOf(b.dish))[0] ??
+      (mains.push({ dish: cheapestPool.dish, qty: 0, unit: cheapestPool.price }), mains[mains.length - 1]);
     target.qty += 1;
     mainSpend += target.unit;
   }
@@ -1778,9 +1845,11 @@ export function buildLocalChefBudgetMenuReply(input: {
     let added = 0;
     for (const row of extras) {
       if (added >= maxShared) break;
-      if (!fits(subtotalOf(lines) + row.price)) continue;
+      // Shared by the table; when the restaurant says how many it serves, scale to the party.
+      const qty = parseServes(row.dish.serves) ? servingsFor(row.dish, party) : 1;
+      if (!fits(subtotalOf(lines) + row.price * qty)) continue;
       if (lines.some((line) => String(line.dish.category ?? "") === String(row.dish.category ?? "") && !isMealMain(line.dish))) continue;
-      lines.push({ dish: row.dish, qty: 1, unit: row.price });
+      lines.push({ dish: row.dish, qty, unit: row.price });
       added += 1;
     }
   }
@@ -1798,10 +1867,10 @@ export function buildLocalChefBudgetMenuReply(input: {
           b.price - a.price,
       );
     const base = subtotalOf(lines);
-    const perGuest = desserts.find((row) => fits(base + row.price * party));
+    const perGuest = desserts.find((row) => fits(base + row.price * servingsFor(row.dish, party)));
     const shared = perGuest ? null : desserts.find((row) => fits(base + row.price));
     const pick = perGuest ?? shared;
-    if (pick) lines.push({ dish: pick.dish, qty: perGuest ? party : 1, unit: pick.price });
+    if (pick) lines.push({ dish: pick.dish, qty: perGuest ? servingsFor(pick.dish, party) : 1, unit: pick.price });
   }
 
   const subtotal = subtotalOf(lines);
@@ -1809,7 +1878,8 @@ export function buildLocalChefBudgetMenuReply(input: {
   const pourLabel = (pour?: DrinkPour | null) =>
     pour === "bottle" ? t(" (bottle)", " (бутылка)", " (ბოთლი)") : pour === "glass" ? t(" (glass)", " (бокал)", " (ჭიქა)") : "";
   const bullet = (line: Line) => {
-    const name = `**${displayName(line.dish, input.locale)}**${pourLabel(line.pour)}`;
+    const serves = line.pour === "glass" ? null : servesLabel(line.dish.serves, input.locale);
+    const name = `**${displayName(line.dish, input.locale)}**${pourLabel(line.pour)}${serves ? ` (${serves})` : ""}`;
     return line.qty > 1
       ? `- ${name} — ${line.qty} × ${formatGel(line.unit)} = ${formatGel(cents(line.unit * line.qty))}`
       : `- ${name} — ${formatGel(line.unit)}`;
@@ -1963,11 +2033,12 @@ export function buildLocalChefPlanDrinkReply(input: {
   const serve = (drink: AssistantDish) => {
     if (chosen.type === "wine" && plan.party >= 2) {
       const bottle = resolveMenuServing(drink, "bottle");
-      if (bottle && bottle.price > 0) return { qty: Math.ceil(plan.party / 4), unit: bottle.price, pour: "bottle" as DrinkPour };
+      if (bottle && bottle.price > 0) return { qty: bottlesFor(drink, plan.party), unit: bottle.price, pour: "bottle" as DrinkPour };
     }
     const serving = resolveMenuServing(drink, chosen.type === "wine" ? "glass" : null) ?? resolveMenuServing(drink);
     const unit = serving?.price ?? canonicalDishPrice(drink);
-    return { qty: plan.party, unit, pour: serving?.pour ?? null };
+    const qty = serving?.pour === "glass" ? plan.party : servingsFor(drink, plan.party);
+    return { qty, unit, pour: serving?.pour ?? null };
   };
   const typeLabel = localText(input.locale, ...chosen.label);
   const paired = available

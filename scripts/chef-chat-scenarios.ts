@@ -5,6 +5,7 @@
 import { buildDishRefCodec } from "../src/lib/chef-dish-refs";
 import {
   buildCacheableChefSystemPrompt,
+  buildGuestAssistantSystemPrompt,
   buildChefTurnPrompt,
   extractHistoryDishIds,
   pickFocusedDishes,
@@ -1313,6 +1314,83 @@ for (const message of [
 
 add("budget-category-still-list", "single-category price filter stays a list", () => {
   assert(buildLocalChefConstraintReply({ message: "დესერტები 15 ლარამდე", dishes: menu, locale: "ka", serviceFeePercent: 10 }), "category list");
+});
+
+const familyPan: AssistantDish = {
+  id: "0f0f0f0f-1111-4222-8333-444455556666",
+  name: "ოჯახური ხინკალი",
+  name_en: "Family Khinkali Platter",
+  name_ru: "Семейное хинкали",
+  description: "ხინკლის დიდი თეფში მთელი მაგიდისთვის",
+  price: 44,
+  category: "ხინკალი",
+  is_available: true,
+  is_popular: true,
+  serves: 4,
+  portion_size: "20 ც.",
+};
+
+add("portion-sharing-main-feeds-party", "a dish that serves 4 covers a party of 4 with one serving", () => {
+  const reply = buildLocalChefBudgetMenuReply({
+    message: "200 ლარში 4 პერსონაზე მენიუ შემირჩიე სასმელის გარეშე",
+    dishes: [...menu, familyPan],
+    locale: "ka",
+    serviceFeePercent: 10,
+  }) ?? "";
+  const line = reply.split("\n").find((row) => row.includes(familyPan.name)) ?? "";
+  assert(line, `family platter planned: ${reply}`);
+  eq(/\d+ ×/.test(line), false, "one platter, not one per guest");
+  includes(line, "4 პერსონაზე", "serves label shown");
+  const mains = reply.split("\n").filter((row) => /^- /.test(row) && /ხინკალ|ხაჭაპურ|მწვად|ლობიო/.test(row));
+  eq(mains.length, 1, `no extra mains on top of the platter: ${mains.join(" / ")}`);
+});
+
+add("portion-sharing-main-skipped-for-two", "a dish for 4 is not planned for a party of 2", () => {
+  const reply = buildLocalChefBudgetMenuReply({
+    message: "200 ლარში 2 პერსონაზე მენიუ შემირჩიე",
+    dishes: [...menu, familyPan],
+    locale: "ka",
+    serviceFeePercent: 10,
+  }) ?? "";
+  assert(reply, "planner reply");
+  eq(reply.includes(familyPan.name), false, "family platter left out");
+});
+
+add("portion-bottle-serves", "bottle count follows the restaurant's serves", () => {
+  const message = "400 ლარში 6 პერსონაზე ღვინით მენიუ შემირჩიე";
+  const base = buildLocalChefBudgetMenuReply({ message, dishes: menu, locale: "ka", serviceFeePercent: 10 }) ?? "";
+  const baseBottle = base.split("\n").find((row) => row.includes("(ბოთლი)")) ?? "";
+  assert(/2 ×/.test(baseBottle), `default: 2 bottles for 6 guests, got: ${baseBottle || base}`);
+  const bigBottles = menu.map((d) => (/ღვინ/.test(d.category ?? "") ? { ...d, serves: 6 } : d));
+  const reply = buildLocalChefBudgetMenuReply({ message, dishes: bigBottles, locale: "ka", serviceFeePercent: 10 }) ?? "";
+  const bottle = reply.split("\n").find((row) => row.includes("(ბოთლი)")) ?? "";
+  assert(bottle && !/\d+ ×/.test(bottle), `one bottle for 6 when it serves 6: ${bottle || reply}`);
+});
+
+add("portion-facts-in-prompt", "portion size and serves reach the chef prompt; unset dishes stay silent", () => {
+  const prompt = buildGuestAssistantSystemPrompt("Test", [...menu, familyPan], "ka");
+  includes(prompt, "20 ც., serves 4", "platter facts in the menu");
+  includes(prompt, "ceil(P / N)", "portion rule present");
+  const lobioLine = prompt.split("\n").find((row) => row.includes(`${ID.lobio}`)) ?? "";
+  eq(/serves/.test(lobioLine), false, "no invented portion for lobio");
+});
+
+add("portion-local-answers", "portion questions are answered locally from the dish data", () => {
+  const cake: AssistantDish = { ...familyPan, id: "1a1a1a1a-2222-4333-8444-555566667777", name: "ბასკური ჩიზქეიქი", name_en: "Basque Cheesecake", name_ru: "Баскский чизкейк", category: "დესერტები", price: 17, serves: 2, portion_size: "150 გ", is_popular: false };
+  const dishes = [...menu, cake];
+  const ka = buildLocalChefFactReply({ message: "ბასკური ჩიზქეიქი ორზე გვეყოფა?", dishes, locale: "ka" }) ?? "";
+  includes(ka, "150 გ, 2 პერსონაზე", "size and serves in Georgian");
+  includes(ka, "2 პერსონას ერთი ულუფა ეყოფა", "one is enough for two");
+  const en = buildLocalChefFactReply({ message: "How big is the Basque cheesecake portion?", dishes, locale: "en" }) ?? "";
+  includes(en, "150 g", "unit translated for English");
+  eq(/\d+ ×|₾/.test(en), false, "no price quote for a size question");
+  const ru = buildLocalChefFactReply({ message: "Баскский чизкейк хватит на четверых?", dishes, locale: "ru" }) ?? "";
+  includes(ru, "150 г", "unit translated for Russian");
+  includes(ru, "понадобится 2 порции", "two portions for four");
+  const plain = buildLocalChefFactReply({ message: "ლობიო რამდენ კაცზეა?", dishes, locale: "ka" }) ?? "";
+  includes(plain, "ერთპერსონიანი", "unset dish = single serving");
+  includes(plain, "მიმტანი", "waiter confirms the size");
+  eq(detectChefFactKind("100 ლარი გვეყოფა 3 პერსონაზე?"), null, "budget question is not a portion question");
 });
 
 add("plan-drink-pairs-only-chosen-type", "drink follow-up lists only paired drinks of the chosen type", () => {

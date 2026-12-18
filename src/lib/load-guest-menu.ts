@@ -3,6 +3,7 @@ import {
   isAltatabDemoSlug,
 } from "@/lib/altatab-demo-menu";
 import { parseNutritionInput, parsePrepMinutes } from "@/lib/dish-nutrition";
+import { parsePortionSize, parseServes } from "@/lib/dish-portion";
 import { normalizeDishPrices } from "@/lib/menu-lane";
 import { normalizeMenuTextList } from "@/lib/menu-list-normalize";
 import { loadRestaurantAiPrompts } from "@/lib/restaurant-ai-prompts";
@@ -49,6 +50,8 @@ type DishRow = {
   carbs?: number | null;
   fat?: number | null;
   prep_minutes?: number | null;
+  serves?: number | null;
+  portion_size?: string | null;
   name_en?: string | null;
   name_ru?: string | null;
   description_en?: string | null;
@@ -109,6 +112,8 @@ function mapGuestDish(row: Record<string, unknown>): DishRow {
     carbs: parseNutritionInput(row.carbs ?? row.carbohydrates),
     fat: parseNutritionInput(row.fat ?? row.fats),
     prep_minutes: parsePrepMinutes(row.prep_minutes),
+    serves: parseServes(row.serves),
+    portion_size: parsePortionSize(row.portion_size),
     name_en: row.name_en ? String(row.name_en) : null,
     name_ru: row.name_ru ? String(row.name_ru) : null,
     description_en: row.description_en ? String(row.description_en) : null,
@@ -223,7 +228,13 @@ async function fetchRestaurantDishes(
   restaurantId: string,
   categoryIds: string[],
 ) {
+  // The live schema has no dishes.wine_pairing column, so ask for what exists
+  // first: every failed select is an extra round trip on each menu poll, and
+  // the old order fell through to a select without prep time.
+  const live = DISH_SELECT_FULL_BASE.replace(", wine_pairing", "");
   const chain = [
+    `${live}, serves, portion_size`,
+    live,
     DISH_SELECT_FULL_BASE,
     DISH_SELECT_FULL_BASE.replace(", pairing_dish_ids", ""),
     DISH_SELECT_FULL_BASE.replace(", bottle_price, glass_price", ""),

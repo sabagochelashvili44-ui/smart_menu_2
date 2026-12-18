@@ -48,6 +48,8 @@ export function hashChefMenuCache(input: {
         listToken(
           (dish.pairing_dish_ids ?? []).map((id) => String(id ?? "").trim()),
         ),
+        String(dish.serves ?? ""),
+        String(dish.portion_size ?? "").trim(),
       ].join("|");
     })
     .sort();
@@ -55,7 +57,7 @@ export function hashChefMenuCache(input: {
     .update(
       [
         // Bump when the cached system prompt changes so remote caches refresh.
-        "menu-v3-short-refs-persona",
+        "menu-v4-portions",
         input.restaurantName.trim(),
         String(Math.max(0, Math.min(100, Number(input.serviceFeePercent) || 0))),
         ...rows,

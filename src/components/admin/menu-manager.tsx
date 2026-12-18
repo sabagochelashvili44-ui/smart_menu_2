@@ -22,6 +22,13 @@ import {
   parsePrepMinutes,
   prepDraftValue,
 } from "@/lib/dish-nutrition";
+import {
+  MAX_PORTION_SIZE_LENGTH,
+  MAX_SERVES,
+  parsePortionSize,
+  parseServes,
+  servesDraftValue,
+} from "@/lib/dish-portion";
 import { splitCommaOutsideParens } from "@/lib/menu-list-normalize";
 import {
   categoryNameFromFields,
@@ -66,6 +73,8 @@ type DishDraft = {
   bottle_price: string;
   glass_price: string;
   prep_minutes: string;
+  serves: string;
+  portion_size: string;
   image_url: string;
   ingredients: string;
   allergens: string;
@@ -101,6 +110,8 @@ function emptyDraft(categoryId: string): DishDraft {
     bottle_price: "",
     glass_price: "",
     prep_minutes: "",
+    serves: "",
+    portion_size: "",
     image_url: "",
     ingredients: "",
     allergens: "",
@@ -313,6 +324,8 @@ export function MenuManager({
       bottle_price: bottle,
       glass_price: glass,
       prep_minutes: prepDraftValue(dish.prep_minutes),
+      serves: servesDraftValue(dish.serves),
+      portion_size: dish.portion_size ?? "",
       image_url: dish.image_url ?? "",
       ingredients: (dish.ingredients ?? []).join(", "),
       allergens: (dish.allergens ?? []).join(", "),
@@ -406,6 +419,8 @@ export function MenuManager({
       bottle_price: bottlePrice,
       glass_price: glassPrice,
       prep_minutes: parsePrepMinutes(draft.prep_minutes),
+      serves: parseServes(draft.serves),
+      portion_size: parsePortionSize(draft.portion_size),
       image_url: draft.image_url,
       ingredients: parseCommaList(draft.ingredients),
       allergens: parseAllergens(draft.allergens),
@@ -768,6 +783,56 @@ export function MenuManager({
             }
             placeholder="15"
           />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="dish-portion">
+            {t.portionSize}{" "}
+            <span className="text-muted-foreground font-normal">
+              ({t.optional})
+            </span>
+          </Label>
+          <Input
+            id="dish-portion"
+            name="portion_size"
+            maxLength={MAX_PORTION_SIZE_LENGTH}
+            value={draft.portion_size}
+            onChange={(event) =>
+              setDraft((current) => ({
+                ...current,
+                portion_size: event.target.value,
+              }))
+            }
+            placeholder={barForm ? t.portionSizeDrinkPlaceholder : t.portionSizePlaceholder}
+          />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="dish-serves">
+            {t.servesPeople}{" "}
+            <span className="text-muted-foreground font-normal">
+              ({t.optional})
+            </span>
+          </Label>
+          <Input
+            id="dish-serves"
+            name="serves"
+            type="number"
+            min={1}
+            max={MAX_SERVES}
+            step={1}
+            inputMode="numeric"
+            value={draft.serves}
+            onChange={(event) =>
+              setDraft((current) => ({
+                ...current,
+                serves: event.target.value,
+              }))
+            }
+            placeholder="1"
+            aria-describedby="dish-serves-hint"
+          />
+          <p id="dish-serves-hint" className="text-muted-foreground text-xs">
+            {t.servesPeopleHint}
+          </p>
         </div>
         <div className="space-y-1 sm:col-span-2">
           <Label htmlFor="dish-desc">
@@ -1177,7 +1242,7 @@ export function MenuManager({
                   id={`recipe-qty-${index}`}
                   type="number"
                   min={0}
-                  step="0.001"
+                  step="any"
                   inputMode="decimal"
                   value={line.quantity}
                   onChange={(event) =>
@@ -1227,7 +1292,7 @@ export function MenuManager({
                   id={`recipe-cost-${index}`}
                   type="number"
                   min={0}
-                  step="0.01"
+                  step="any"
                   inputMode="decimal"
                   value={line.cost_per_unit}
                   onChange={(event) =>
@@ -1248,7 +1313,7 @@ export function MenuManager({
                   <Input
                     id={`recipe-stock-${index}`}
                     type="number"
-                    step="0.001"
+                    step="any"
                     inputMode="decimal"
                     value={line.stock_qty}
                     onChange={(event) =>
@@ -1446,9 +1511,13 @@ export function MenuManager({
                     ? dishDescription(dish.name, dish.description, locale)
                     : t.noDescription}
                 </p>
-                {dish.prep_minutes ? (
+                {dish.prep_minutes || dish.portion_size || (dish.serves ?? 1) > 1 ? (
                   <p className="text-muted-foreground text-xs">
-                    {dish.prep_minutes} {t.prepMinutes}
+                    {[
+                      dish.prep_minutes ? `${dish.prep_minutes} ${t.prepMinutes}` : null,
+                      dish.portion_size || null,
+                      (dish.serves ?? 1) > 1 ? t.servesShort.replace("{n}", String(dish.serves)) : null,
+                    ].filter(Boolean).join(" · ")}
                   </p>
                 ) : null}
                 {(dish.ingredients ?? []).length > 0 ? (

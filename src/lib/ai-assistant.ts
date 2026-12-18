@@ -16,6 +16,7 @@ import {
 } from "@/lib/menu-copy";
 import { repairParenthesizedTokens } from "@/lib/menu-list-normalize";
 import { menuServings, canonicalDishPrice } from "@/lib/menu-lane";
+import { parsePortionSize, parseServes } from "@/lib/dish-portion";
 
 export type AssistantDish = {
   id?: string;
@@ -41,6 +42,10 @@ export type AssistantDish = {
   carbs?: number | null;
   fat?: number | null;
   prep_minutes?: number | null;
+  /** People one serving is meant for; null/1 = individual serving. */
+  serves?: number | null;
+  /** Serving size as printed on the menu ("350 გ", "5 ც.", "500 მლ"). */
+  portion_size?: string | null;
 };
 
 const FOCUS_LIMIT = 8;
@@ -246,6 +251,14 @@ function shortIndexTags(dish: AssistantDish, locale: MenuLocale) {
   return tags;
 }
 
+/** "350 გ, serves 3" — only what the restaurant set; null when nothing is. */
+function portionFact(dish: AssistantDish) {
+  const size = parsePortionSize(dish.portion_size);
+  const serves = parseServes(dish.serves);
+  const parts = [size, serves && serves > 1 ? `serves ${serves}` : null].filter(Boolean);
+  return parts.length ? parts.join(", ") : null;
+}
+
 function offerText(dish: AssistantDish) {
   return menuServings(dish).map(({ pour, price }) =>
     `${pour ? `${pour}:` : ""}${formatGel(price)}`,
@@ -260,6 +273,8 @@ function compactIndexLine(dish: AssistantDish, locale: MenuLocale) {
   ];
   const tags = shortIndexTags(dish, locale);
   if (tags.length) parts.push(tags.join(""));
+  const portion = portionFact(dish);
+  if (portion) parts.push(portion);
   if (dish.is_available === false) parts.push("SOLD OUT");
   return `- ${parts.join(" | ")}`;
 }
@@ -289,6 +304,8 @@ function fullDishCard(
   if (dish.prep_minutes && dish.prep_minutes > 0) {
     lines.push(`prep: ${dish.prep_minutes} min`);
   }
+  const portion = portionFact(dish);
+  if (portion) lines.push(`portion: ${portion}`);
   const pairIds = (dish.pairing_dish_ids ?? []).filter(Boolean);
   if (pairIds.length && byId) {
     const pairs = pairIds
@@ -1010,6 +1027,12 @@ PAIRINGS
 - If the cart dish has pairs_with and the guest is NOT asking about a different dish, use only that official list (all ids).
 - Only when pairs_with is empty AND the guest is NOT asking "what goes with X": follow CART & 3-CARD PAIRING; drinks/desserts appear only when the mix includes them.
 - Never invent wine names, vintages, or dishes from other restaurants.
+
+PORTIONS
+- A dish's portion size and "serves N" are printed only when the restaurant set them. Use exactly those facts for "how big is it", "is it enough for two", "how many should we order".
+- "serves N" means one serving feeds N people: for a party of P order ceil(P / N) of it. Items without "serves" are one individual serving each.
+- Say these facts naturally in the guest's language (KA "2 პერსონაზე", RU "на 2 человек"); never quote the English label "serves".
+- Without a printed size or "serves", never guess grams, piece counts or how many people it feeds; say it is a regular single serving and the waiter can confirm the exact size.
 
 FOLLOW-UP QUESTIONS
 - "Why?" / "რატომ?" / "Почему?" style follow-ups about an earlier suggestion must be answered only with dishes and drinks already mentioned in this conversation. Never introduce a new dish in that answer.

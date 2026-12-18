@@ -21,6 +21,7 @@ import {
 } from "@/lib/restaurant-brand";
 import { omitKeys } from "@/lib/object-omit";
 import { parseNutritionInput, parsePrepMinutes } from "@/lib/dish-nutrition";
+import { parsePortionSize, parseServes } from "@/lib/dish-portion";
 import { formatHourClock } from "@/lib/opening-hours";
 import { isValidTimeZone } from "@/lib/restaurant-day";
 import { parseServiceFeePercent } from "@/lib/service-fee";
@@ -183,7 +184,7 @@ export async function loadAdminMenu() {
   const categoryRows = (categories.data ?? []) as AdminCategory[];
   const categoryIds = categoryRows.map((row) => row.id);
   let dishSelect =
-    "id, category_id, name, description, price, bottle_price, glass_price, margin_score, image_url, allergens, ingredients, is_available, calories, protein, carbs, fat, name_en, name_ru, description_en, description_ru, prep_minutes, pairing_dish_ids";
+    "id, category_id, name, description, price, bottle_price, glass_price, margin_score, image_url, allergens, ingredients, is_available, calories, protein, carbs, fat, name_en, name_ru, description_en, description_ru, prep_minutes, pairing_dish_ids, serves, portion_size";
   const dishSelectNoPrep = dishSelect.replace(", prep_minutes", "");
   const dishSelectMenu =
     "id, category_id, name, description, price, bottle_price, glass_price, margin_score, image_url, allergens, ingredients, is_available, name_en, name_ru, description_en, description_ru, pairing_dish_ids";
@@ -200,6 +201,18 @@ export async function loadAdminMenu() {
     .order("name");
   dishRows = byRestaurant.data as AdminDish[] | null;
   dishError = byRestaurant.error;
+
+  // Portion columns not migrated yet: load everything else.
+  if (dishError && PORTION_COLUMN_ERROR.test(dishError.message)) {
+    dishSelect = dishSelect.replace(PORTION_SELECT, "");
+    const withoutPortion = await supabase
+      .from("dishes")
+      .select(dishSelect)
+      .eq("restaurant_id", restaurant.id)
+      .order("name");
+    dishRows = withoutPortion.data as AdminDish[] | null;
+    dishError = withoutPortion.error;
+  }
 
   if (dishError && /pairing_dish_ids/i.test(dishError.message)) {
     dishSelect = dishSelect.replace(", pairing_dish_ids", "");
@@ -466,7 +479,9 @@ export async function deleteAdminCategory(id: string) {
 
 const DISH_COLUMNS_NO_PREP =
   "id, category_id, name, description, price, bottle_price, glass_price, margin_score, image_url, allergens, ingredients, is_available, calories, protein, carbs, fat, name_en, name_ru, description_en, description_ru, pairing_dish_ids";
-const DISH_COLUMNS = `${DISH_COLUMNS_NO_PREP}, prep_minutes`;
+const PORTION_SELECT = ", serves, portion_size";
+const PORTION_COLUMN_ERROR = /\bserves\b|portion_size/i;
+const DISH_COLUMNS = `${DISH_COLUMNS_NO_PREP}, prep_minutes${PORTION_SELECT}`;
 const DISH_COLUMNS_MENU =
   "id, category_id, name, description, price, bottle_price, glass_price, margin_score, image_url, allergens, ingredients, is_available, name_en, name_ru, description_en, description_ru, pairing_dish_ids";
 const DISH_COLUMNS_CORE =
@@ -512,6 +527,8 @@ function toAdminDish(row: Record<string, unknown>): AdminDish {
     carbs: parseNutritionInput(row.carbs),
     fat: parseNutritionInput(row.fat),
     prep_minutes: parsePrepMinutes(row.prep_minutes),
+    serves: parseServes(row.serves),
+    portion_size: parsePortionSize(row.portion_size),
     name_en: row.name_en ? String(row.name_en) : null,
     name_ru: row.name_ru ? String(row.name_ru) : null,
     description_en: row.description_en ? String(row.description_en) : null,
@@ -554,6 +571,16 @@ async function setDishAvailability(
     .eq("restaurant_id", restaurantId)
     .select(DISH_COLUMNS)
     .maybeSingle();
+
+  if (result.error && PORTION_COLUMN_ERROR.test(result.error.message)) {
+    result = await supabase
+      .from("dishes")
+      .update({ is_available: isAvailable })
+      .eq("id", id)
+      .eq("restaurant_id", restaurantId)
+      .select(DISH_COLUMNS.replace(PORTION_SELECT, ""))
+      .maybeSingle();
+  }
 
   if (
     (result.error && /restaurant_id/i.test(result.error.message)) ||
@@ -674,6 +701,9 @@ export type DishInput = {
   carbs: number | null;
   fat: number | null;
   prep_minutes: number | null;
+  /** Omitted = keep the stored value. */
+  serves?: number | null;
+  portion_size?: string | null;
   name_en?: string | null;
   name_ru?: string | null;
   description_en?: string | null;
@@ -745,6 +775,10 @@ export async function saveAdminDish(input: DishInput) {
       (id) => id !== input.id,
     ),
   };
+  if (input.serves !== undefined) currentPayload.serves = parseServes(input.serves);
+  if (input.portion_size !== undefined) {
+    currentPayload.portion_size = parsePortionSize(input.portion_size);
+  }
 
   // Keep only companion ids that belong to this restaurant's menu.
   if (
@@ -776,6 +810,20 @@ export async function saveAdminDish(input: DishInput) {
 
   let selectColumns = DISH_COLUMNS;
   let result = await write(currentPayload).select(selectColumns).maybeSingle();
+  if (result.error && PORTION_COLUMN_ERROR.test(result.error.message)) {
+    const setPortion =
+      currentPayload.serves != null || currentPayload.portion_size != null;
+    if (setPortion) {
+      return {
+        error:
+          "Portion fields are not available yet: run the dish portions migration.",
+        dish: null,
+      };
+    }
+    currentPayload = omitKeys(currentPayload, ["serves", "portion_size"]);
+    selectColumns = selectColumns.replace(PORTION_SELECT, "");
+    result = await write(currentPayload).select(selectColumns).maybeSingle();
+  }
   if (result.error && /restaurant_id/i.test(result.error.message)) {
     useRestaurantFilter = false;
     currentPayload = omitKeys(currentPayload, ["restaurant_id"]);

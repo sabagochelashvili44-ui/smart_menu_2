@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { ChatSuggestDish } from "@/lib/chat-suggestions";
+import { portionLine } from "@/lib/dish-portion";
 import { resolveMenuServing } from "@/lib/menu-lane";
 import { useBodyScrollLock } from "@/lib/use-body-scroll-lock";
 import {
@@ -91,6 +92,11 @@ export function ChatDishDetailsDialog({
             {dish.prep_minutes ? (
               <span className="text-muted-foreground text-xs">
                 {copy.prepTime}: {dish.prep_minutes} {copy.prepMinutes}
+              </span>
+            ) : null}
+            {portionLine(dish, locale) ? (
+              <span className="text-muted-foreground text-xs">
+                {copy.portion}: {portionLine(dish, locale)}
               </span>
             ) : null}
           </DialogDescription>

@@ -2,6 +2,7 @@ import "server-only";
 
 import type { AssistantDish } from "@/lib/ai-assistant";
 import { parseNutritionInput, parsePrepMinutes } from "@/lib/dish-nutrition";
+import { parsePortionSize, parseServes } from "@/lib/dish-portion";
 import { invalidateGeminiMenuCache } from "@/lib/gemini-menu-cache";
 import { normalizeDishPrices } from "@/lib/menu-lane";
 import { invalidateMenuTranslateCache } from "@/lib/menu-translate-cache";
@@ -61,7 +62,7 @@ export async function loadWaiterRestaurantServiceFee(restaurantId: string) {
 
 const DISH_I18N = "name_en, name_ru, description_en, description_ru";
 const DISH_SELECT_FULL =
-  `id, name, price, bottle_price, glass_price, description, category_id, ingredients, allergens, calories, protein, carbs, fat, is_available, prep_minutes, wine_pairing, pairing_dish_ids, ${DISH_I18N}`;
+  `id, name, price, bottle_price, glass_price, description, category_id, ingredients, allergens, calories, protein, carbs, fat, is_available, prep_minutes, wine_pairing, pairing_dish_ids, serves, portion_size, ${DISH_I18N}`;
 const LIVE_COLUMNS = "id, is_available, price, bottle_price, glass_price";
 const REQUIRED_COLUMNS = new Set(["id", "name", "category_id", "price", "is_available"]);
 const DISH_UUID_RE =
@@ -109,6 +110,8 @@ function mapWaiterDish(
     carbs: parseNutritionInput(row.carbs),
     fat: parseNutritionInput(row.fat),
     prep_minutes: parsePrepMinutes(row.prep_minutes),
+    serves: parseServes(row.serves),
+    portion_size: parsePortionSize(row.portion_size),
   };
 }
 
@@ -166,7 +169,7 @@ export async function loadWaiterMenuDishes(restaurantId: string) {
   const live = new Map(liveRows.map(row => [String(row.id), row]));
   const dishes = await unstable_cache(
     () => fetchWaiterMenuDishes(restaurantId),
-    ["waiter-menu-v2", restaurantId],
+    ["waiter-menu-v3", restaurantId],
     { revalidate: MENU_REVALIDATE_SECONDS, tags: [waiterMenuTag(restaurantId)] },
   )();
   if (dishes.length !== live.size || dishes.some(dish => !live.has(dish.id ?? ""))) {

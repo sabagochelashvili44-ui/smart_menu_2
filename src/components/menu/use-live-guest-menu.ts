@@ -6,6 +6,7 @@ import type {
 } from "@/components/menu/restaurant-menu";
 import { normalizeDishPrices } from "@/lib/menu-lane";
 import { parseNutritionInput } from "@/lib/dish-nutrition";
+import { parsePortionSize, parseServes } from "@/lib/dish-portion";
 import { useEffect, useState } from "react";
 
 // Full menu payload: poll gently; sold-out changes also arrive on focus.
@@ -39,6 +40,8 @@ export function parseGuestMenuSnapshotDish(row: Record<string, unknown>): MenuDi
     fat: parseNutritionInput(row.fat),
     prep_minutes:
       row.prep_minutes == null ? null : Number(row.prep_minutes) || null,
+    serves: parseServes(row.serves),
+    portion_size: parsePortionSize(row.portion_size),
     name_en: row.name_en ? String(row.name_en) : null,
     name_ru: row.name_ru ? String(row.name_ru) : null,
     description_en: row.description_en ? String(row.description_en) : null,

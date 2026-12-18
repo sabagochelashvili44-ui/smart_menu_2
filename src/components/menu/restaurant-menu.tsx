@@ -59,6 +59,7 @@ import type { WaiterCallType } from "@/lib/waiter-call-types";
 import { BellIcon, SearchIcon, SparklesIcon, XIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useStoredValue, writeStoredValue } from "@/lib/use-stored-value";
+import { portionLine } from "@/lib/dish-portion";
 
 const GUEST_LANG_KEY = "smart-ai-menu-guest-lang";
 
@@ -103,6 +104,8 @@ export type MenuDish = {
   carbs?: number | null;
   fat?: number | null;
   prep_minutes?: number | null;
+  serves?: number | null;
+  portion_size?: string | null;
   name_en?: string | null;
   name_ru?: string | null;
   description_en?: string | null;
@@ -775,6 +778,11 @@ export function RestaurantMenu({
                 {dish.prep_minutes ? (
                   <p className="text-muted-foreground text-xs">
                     {copy.prepTime}: {dish.prep_minutes} {copy.prepMinutes}
+                  </p>
+                ) : null}
+                {portionLine(dish, locale) ? (
+                  <p className="text-muted-foreground text-xs">
+                    {copy.portion}: {portionLine(dish, locale)}
                   </p>
                 ) : null}
                 {dish.description ||

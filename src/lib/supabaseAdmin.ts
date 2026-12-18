@@ -122,6 +122,10 @@ export type AdminDish = {
   carbs: number | null;
   fat: number | null;
   prep_minutes: number | null;
+  /** People one serving is meant for; null = regular single serving. */
+  serves?: number | null;
+  /** Serving size as printed on the menu, e.g. "350 გ". */
+  portion_size?: string | null;
   name_en?: string | null;
   name_ru?: string | null;
   description_en?: string | null;
