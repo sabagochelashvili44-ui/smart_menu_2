@@ -14,6 +14,9 @@ import { getPublicAppUrl } from "@/lib/app-url";
 import {
   ensureTelegramWebhook,
   isTelegramConfigured,
+  resolveTelegramBotUsername,
+  telegramStatus,
+  type TelegramStatus,
   sendTelegramMessage,
   telegramBotUsername,
   tgEscape,
@@ -26,7 +29,12 @@ export type FeatureSettingsData = {
   ready: boolean;
   canEdit: boolean;
   features: RestaurantFeatures;
-  telegram: { configured: boolean; connected: boolean; botUsername: string | null };
+  telegram: {
+    configured: boolean;
+    connected: boolean;
+    botUsername: string | null;
+    status: TelegramStatus | null;
+  };
   autoSoldOutPreview: { count: number; names: string[] } | null;
 };
 
@@ -53,6 +61,8 @@ export async function loadFeatureSettings(): Promise<FeatureSettingsData | null>
     loadRestaurantFeatureState(restaurantId),
     ready ? previewAutoSoldOut(restaurantId) : Promise.resolve(null),
   ]);
+  const wantsTelegram = state.features.telegram_alerts || state.features.review_alerts;
+  const status = wantsTelegram && isTelegramConfigured() ? await telegramStatus() : null;
   return {
     ready,
     canEdit: access.staffRole === "owner" || access.isSuperAdmin,
@@ -60,7 +70,8 @@ export async function loadFeatureSettings(): Promise<FeatureSettingsData | null>
     telegram: {
       configured: isTelegramConfigured(),
       connected: Boolean(state.telegramChatId),
-      botUsername: telegramBotUsername(),
+      botUsername: status?.botUsername ?? telegramBotUsername(),
+      status,
     },
     autoSoldOutPreview: preview,
   };
@@ -94,8 +105,8 @@ export async function saveRestaurantFeatures(input: Partial<RestaurantFeatures>)
 export async function createTelegramLink() {
   const { restaurant, error } = await requireOwner();
   if (!restaurant) return { error, groupUrl: null, directUrl: null };
-  const bot = telegramBotUsername();
-  if (!isTelegramConfigured() || !bot) {
+  const bot = isTelegramConfigured() ? await resolveTelegramBotUsername() : null;
+  if (!bot) {
     return { error: "Telegram bot is not configured on the server.", groupUrl: null, directUrl: null };
   }
   const hook = await ensureTelegramWebhook(getPublicAppUrl());

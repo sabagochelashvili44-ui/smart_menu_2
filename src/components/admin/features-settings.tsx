@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import type { RestaurantFeatureKey, RestaurantFeatures } from "@/lib/restaurant-features";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 type Copy = ReturnType<typeof useAdminLocale>["t"];
 
@@ -36,6 +36,17 @@ export function FeaturesSettings({ data }: { data: FeatureSettingsData }) {
   const [links, setLinks] = useState<{ groupUrl: string; directUrl: string } | null>(null);
   const editable = data.ready && data.canEdit;
   const needsTelegram = features.telegram_alerts || features.review_alerts;
+  /** The Telegram block sits under the first switch that needs it. */
+  const telegramAnchor: RestaurantFeatureKey = features.telegram_alerts ? "telegram_alerts" : "review_alerts";
+  const status = data.telegram.status;
+  const waiting = Boolean(links) && !data.telegram.connected;
+
+  // After the owner adds the bot in Telegram, pick up the new connection.
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = window.setInterval(() => router.refresh(), 4000);
+    return () => window.clearInterval(timer);
+  }, [waiting, router]);
 
   async function toggle(key: RestaurantFeatureKey, value: boolean) {
     setBusy(key);
@@ -69,7 +80,27 @@ export function FeaturesSettings({ data }: { data: FeatureSettingsData }) {
 
   const preview = data.autoSoldOutPreview;
   const telegramBlock: ReactNode = needsTelegram ? (
-    <div className="space-y-2 rounded-xl border border-secondary/30 p-3 text-sm">
+    <div className="space-y-2 rounded-xl border border-secondary/30 p-3 text-sm sm:ml-12">
+      {data.telegram.botUsername ? (
+        <p className="text-muted-foreground text-xs">
+          {t.tgBot}:{" "}
+          <a
+            href={`https://t.me/${data.telegram.botUsername}`}
+            target="_blank"
+            rel="noreferrer"
+            className="font-medium underline underline-offset-2"
+          >
+            @{data.telegram.botUsername}
+          </a>
+        </p>
+      ) : null}
+      {status && !status.tokenValid ? <p className="text-destructive">{t.tgTokenInvalid}</p> : null}
+      {status?.tokenValid && status.botUsername && !status.envUsernameMatches ? (
+        <p className="text-xs text-amber-700">{t.tgUsernameMismatch.replace("{bot}", status.botUsername)}</p>
+      ) : null}
+      {status?.lastError ? (
+        <p className="text-destructive text-xs">{t.tgWebhookError.replace("{error}", status.lastError)}</p>
+      ) : null}
       {!data.telegram.configured ? (
         <p className="text-muted-foreground">{t.tgNotConfigured}</p>
       ) : data.telegram.connected ? (
@@ -99,6 +130,8 @@ export function FeaturesSettings({ data }: { data: FeatureSettingsData }) {
           <p className="font-medium">{t.tgConnectTitle}</p>
           <p className="text-muted-foreground">{t.tgConnectHint}</p>
           {links ? (
+            <>
+            <p className="text-xs">{t.tgSteps}</p>
             <div className="flex flex-wrap items-center gap-3">
               <a
                 href={links.groupUrl}
@@ -111,7 +144,16 @@ export function FeaturesSettings({ data }: { data: FeatureSettingsData }) {
               <a href={links.directUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">
                 {t.tgOpenDirect}
               </a>
+              <button
+                type="button"
+                className="text-muted-foreground text-xs underline underline-offset-2"
+                onClick={() => setLinks(null)}
+              >
+                {t.tgNewLink}
+              </button>
             </div>
+            <p className="text-muted-foreground text-xs" role="status">{t.tgWaiting}</p>
+            </>
           ) : (
             <Button
               type="button"
@@ -132,7 +174,7 @@ export function FeaturesSettings({ data }: { data: FeatureSettingsData }) {
               {t.tgCreateLink}
             </Button>
           )}
-          <p className="text-muted-foreground text-xs">{t.tgNotConnected}</p>
+          {!links ? <p className="text-muted-foreground text-xs">{t.tgNotConnected}</p> : null}
         </div>
       )}
     </div>
@@ -173,7 +215,7 @@ export function FeaturesSettings({ data }: { data: FeatureSettingsData }) {
                 ) : null}
               </div>
             </div>
-            {row.key === "review_alerts" ? telegramBlock : null}
+            {row.key === telegramAnchor ? telegramBlock : null}
           </div>
         ))}
         {error ? <p className="text-destructive text-sm" role="alert">{error}</p> : null}
