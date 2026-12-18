@@ -1335,14 +1335,14 @@ function TenantDialog({
       ? restaurant.ai_daily_token_limit == null
         ? ""
         : String(restaurant.ai_daily_token_limit)
-      : "50000",
+      : "10000000",
   );
   const [weeklyLimit, setWeeklyLimit] = useState(
     restaurant
       ? restaurant.ai_weekly_token_limit == null
         ? ""
         : String(restaurant.ai_weekly_token_limit)
-      : "350000",
+      : "50000000",
   );
   const [status, setStatus] = useState<SubscriptionStatus>(
     restaurant?.subscription_status ?? "trial",
@@ -1393,14 +1393,14 @@ function TenantDialog({
           ? restaurant.ai_daily_token_limit == null
             ? ""
             : String(restaurant.ai_daily_token_limit)
-          : "50000",
+          : "10000000",
       );
       setWeeklyLimit(
         restaurant
           ? restaurant.ai_weekly_token_limit == null
             ? ""
             : String(restaurant.ai_weekly_token_limit)
-          : "350000",
+          : "50000000",
       );
       setValidUntil(toDatetimeLocal(restaurant?.valid_until ?? null));
       setPrimary(resolved.primary);
