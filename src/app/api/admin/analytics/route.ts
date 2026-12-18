@@ -18,6 +18,7 @@ import {
 } from "@/lib/analytics-range";
 import { loadOpsAnalytics } from "@/lib/ops-analytics-load";
 import { computeHourlyAcknowledgedOrders } from "@/lib/overview-ops";
+import { loadRestaurantTimeZone } from "@/lib/restaurant-timezone";
 import { requireTenantApi } from "@/lib/tenant";
 import { NextResponse } from "next/server";
 
@@ -30,12 +31,14 @@ async function loadRangedAnalytics(
   fromParam?: string | null,
   toParam?: string | null,
 ) {
+  const timeZone = await loadRestaurantTimeZone(restaurantId);
   const window = resolveAnalyticsWindow({
     range,
     from: fromParam,
     to: toParam,
+    timeZone,
   });
-  const previous = comparisonRange(window);
+  const previous = comparisonRange(window, timeZone);
 
   const context = await loadRestaurantAnalyticsContext(restaurantId, {
     from: analyticsLookbackStart(window.from, previous.from).toISOString(),
@@ -53,6 +56,7 @@ async function loadRangedAnalytics(
     context.waiterCalls,
     window.from,
     window.to,
+    timeZone,
   );
   let ops = null;
   try {
@@ -64,6 +68,7 @@ async function loadRangedAnalytics(
       calls: context.waiterCalls,
       dishes: context.dishes,
       peakHours: peakHours.filter((hour) => hour.isPeak).map((hour) => hour.hour),
+      timeZone,
     });
   } catch {
     ops = null;
@@ -77,6 +82,7 @@ async function loadRangedAnalytics(
     windowTo: window.to.toISOString(),
     windowFromYmd: window.fromYmd,
     windowToYmd: window.toYmd,
+    timeZone,
     peakHours,
     ops,
     previous: {
@@ -180,7 +186,7 @@ export async function POST(request: Request) {
     const insights =
       cached ??
       (await generateAnalyticsInsights(
-        snapshot,
+        { ...snapshot, restaurantName: tenant.restaurant.name },
         locale,
         tenant.restaurant.id,
       ));

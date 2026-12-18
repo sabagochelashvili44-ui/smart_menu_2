@@ -9,7 +9,12 @@ import {
   type OpsReport,
   type OpsWeatherDay,
 } from "@/lib/ops-analytics";
-import { calendarDateInTbilisi, isTimestampInRange } from "@/lib/restaurant-day";
+import {
+  calendarDateInZone,
+  DEFAULT_RESTAURANT_TZ,
+  isTimestampInRange,
+  shiftYmd,
+} from "@/lib/restaurant-day";
 import { createSupabaseAdminClient } from "@/lib/supabaseAdmin";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -169,7 +174,10 @@ type WeatherSync = {
   unavailable: boolean;
 };
 
-async function syncWeather(restaurantId: string): Promise<WeatherSync> {
+async function syncWeather(
+  restaurantId: string,
+  timeZone: string,
+): Promise<WeatherSync> {
   const supabase = createSupabaseAdminClient();
   const place = await supabase
     .from("restaurants")
@@ -189,8 +197,8 @@ async function syncWeather(restaurantId: string): Promise<WeatherSync> {
     return { days: [], forecastRain: null, hasLocation: false, unavailable: false };
   }
 
-  const today = calendarDateInTbilisi();
-  const start = calendarDateInTbilisi(new Date(Date.now() - 90 * DAY_MS));
+  const today = calendarDateInZone(new Date(), timeZone);
+  const start = shiftYmd(today, -90);
   const stored = await supabase
     .from("restaurant_weather_days")
     .select("day, precipitation_mm, condition")
@@ -212,7 +220,7 @@ async function syncWeather(restaurantId: string): Promise<WeatherSync> {
   }
 
   try {
-    const yesterday = calendarDateInTbilisi(new Date(Date.now() - DAY_MS));
+    const yesterday = shiftYmd(today, -1);
     if (!days.has(yesterday)) {
       const archive = await fetchWeather(
         "https://archive-api.open-meteo.com/v1/archive",
@@ -220,16 +228,18 @@ async function syncWeather(restaurantId: string): Promise<WeatherSync> {
         longitude,
         start,
         yesterday,
+        timeZone,
       );
       await upsertWeather(restaurantId, archive, days);
     }
-    const tomorrow = calendarDateInTbilisi(new Date(Date.now() + DAY_MS));
+    const tomorrow = shiftYmd(today, 1);
     const forecast = await fetchWeather(
       "https://api.open-meteo.com/v1/forecast",
       latitude,
       longitude,
       today,
       tomorrow,
+      timeZone,
     );
     await upsertWeather(restaurantId, forecast, days);
     return {
@@ -254,6 +264,7 @@ async function fetchWeather(
   longitude: number,
   start: string,
   end: string,
+  timeZone: string,
 ) {
   const url = new URL(base);
   url.searchParams.set("latitude", String(latitude));
@@ -261,7 +272,7 @@ async function fetchWeather(
   url.searchParams.set("start_date", start);
   url.searchParams.set("end_date", end);
   url.searchParams.set("daily", "temperature_2m_mean,precipitation_sum");
-  url.searchParams.set("timezone", "Asia/Tbilisi");
+  url.searchParams.set("timezone", timeZone);
   const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
   if (!response.ok) throw new Error("weather");
   const json = (await response.json()) as {
@@ -325,12 +336,14 @@ export async function loadOpsAnalytics(input: {
   calls: WaiterCallMetric[];
   dishes: Array<{ id: string; name: string; category_id?: string }>;
   peakHours: number[];
+  timeZone?: string;
 }): Promise<OpsReport> {
+  const tz = input.timeZone ?? DEFAULT_RESTAURANT_TZ;
   const supabase = createSupabaseAdminClient();
   const [categories, priceChanges, weather, place] = await Promise.all([
     loadCategories(input.restaurantId),
     loadPriceChanges(input.restaurantId),
-    syncWeather(input.restaurantId),
+    syncWeather(input.restaurantId, tz),
     supabase
       .from("restaurants")
       .select("customization_extra_minutes")
@@ -384,5 +397,6 @@ export async function loadOpsAnalytics(input: {
     weatherUnavailable: weather.unavailable,
     peakHours: input.peakHours,
     extraMinutesEach: Number.isFinite(extraRaw) ? extraRaw : 2,
+    timeZone: tz,
   });
 }

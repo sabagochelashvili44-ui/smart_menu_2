@@ -317,7 +317,11 @@ export function AnalyticsBoard({
               label={t.stripPeakHour}
             />
             <StatTile icon={SearchX} value={String(offMenuAsks)} label={t.stripOffMenu} />
-            <StatTile icon={Archive} value={String(data.rareDishes.length)} label={t.stripRare} />
+            <StatTile
+              icon={Archive}
+              value={data.orderCount === 0 ? "—" : String(data.rareDishes.length)}
+              label={t.stripRare}
+            />
           </div>
         </Card>
 
@@ -342,7 +346,7 @@ export function AnalyticsBoard({
             <RareDishList
               className="lg:col-span-2"
               title={t.rareDishes}
-              rows={data.rareDishes}
+              rows={data.orderCount === 0 ? [] : data.rareDishes}
               empty={data.orderCount === 0 ? t.noConfirmedInRange : t.rareDishesEmpty}
               locale={locale}
               pieces={t.pieces}

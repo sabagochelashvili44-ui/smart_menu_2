@@ -11,7 +11,7 @@ import {
   parseRatingAlert,
 } from "@/lib/dish-analytics";
 import { isBarCategory, type MenuLane } from "@/lib/menu-lane";
-import { RESTAURANT_TZ, isTimestampInRange } from "@/lib/restaurant-day";
+import { DEFAULT_RESTAURANT_TZ, hourInZone, isTimestampInRange } from "@/lib/restaurant-day";
 import { callSaleStamp, confirmedSalesInWindow } from "@/lib/sales-metrics";
 
 export type OverviewLane = MenuLane;
@@ -129,26 +129,24 @@ export function hourLabel(hour: number) {
   return `${padHour(hour)}:00–${padHour(next)}:00`;
 }
 
-export function tbilisiHour(iso: string) {
-  const formatted = new Intl.DateTimeFormat("en-GB", {
-    timeZone: RESTAURANT_TZ,
-    hour: "2-digit",
-    hourCycle: "h23",
-  }).format(new Date(iso));
-  return Number.parseInt(formatted, 10);
+/** Hour of day of a timestamp on the restaurant's clock. */
+export function tbilisiHour(iso: string, timeZone = DEFAULT_RESTAURANT_TZ) {
+  if (!iso) return Number.NaN;
+  return hourInZone(iso, timeZone);
 }
 
 export function computeHourlyAcknowledgedOrders(
   calls: WaiterCallMetric[],
   from: Date,
   to: Date,
+  timeZone = DEFAULT_RESTAURANT_TZ,
 ): HourBucket[] {
   const counts = Array.from({ length: 24 }, () => 0);
 
   for (const call of confirmedSalesInWindow(calls, from, to)) {
     const stamp = callSaleStamp(call);
     if (!stamp) continue;
-    const hour = tbilisiHour(stamp);
+    const hour = tbilisiHour(stamp, timeZone);
     if (hour >= 0 && hour <= 23) counts[hour] += 1;
   }
 

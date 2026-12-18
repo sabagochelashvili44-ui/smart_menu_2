@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { TimeZoneField, useBrowserTimeZone } from "@/components/admin/time-zone-field";
 import { guestTableMenuUrl } from "@/lib/app-url";
 import {
   BRAND_FONTS,
@@ -70,6 +71,10 @@ export function BrandingSettings({ restaurant }: { restaurant: AdminRestaurant }
   const [hoursClose, setHoursClose] = useState(
     formatHourClock(restaurant.hours_close) || "23:00",
   );
+  const [timeZone, setTimeZone] = useState<string | null>(
+    restaurant.timezone?.trim() || null,
+  );
+  const browserTimeZone = useBrowserTimeZone();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -159,6 +164,7 @@ export function BrandingSettings({ restaurant }: { restaurant: AdminRestaurant }
     form.set("hours_enabled", hoursEnabled ? "true" : "false");
     form.set("hours_open", hoursOpen);
     form.set("hours_close", hoursClose);
+    form.set("timezone", timeZone || browserTimeZone || "Asia/Tbilisi");
     const result = await saveRestaurantBranding(form);
     setPending(false);
     if (result.error) {
@@ -290,7 +296,14 @@ export function BrandingSettings({ restaurant }: { restaurant: AdminRestaurant }
               />
             </div>
           </div>
-          <p className="text-muted-foreground text-xs">{t.hoursHint}</p>
+          <TimeZoneField
+            id="restaurant-timezone"
+            label={t.timeZoneLabel}
+            hint={t.hoursHint}
+            detectedHint={t.timeZoneDetectedHint}
+            value={timeZone}
+            onChange={setTimeZone}
+          />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">

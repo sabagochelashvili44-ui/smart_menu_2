@@ -19,6 +19,8 @@ import {
   type OverviewLaneSnapshot,
   type OverviewSnapshot,
 } from "@/lib/overview-types";
+import { resolveTimeZone } from "@/lib/restaurant-day";
+import { loadRestaurantTimeZone } from "@/lib/restaurant-timezone";
 import { SALE_SESSION_MS } from "@/lib/sales-metrics";
 import { createSupabaseAdminClient } from "@/lib/supabaseAdmin";
 
@@ -29,8 +31,9 @@ async function loadRestaurantHours(restaurantId: string): Promise<RestaurantHour
     .select("hours_enabled, hours_open, hours_close")
     .eq("id", restaurantId)
     .maybeSingle();
-  if (error || !data) return {};
-  return data as RestaurantHours;
+  const timezone = await loadRestaurantTimeZone(restaurantId);
+  if (error || !data) return { timezone };
+  return { ...(data as RestaurantHours), timezone };
 }
 
 async function loadCategoryLanes(restaurantId: string): Promise<CategoryLaneMeta[]> {
@@ -65,6 +68,7 @@ function laneSnapshot(
   lane: OverviewLane,
   from: Date,
   to: Date,
+  timeZone: string,
 ): OverviewLaneSnapshot {
   const laneCalls = callsForLane(
     context.waiterCalls,
@@ -100,7 +104,7 @@ function laneSnapshot(
     pendingOpenedToday: pending.pendingOpenedToday,
     pendingLeftover: pending.pendingLeftover,
     aov: snapshot.aov,
-    hourly: computeHourlyAcknowledgedOrders(laneCalls, from, to),
+    hourly: computeHourlyAcknowledgedOrders(laneCalls, from, to, timeZone),
     categories: computeCategoryRevenueSplit(
       laneCalls,
       context.dishes,
@@ -124,6 +128,7 @@ export async function loadTodayOverview(
   restaurantId: string,
 ): Promise<OverviewSnapshot> {
   const hours = await loadRestaurantHours(restaurantId);
+  const timeZone = resolveTimeZone(hours.timezone);
   const { from, to } = operatingWindow(hours);
   const [context, categories] = await Promise.all([
     loadRestaurantAnalyticsContext(restaurantId, {
@@ -135,20 +140,21 @@ export async function loadTodayOverview(
   ]);
 
   return {
-    hoursLabel: restaurantHoursLabel(hours) || `${padIso(from)}–${padIso(to)}`,
+    hoursLabel:
+      restaurantHoursLabel(hours) || `${padIso(from, timeZone)}–${padIso(to, timeZone)}`,
     windowFrom: from.toISOString(),
     windowTo: to.toISOString(),
     window: "today",
-    food: laneSnapshot(context, categories, "food", from, to),
-    bar: laneSnapshot(context, categories, "bar", from, to),
+    food: laneSnapshot(context, categories, "food", from, to, timeZone),
+    bar: laneSnapshot(context, categories, "bar", from, to, timeZone),
   };
 }
 
-function padIso(date: Date) {
+function padIso(date: Date, timeZone: string) {
   return date.toLocaleTimeString("en-GB", {
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
-    timeZone: "Asia/Tbilisi",
+    timeZone,
   });
 }

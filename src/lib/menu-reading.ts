@@ -132,9 +132,44 @@ type SessionState = {
   tableId: string;
   looks: Map<string, string>;
   firstCart: number;
+  /** Every event time of the session (ms), for splitting it into visits. */
+  times: number[];
+  starts: number[];
   categoryMs: Map<string, number>;
   categoryFirst: Map<string, number>;
 };
+
+/** A pause longer than this starts a new visit (the guest left and came back). */
+const VISIT_GAP_MS = 30 * 60 * 1000;
+/** Longer than this is not a menu decision (tab left open), so it is not counted. */
+const DECISION_MAX_SECONDS = 60 * 60;
+
+/**
+ * Seconds from the start of the visit in which the guest first added to the
+ * cart until that first cart add. A visit starts at a `session_start` event or
+ * after a pause of over 30 minutes. Null when there is no cart add or the time
+ * is not plausible (over an hour).
+ */
+export function visitDecisionSeconds(session: {
+  firstCart: number;
+  times: number[];
+  starts: number[];
+}): number | null {
+  const cart = session.firstCart;
+  if (!cart) return null;
+  const before = session.times.filter((t) => t <= cart).sort((a, b) => a - b);
+  if (!before.length) return null;
+  const starts = new Set(session.starts);
+  let visitStart = before[0];
+  for (let i = 1; i < before.length; i += 1) {
+    if (before[i] - before[i - 1] > VISIT_GAP_MS || starts.has(before[i])) {
+      visitStart = before[i];
+    }
+  }
+  const seconds = (cart - visitStart) / 1000;
+  if (seconds <= 0 || seconds > DECISION_MAX_SECONDS) return null;
+  return seconds;
+}
 
 function conversionOf(row: AttentionRow) {
   return row.sessionLooks > 0 ? row.orderedSessions / row.sessionLooks : 0;
@@ -210,11 +245,17 @@ export function computeMenuReading(input: {
         tableId: event.table_id ?? "",
         looks: new Map<string, string>(),
         firstCart: 0,
+        times: [],
+        starts: [],
         categoryMs: new Map<string, number>(),
         categoryFirst: new Map<string, number>(),
       };
       if (event.table_id) session.tableId = event.table_id;
-      if (event.event_type === "session_start" && at) session.start = at;
+      if (at) session.times.push(at);
+      if (event.event_type === "session_start" && at) {
+        session.start = at;
+        session.starts.push(at);
+      }
       if (event.event_type === "cart_add" && at) {
         session.firstCart = session.firstCart
           ? Math.min(session.firstCart, at)
@@ -299,9 +340,8 @@ export function computeMenuReading(input: {
   const categorySamples = new Map<string, number[]>();
   const pathCounts = new Map<string, number>();
   for (const session of sessions.values()) {
-    if (session.start && session.firstCart > session.start) {
-      decisionSamples.push((session.firstCart - session.start) / 1000);
-    }
+    const decision = visitDecisionSeconds(session);
+    if (decision !== null) decisionSamples.push(decision);
     for (const [categoryId, ms] of session.categoryMs) {
       const list = categorySamples.get(categoryId) ?? [];
       list.push(ms / 1000);

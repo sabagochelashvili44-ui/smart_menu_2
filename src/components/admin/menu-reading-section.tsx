@@ -3,6 +3,7 @@
 import { useAdminLocale } from "@/components/admin/admin-locale";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatDuration } from "@/lib/format-duration";
 import { categoryLabel, dishLabel } from "@/lib/menu-copy";
 import type {
   MenuReadingDishRow,
@@ -120,10 +121,11 @@ export function MenuReadingSection({
     );
   }
 
+  const units = { seconds: t.opsSeconds, minutes: t.minutesShort, hours: t.hoursShort };
   const decision =
     report.decisionMedianSeconds === null
       ? "—"
-      : `${report.decisionMedianSeconds} ${t.opsSeconds}`;
+      : formatDuration(report.decisionMedianSeconds, units);
 
   return (
     <div className="space-y-3">
@@ -143,6 +145,9 @@ export function MenuReadingSection({
             <div className="bg-muted/60 rounded-lg px-3 py-2.5">
               <p className="text-muted-foreground text-xs">{t.opsDecision}</p>
               <p className="text-2xl font-semibold tabular-nums">{decision}</p>
+              <p className="text-muted-foreground mt-0.5 text-[11px] leading-snug">
+                {t.opsDecisionHint}
+              </p>
             </div>
             <div className="bg-muted/60 rounded-lg px-3 py-2.5">
               <p className="text-muted-foreground text-xs">{t.opsStuck}</p>
@@ -182,8 +187,9 @@ export function MenuReadingSection({
                       {categoryLabel(row.name, locale)}
                     </p>
                     <p className="text-muted-foreground text-xs tabular-nums">
-                      {heat}% · {row.looks} {t.opsLooks} · {row.totalSeconds}{" "}
-                      {t.opsSeconds}
+                      {row.looks === 0 && row.totalSeconds === 0
+                        ? t.heatNotSeen
+                        : `${heat}% ${t.heatShare} · ${row.looks} ${t.opsLooks} · ${t.heatTotal} ${formatDuration(row.totalSeconds, units)}`}
                     </p>
                   </div>
                 );

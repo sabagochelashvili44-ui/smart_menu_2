@@ -45,6 +45,7 @@ import {
   loadIngredientUse,
   type IngredientUseRow,
 } from "@/lib/sold-dishes";
+import { loadRestaurantTimeZone } from "@/lib/restaurant-timezone";
 import { isMissingCallTypeColumn } from "@/lib/waiter-calls-query";
 
 const PAGE_SIZE = 1000;
@@ -671,13 +672,16 @@ export async function loadSalesSummary(
   menuReading: MenuReadingReport;
   ingredientUse: IngredientUseRow[];
   demandPeaks: DemandPeaksReport;
+  timeZone: string;
 }> {
+  const timeZone = await loadRestaurantTimeZone(restaurantId);
   const window = resolveAnalyticsWindow({
     range,
     from: fromParam,
     to: toParam,
+    timeZone,
   });
-  const previous = comparisonRange(window);
+  const previous = comparisonRange(window, timeZone);
   const lookback = analyticsLookbackStart(window.from, previous.from);
   const [createdCalls, ackCalls, catalog, intentPaged, ingredientUse, offMenu] =
     await Promise.all([
@@ -736,11 +740,13 @@ export async function loadSalesSummary(
     calls,
     window.from,
     window.to,
+    timeZone,
   );
   const peakDays = computeWeekdayAcknowledgedOrders(
     calls,
     window.from,
     window.to,
+    timeZone,
   );
   const demandPeaks: DemandPeaksReport = {
     offMenu,
@@ -752,6 +758,7 @@ export async function loadSalesSummary(
       peakHours: peakHours.filter((row) => row.isPeak).map((row) => row.hour),
       from: window.from,
       to: window.to,
+      timeZone,
     }),
   };
 
@@ -777,10 +784,11 @@ export async function loadSalesSummary(
     window: window.preset,
     windowFromYmd: window.fromYmd,
     windowToYmd: window.toYmd,
-    trend: computeDailySales(calls, window.from, window.to),
+    trend: computeDailySales(calls, window.from, window.to, timeZone),
     categorySplit,
     menuReading,
     ingredientUse,
     demandPeaks,
+    timeZone,
   };
 }

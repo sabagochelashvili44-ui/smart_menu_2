@@ -2,7 +2,7 @@ import type { IntentEvent } from "@/lib/ai/analytics";
 import { isDishSaleItem } from "@/lib/dish-analytics";
 import { looksLikeCulinaryQuestion } from "@/lib/host-query";
 import { tbilisiHour, type HourBucket } from "@/lib/overview-ops";
-import { RESTAURANT_TZ } from "@/lib/restaurant-day";
+import { DEFAULT_RESTAURANT_TZ, weekdayInZone } from "@/lib/restaurant-day";
 import {
   callSaleStamp,
   confirmedSalesInWindow,
@@ -42,16 +42,6 @@ export type DemandPeaksReport = {
 };
 
 export type OffMenuSource = "search" | "chat";
-
-const WEEKDAY_INDEX: Record<string, number> = {
-  Mon: 0,
-  Tue: 1,
-  Wed: 2,
-  Thu: 3,
-  Fri: 4,
-  Sat: 5,
-  Sun: 6,
-};
 
 const SKIP_WHOLE =
   /^(გამარჯობა|სალამი|მადლობა|hello|hi|hey|thanks|thank you|ok|okay|yes|no|კი|არა|привет|спасибо|меню|მენიუ|waiter|მიმტანი)$/i;
@@ -160,24 +150,22 @@ export function menuCoversQuery(
   });
 }
 
-export function tbilisiWeekdayIndex(iso: string) {
-  const short = new Intl.DateTimeFormat("en-US", {
-    timeZone: RESTAURANT_TZ,
-    weekday: "short",
-  }).format(new Date(iso));
-  return WEEKDAY_INDEX[short] ?? 0;
+/** Monday-first weekday of a timestamp on the restaurant's clock. */
+export function tbilisiWeekdayIndex(iso: string, timeZone = DEFAULT_RESTAURANT_TZ) {
+  return weekdayInZone(iso, timeZone);
 }
 
 export function computeWeekdayAcknowledgedOrders(
   calls: SaleCall[],
   from: Date,
   to: Date,
+  timeZone = DEFAULT_RESTAURANT_TZ,
 ): WeekdayBucket[] {
   const counts = Array.from({ length: 7 }, () => 0);
   for (const call of confirmedSalesInWindow(calls, from, to)) {
     const stamp = callSaleStamp(call);
     if (!stamp) continue;
-    counts[tbilisiWeekdayIndex(stamp)] += 1;
+    counts[tbilisiWeekdayIndex(stamp, timeZone)] += 1;
   }
   const peak = Math.max(0, ...counts);
   return WEEKDAY_KEYS.map((key, weekday) => ({
@@ -213,7 +201,9 @@ export function computePeakDemandDishes(input: {
   peakHours: number[];
   from: Date;
   to: Date;
+  timeZone?: string;
 }): PeakDemandDish[] {
+  const tz = input.timeZone ?? DEFAULT_RESTAURANT_TZ;
   const peak = new Set(input.peakHours);
   if (!peak.size) return [];
   const fromMs = input.from.getTime();
@@ -237,7 +227,7 @@ export function computePeakDemandDishes(input: {
 
   for (const call of confirmedSalesInWindow(input.calls, input.from, input.to)) {
     const stamp = callSaleStamp(call);
-    if (!stamp || !peak.has(tbilisiHour(stamp))) continue;
+    if (!stamp || !peak.has(tbilisiHour(stamp, tz))) continue;
     for (const item of call.items ?? []) {
       if (!isDishSaleItem(item)) continue;
       bump(item.dish_id, item.name, item.quantity, 0);
@@ -247,7 +237,7 @@ export function computePeakDemandDishes(input: {
   for (const event of input.events) {
     const at = event.created_at ? new Date(event.created_at).getTime() : 0;
     if (!at || at < fromMs || at > toMs || !event.created_at) continue;
-    if (!peak.has(tbilisiHour(event.created_at))) continue;
+    if (!peak.has(tbilisiHour(event.created_at, tz))) continue;
     const qty = Math.max(1, Number(event.quantity) || 1);
     if (event.event_type === "cart_add") {
       bump(event.dish_id, event.dish_name, 0, qty);

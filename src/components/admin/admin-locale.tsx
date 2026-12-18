@@ -22,6 +22,21 @@ function rememberForServer(locale: AdminLocale) {
   document.cookie = `${ADMIN_LOCALE_KEY}=${locale}; path=/; max-age=31536000; samesite=lax`;
 }
 
+/** Cookie the server reads as the time zone fallback until the restaurant saves one. */
+const BROWSER_TZ_COOKIE = "altatab_tz";
+
+function rememberBrowserZone() {
+  try {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (!zone) return;
+    const value = encodeURIComponent(zone);
+    if (document.cookie.includes(`${BROWSER_TZ_COOKIE}=${value}`)) return;
+    document.cookie = `${BROWSER_TZ_COOKIE}=${value}; path=/; max-age=31536000; samesite=lax`;
+  } catch {
+    // Old browsers without Intl time zones: the server keeps its default.
+  }
+}
+
 const AdminLocaleContext = createContext<{
   locale: AdminLocale;
   setLocale: (locale: AdminLocale) => void;
@@ -46,6 +61,10 @@ export function AdminLocaleProvider({
   useEffect(() => {
     if (isAdminLocale(stored) && stored !== initialLocale) rememberForServer(stored);
   }, [initialLocale, stored]);
+
+  useEffect(() => {
+    rememberBrowserZone();
+  }, []);
 
   const setLocale = useCallback((next: AdminLocale) => {
     writeStoredValue(ADMIN_LOCALE_KEY, next);

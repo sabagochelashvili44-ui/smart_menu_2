@@ -575,10 +575,12 @@ export async function generateDailyDigest(
     lane?: "food" | "bar";
     hourly?: { label: string; orders: number; isPeak?: boolean }[];
     categories?: { category: string; percent: number; revenue: number }[];
+    restaurantName?: string;
   },
   locale: AdminLocale,
   restaurantId?: string,
 ): Promise<string> {
+  const restaurantName = snapshot.restaurantName?.trim() || "this restaurant";
   const language = insightLanguage(locale);
   const top = snapshot.popularDishes.slice(0, 3).map((row) => ({
     name: dishLabel(row.name, locale),
@@ -587,7 +589,7 @@ export async function generateDailyDigest(
   const peaks = (snapshot.hourly ?? [])
     .filter((row) => row.isPeak)
     .map((row) => row.label);
-  const system = `You are the Chef Assistant of Georgian House.
+  const system = `You are the Chef Assistant of ${restaurantName}.
 ${language.instruction}
 Write ONE or TWO short sentences of sales advice for THIS service window only (${snapshot.hoursLabel || "opening to closing today"}).
 Use only the provided opening-to-closing numbers from the live database. Do not mention other days, weeks, or history.
@@ -651,6 +653,8 @@ export async function generateAnalyticsInsights(
     window?: string;
     windowFrom?: string;
     windowTo?: string;
+    timeZone?: string;
+    restaurantName?: string;
     peakHours?: { label: string; orders: number; isPeak?: boolean }[];
     previous?: {
       revenue: number;
@@ -690,7 +694,7 @@ export async function generateAnalyticsInsights(
   const windowDays = Math.max(1, snapshot.windowDays ?? 7);
   const windowLabel =
     snapshot.window === "today"
-      ? "today (Tbilisi calendar day)"
+      ? `today (${snapshot.timeZone || "Asia/Tbilisi"} calendar day)`
       : snapshot.window === "last30"
         ? "the last 30 calendar days"
         : snapshot.window === "month"
@@ -707,7 +711,7 @@ export async function generateAnalyticsInsights(
           .join("; ")
       : "no acknowledged-call peak hour in this window";
 
-  const system = `You are a precision Restaurant Finance & Operations analyst for Georgian House, Tbilisi. Currency is GEL (₾).
+  const system = `You are a precision Restaurant Finance & Operations analyst for ${snapshot.restaurantName?.trim() || "this restaurant"}. Times and days are in the restaurant's local time zone (${snapshot.timeZone || "Asia/Tbilisi"}). Currency is GEL (₾).
 The admin UI language is ${locale} (${language.name}).
 ${language.instruction}
 

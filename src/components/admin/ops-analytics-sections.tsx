@@ -4,6 +4,7 @@ import { useAdminLocale } from "@/components/admin/admin-locale";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { OpsReport } from "@/lib/ops-analytics";
+import { formatDuration } from "@/lib/format-duration";
 import { categoryLabel, dishLabel, formatGel } from "@/lib/menu-copy";
 
 export function OpsAnalyticsSections({ report }: { report: OpsReport | null }) {
@@ -21,6 +22,7 @@ export function OpsAnalyticsSections({ report }: { report: OpsReport | null }) {
     );
   }
 
+  const units = { seconds: t.opsSeconds, minutes: t.minutesShort, hours: t.hoursShort };
   const decisionSeconds =
     report.decision.medianSeconds === null
       ? null
@@ -70,8 +72,9 @@ export function OpsAnalyticsSections({ report }: { report: OpsReport | null }) {
           ) : (
             <>
               <p className="text-2xl font-semibold tabular-nums">
-                {decisionSeconds} {t.opsSeconds}
+                {formatDuration(decisionSeconds, units)}
               </p>
+              <p className="text-muted-foreground text-xs">{t.opsDecisionHint}</p>
               {report.decision.stuckCategory ? (
                 <p>
                   {t.opsStuck}:{" "}
@@ -82,7 +85,7 @@ export function OpsAnalyticsSections({ report }: { report: OpsReport | null }) {
                 <div key={row.id} className="flex justify-between gap-2">
                   <span>{categoryLabel(row.name, locale)}</span>
                   <span className="text-muted-foreground tabular-nums">
-                    {row.medianSeconds} {t.opsSeconds}
+                    {formatDuration(row.medianSeconds, units)}
                   </span>
                 </div>
               ))}

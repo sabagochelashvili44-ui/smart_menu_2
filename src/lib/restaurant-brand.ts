@@ -65,6 +65,8 @@ export type RestaurantBrandFields = BrandExtendedColors & {
   hours_enabled?: boolean | null;
   hours_open?: string | null;
   hours_close?: string | null;
+  /** IANA time zone; null until the owner saves one. */
+  timezone?: string | null;
   latitude?: number | null;
   longitude?: number | null;
   customization_extra_minutes?: number | null;

@@ -55,6 +55,7 @@ export async function POST(request: Request) {
           lane,
           hourly: slice.hourly,
           categories: slice.categories,
+          restaurantName: tenant.restaurant.name,
         },
         locale,
         tenant.restaurant.id,

@@ -1,6 +1,13 @@
 import { isDishSaleItem } from "@/lib/dish-analytics";
+import { visitDecisionSeconds } from "@/lib/menu-reading";
 import { tbilisiHour } from "@/lib/overview-ops";
-import { RESTAURANT_OFFSET, RESTAURANT_TZ, calendarDateInTbilisi } from "@/lib/restaurant-day";
+import {
+  calendarDateInZone,
+  DEFAULT_RESTAURANT_TZ,
+  shiftYmd,
+  weekdayInZone,
+  zonedDateTime,
+} from "@/lib/restaurant-day";
 import {
   SALE_SESSION_MS,
   isConfirmedSale,
@@ -177,20 +184,12 @@ function stampMs(iso?: string | null) {
   return Number.isFinite(time) ? time : 0;
 }
 
-function tbilisiWeekday(iso: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone: RESTAURANT_TZ,
-    weekday: "short",
-  }).format(new Date(iso));
+function tbilisiWeekday(iso: string, timeZone: string) {
+  return weekdayInZone(iso, timeZone);
 }
 
-function tbilisiDay(iso: string) {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: RESTAURANT_TZ,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date(iso));
+function tbilisiDay(iso: string, timeZone: string) {
+  return calendarDateInZone(new Date(iso), timeZone);
 }
 
 function noteKind(text: string): OpsNotePhrase["kind"] {
@@ -218,8 +217,11 @@ export function computeOpsAnalytics(input: {
   peakHours: number[];
   extraMinutesEach: number;
   now?: number;
+  /** Restaurant's IANA zone; Tbilisi when unset. */
+  timeZone?: string;
 }): OpsReport {
   const now = input.now ?? Date.now();
+  const tz = input.timeZone ?? DEFAULT_RESTAURANT_TZ;
   const categoryById = new Map(input.categories.map((row) => [row.id, row]));
   const dishById = new Map(input.dishes.map((row) => [row.id, row]));
   const sales = input.calls.filter((call) => isConfirmedSale(call));
@@ -245,6 +247,8 @@ export function computeOpsAnalytics(input: {
       tableId: string;
       looks: Map<string, string>;
       firstCart: number;
+      times: number[];
+      starts: number[];
       categoryMs: Map<string, number>;
     }
   >();
@@ -257,11 +261,17 @@ export function computeOpsAnalytics(input: {
         tableId: event.table_id ?? "",
         looks: new Map<string, string>(),
         firstCart: 0,
+        times: [] as number[],
+        starts: [] as number[],
         categoryMs: new Map<string, number>(),
       };
       if (event.table_id) session.tableId = event.table_id;
       const at = stampMs(event.created_at);
-      if (event.event_type === "session_start" && at) session.start = at;
+      if (at) session.times.push(at);
+      if (event.event_type === "session_start" && at) {
+        session.start = at;
+        session.starts.push(at);
+      }
       if (event.event_type === "cart_add" && at) {
         session.firstCart = session.firstCart
           ? Math.min(session.firstCart, at)
@@ -331,9 +341,8 @@ export function computeOpsAnalytics(input: {
   const decisionSamples: number[] = [];
   const categorySamples = new Map<string, number[]>();
   for (const session of sessions.values()) {
-    if (session.start && session.firstCart > session.start) {
-      decisionSamples.push((session.firstCart - session.start) / 1000);
-    }
+    const decision = visitDecisionSeconds(session);
+    if (decision !== null) decisionSamples.push(decision);
     for (const [categoryId, ms] of session.categoryMs) {
       const list = categorySamples.get(categoryId) ?? [];
       list.push(ms / 1000);
@@ -393,7 +402,7 @@ export function computeOpsAnalytics(input: {
 
   const readySales = sales.filter((call) => call.ready_at && call.created_at);
   const peakReady = readySales.filter((call) =>
-    peak.has(tbilisiHour(call.created_at ?? "")),
+    peak.has(tbilisiHour(call.created_at ?? "", tz)),
   );
   const delaySource = peakReady.length ? peakReady : readySales;
   const dishDelay = new Map<string, { name: string; minutes: number; tickets: number }>();
@@ -463,6 +472,7 @@ export function computeOpsAnalytics(input: {
     hasLocation: input.hasLocation,
     unavailable: input.weatherUnavailable,
     now,
+    timeZone: tz,
   });
 
   const priceRows = buildPrices(
@@ -616,7 +626,9 @@ function buildWeather(input: {
   hasLocation: boolean;
   unavailable: boolean;
   now: number;
+  timeZone: string;
 }): OpsReport["weather"] {
+  const tz = input.timeZone;
   if (!input.hasLocation) {
     return { status: "needs_location", forecastRain: null, sampleDays: 0, shifts: [] };
   }
@@ -624,11 +636,12 @@ function buildWeather(input: {
     return { status: "unavailable", forecastRain: null, sampleDays: 0, shifts: [] };
   }
   const weatherByDay = new Map(input.days.map((day) => [day.day, day.condition]));
-  const tomorrow = new Date(
-    `${calendarDateInTbilisi(new Date(input.now))}T12:00:00${RESTAURANT_OFFSET}`,
+  const tomorrow = zonedDateTime(
+    shiftYmd(calendarDateInZone(new Date(input.now), tz), 1),
+    12 * 60,
+    tz,
   );
-  tomorrow.setTime(tomorrow.getTime() + 24 * 60 * 60 * 1000);
-  const weekday = tbilisiWeekday(tomorrow.toISOString());
+  const weekday = tbilisiWeekday(tomorrow.toISOString(), tz);
   const buckets = new Map<
     string,
     { condition: "dry" | "rain"; counts: Map<string, number> }
@@ -636,9 +649,9 @@ function buildWeather(input: {
 
   for (const call of input.calls) {
     if (!call.created_at) continue;
-    if (tbilisiHour(call.created_at) < 17) continue;
-    if (tbilisiWeekday(call.created_at) !== weekday) continue;
-    const day = tbilisiDay(call.created_at);
+    if (tbilisiHour(call.created_at, tz) < 17) continue;
+    if (tbilisiWeekday(call.created_at, tz) !== weekday) continue;
+    const day = tbilisiDay(call.created_at, tz);
     const condition = weatherByDay.get(day);
     if (!condition) continue;
     const bucket = buckets.get(day) ?? { condition, counts: new Map<string, number>() };

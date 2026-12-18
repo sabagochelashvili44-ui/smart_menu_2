@@ -22,6 +22,7 @@ import {
 import { omitKeys } from "@/lib/object-omit";
 import { parseNutritionInput, parsePrepMinutes } from "@/lib/dish-nutrition";
 import { formatHourClock } from "@/lib/opening-hours";
+import { isValidTimeZone } from "@/lib/restaurant-day";
 import { parseServiceFeePercent } from "@/lib/service-fee";
 import { normalizeMenuTextList } from "@/lib/menu-list-normalize";
 import { toShiftNote, type ShiftNote } from "@/lib/shift-notes";
@@ -1122,11 +1123,17 @@ export async function loadAdminBranding() {
     .select("latitude, longitude, customization_extra_minutes")
     .eq("id", restaurant.id)
     .maybeSingle();
+  const zone = await supabase
+    .from("restaurants")
+    .select("timezone")
+    .eq("id", restaurant.id)
+    .maybeSingle();
   return {
     restaurant: {
       ...restaurant,
       ...(extra.error || !extra.data ? {} : extra.data),
       ...(place.error || !place.data ? {} : place.data),
+      ...(zone.error || !zone.data ? {} : zone.data),
     },
   };
 }
@@ -1260,6 +1267,7 @@ function isMissingBrandColumn(message: string) {
       lower.includes("hours_close") ||
       lower.includes("latitude") ||
       lower.includes("longitude") ||
+      lower.includes("timezone") ||
       lower.includes("customization_extra_minutes"))
   );
 }
@@ -1275,6 +1283,7 @@ function missingBrandKeys(message: string) {
     | "hours_close"
     | "latitude"
     | "longitude"
+    | "timezone"
     | "customization_extra_minutes"
   > = [];
   if (lower.includes("google_review_url") || lower.includes("google_maps_review_url")) {
@@ -1290,6 +1299,7 @@ function missingBrandKeys(message: string) {
   }
   if (lower.includes("latitude")) keys.push("latitude");
   if (lower.includes("longitude")) keys.push("longitude");
+  if (lower.includes("timezone")) keys.push("timezone");
   if (lower.includes("customization_extra_minutes")) {
     keys.push("customization_extra_minutes");
   }
@@ -1406,6 +1416,13 @@ export async function saveRestaurantBranding(formData: FormData) {
     hours_close: formatHourClock(String(formData.get("hours_close") ?? "")) || null,
     latitude: parseCoordinate(formData.get("latitude"), -90, 90),
     longitude: parseCoordinate(formData.get("longitude"), -180, 180),
+    ...(formData.has("timezone")
+      ? {
+          timezone: isValidTimeZone(String(formData.get("timezone") ?? ""))
+            ? String(formData.get("timezone")).trim()
+            : null,
+        }
+      : {}),
     customization_extra_minutes: parseExtraMinutes(
       formData.get("customization_extra_minutes"),
     ),

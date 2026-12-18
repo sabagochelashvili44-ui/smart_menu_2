@@ -163,8 +163,16 @@ async function fetchRestaurantHours(
     .select("hours_enabled, hours_open, hours_close")
     .eq("id", row.id)
     .maybeSingle();
-  if (extra.error || !extra.data) return row;
-  return { ...row, ...extra.data };
+  const zone = await supabase
+    .from("restaurants")
+    .select("timezone")
+    .eq("id", row.id)
+    .maybeSingle();
+  const timezone = zone.error
+    ? null
+    : ((zone.data as { timezone?: string | null } | null)?.timezone ?? null);
+  if (extra.error || !extra.data) return { ...row, timezone };
+  return { ...row, ...extra.data, timezone };
 }
 
 async function selectDishes(
