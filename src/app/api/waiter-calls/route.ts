@@ -139,9 +139,13 @@ export async function POST(request: Request) {
 
   const supabase = createSupabaseAdminClient();
 
+  // A guest with nothing to order may still just want the waiter.
+  let plainCall = false;
   if (callType === "call_waiter") {
     const sent = await sendSharedFoodOrder(table, body?.items);
-    if (!sent.missing) {
+    if (!sent.missing && sent.error === "Cart is empty.") {
+      plainCall = true;
+    } else if (!sent.missing) {
       if (sent.error || !sent.call) {
         return NextResponse.json(
           { error: sent.error ?? "Could not call the waiter" },
@@ -171,7 +175,7 @@ export async function POST(request: Request) {
   }
 
   const items =
-    callType === "call_waiter"
+    callType === "call_waiter" && !plainCall
       ? await priceWaiterCallItems(table.restaurant_id, body?.items, {
           allowUnavailable: false,
         })

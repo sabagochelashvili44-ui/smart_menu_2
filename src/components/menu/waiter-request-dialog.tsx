@@ -55,6 +55,7 @@ export function WaiterRequestDialog({
   lineTitle,
   translateName,
   splitBill = false,
+  hasUnsentOrder = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -73,6 +74,8 @@ export function WaiterRequestDialog({
   translateName?: (text: string) => string;
   /** Restaurant turned on "split the bill" in Settings. */
   splitBill?: boolean;
+  /** Cart has dishes not yet sent: "Call waiter" sends them as the order. */
+  hasUnsentOrder?: boolean;
 }) {
   const titleFor = (line: CartLine) =>
     lineTitle?.(line) ?? dishLabel(line.name, locale);
@@ -167,7 +170,9 @@ export function WaiterRequestDialog({
                   <Icon className="size-5" />
                 </span>
                 <span className="text-sm font-semibold leading-snug">
-                  {WAITER_CALL_LABELS[type][locale]}
+                  {type === "call_waiter" && hasUnsentOrder
+                    ? copy.sendOrderToWaiter
+                    : WAITER_CALL_LABELS[type][locale]}
                 </span>
               </button>
             );

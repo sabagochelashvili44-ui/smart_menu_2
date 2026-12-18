@@ -469,12 +469,8 @@ export function RestaurantMenu({
     return cart.some((line) => line.status !== "sent");
   }
 
+  /** Always let the guest choose: send the order, call, clean the table or ask for the bill. */
   function requestWaiterOrMenu() {
-    if (hasUnsentCart()) {
-      setCartOpen(false);
-      void callWaiter("call_waiter");
-      return;
-    }
     setCartOpen(false);
     setRequestOpen(true);
   }
@@ -1020,6 +1016,7 @@ export function RestaurantMenu({
         copy={copy}
         sending={calling}
         onSelect={(type) => void callWaiter(type)}
+        hasUnsentOrder={hasUnsentCart()}
         splitBill={Boolean(restaurant.split_bill)}
         cart={cart}
         total={total}

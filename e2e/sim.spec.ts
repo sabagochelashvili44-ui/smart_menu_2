@@ -464,6 +464,7 @@ test("D: sold out while the cart is open", async ({ browser, page }) => {
       (result) => result.url().includes("/api/waiter-calls") && result.request().method() === "POST",
     );
     await cart.getByRole("button", { name: guestCopy.en.call }).click();
+    await sendOrderFromOptions(page, "en");
     const response = await posted;
     const calls = await callsForTable(sb, fixture.tables.soldOut.id);
     const sold = calls.flatMap((call) => (call.items ?? []) as Array<{ dish_id?: string }>);
@@ -645,6 +646,14 @@ async function expectMoney(
   await expect(dialog).toContainText(gel(totals.grandTotal));
 }
 
+/** "Call waiter" opens the options; with dishes in the cart the first one sends the order. */
+async function sendOrderFromOptions(page: Page, locale: GuestLocale) {
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: guestCopy[locale].sendOrder })
+    .click();
+}
+
 async function callWaiter(
   page: Page,
   dialog: Awaited<ReturnType<typeof openCart>>,
@@ -654,6 +663,7 @@ async function callWaiter(
     (result) => result.url().includes("/api/waiter-calls") && result.request().method() === "POST",
   );
   await dialog.getByRole("button", { name: guestCopy[locale].call }).click();
+  await sendOrderFromOptions(page, locale);
   const response = await posted;
   expect(response.ok(), "waiter call failed").toBe(true);
   await expect(page.getByText(guestCopy[locale].sent)).toBeVisible();
