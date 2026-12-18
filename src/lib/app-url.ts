@@ -1,10 +1,15 @@
-const PRODUCTION_APP_URL = "https://smart-menu-ai-phi.vercel.app";
+/**
+ * Public address used in QR codes, password-reset and invite links when
+ * NEXT_PUBLIC_APP_URL is not set. Matches the canonical site URL in
+ * app/layout.tsx. QR codes printed earlier with the old Vercel address keep
+ * working for as long as that domain stays attached to the project.
+ */
+const PRODUCTION_APP_URL = "https://www.altatab.com";
+const LEGACY_VERCEL_HOST = "smart-menu-ai-phi.vercel.app";
 
 function isPreviewOrLocalHost(hostname: string) {
   if (hostname === "localhost" || hostname === "127.0.0.1") return true;
-  return (
-    hostname.endsWith(".vercel.app") && hostname !== "smart-menu-ai-phi.vercel.app"
-  );
+  return hostname.endsWith(".vercel.app") && hostname !== LEGACY_VERCEL_HOST;
 }
 
 export function getPublicAppUrl() {
