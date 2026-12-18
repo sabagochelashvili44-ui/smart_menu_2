@@ -13,6 +13,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 
 // 5 s keeps the table in sync without hammering the API; hidden tabs skip polls.
 const POLL_MS = 5000;
+// While the server says the cart is not shared, keep checking now and then so
+// a phone never stays on a private cart for the rest of the meal.
+const LOCAL_RETRY_MS = 20000;
 const NOTE_DEBOUNCE_MS = 450;
 
 function overlayPendingNotes(
@@ -90,8 +93,11 @@ export function useSharedTableCart(
     setLines(next);
   }, []);
 
+  // Set below; refresh() calls it when sharing comes back, to move local items over.
+  const adoptLocalRef = useRef<(local: CartLine[]) => void>(() => {});
+
   const refresh = useCallback(async (force = false) => {
-    if (!tableId || !sharedRef.current || (!force && busyRef.current > 0)) return;
+    if (!tableId || (!force && busyRef.current > 0)) return;
     try {
       const res = await fetch(
         `/api/table-cart?restaurant_id=${encodeURIComponent(restaurantId)}&table_id=${encodeURIComponent(tableId)}`,
@@ -100,11 +106,18 @@ export function useSharedTableCart(
       if (!res.ok) return;
       const json = (await res.json()) as { lines?: unknown; shared?: boolean };
       if (json.shared === false) {
+        sharedRef.current = false;
         setShared(false);
         return;
       }
+      const wasLocal = !sharedRef.current;
+      const local = wasLocal
+        ? linesRef.current.filter((line) => line.status !== "sent")
+        : [];
+      sharedRef.current = true;
       setShared(true);
       replaceLines(parseCartLines(json.lines).map(toCartLine));
+      if (local.length) adoptLocalRef.current(local);
     } catch {
       // Keep the last cart.
     }
@@ -128,7 +141,7 @@ export function useSharedTableCart(
   }, []);
 
   useEffect(() => {
-    if (!tableId || !shared) return;
+    if (!tableId) return;
     // refresh() is async: its state updates land after the fetch, not here.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh();
@@ -136,7 +149,7 @@ export function useSharedTableCart(
       // Hidden tabs skip polling; visibilitychange refreshes on return.
       if (document.visibilityState === "hidden") return;
       void refresh();
-    }, POLL_MS);
+    }, shared ? POLL_MS : LOCAL_RETRY_MS);
     const onVisible = () => {
       if (document.visibilityState === "visible") void refresh(true);
     };
@@ -183,6 +196,7 @@ export function useSharedTableCart(
             shared?: boolean;
           } | null;
           if (json?.shared === false) {
+            sharedRef.current = false;
             setShared(false);
             return;
           }
@@ -204,6 +218,24 @@ export function useSharedTableCart(
     },
     [refresh, replaceLines, restaurantId, tableId],
   );
+
+  // Items added while this phone was on a private cart join the table's cart.
+  useLayoutEffect(() => {
+    adoptLocalRef.current = (local: CartLine[]) => {
+      for (const line of local) {
+        const dishId = line.dishId ?? line.id;
+        for (let i = 0; i < Math.max(1, line.quantity); i += 1) {
+          commit({
+            op: "add",
+            dish_id: dishId,
+            name: line.name,
+            unit_price: line.price,
+            ...(line.pour ? { pour: line.pour } : {}),
+          });
+        }
+      }
+    };
+  });
 
   const flushPendingNotes = useCallback(() => {
     if (noteTimerRef.current != null) {

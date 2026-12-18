@@ -39,14 +39,29 @@ export type OpenTableCart = {
   updated_at: string;
 };
 
+/**
+ * True only when the table_carts table itself does not exist (migration not
+ * run). Other errors that merely mention the table — such as two phones racing
+ * to open the cart ("duplicate key … table_carts_one_open_idx") — are not
+ * "missing": treating them so switched a phone to a private cart for good.
+ */
 export function isMissingTableCarts(
-  error: { message?: string } | null | undefined,
+  error: { message?: string; code?: string } | null | undefined,
 ) {
+  const code = String(error?.code ?? "");
+  if (code === "42P01" || code === "PGRST205") return true;
   const message = (error?.message ?? "").toLowerCase();
+  if (!message.includes("table_carts")) return false;
   return (
-    message.includes("table_carts") ||
-    (message.includes("relation") && message.includes("table_cart"))
+    (message.includes("relation") && message.includes("does not exist")) ||
+    message.includes("could not find the table")
   );
+}
+
+function isDuplicateOpenCart(error: { message?: string; code?: string } | null | undefined) {
+  if (String(error?.code ?? "") === "23505") return true;
+  const message = (error?.message ?? "").toLowerCase();
+  return message.includes("duplicate") || message.includes("unique");
 }
 
 function newLineId() {
@@ -180,11 +195,11 @@ async function ensureOpenCart(
     if (!inserted.error && inserted.data) {
       return { missing: false, cart: rowToCart(inserted.data as Record<string, unknown>) };
     }
+    // Another phone at the table opened the cart a moment earlier: use theirs.
+    if (isDuplicateOpenCart(inserted.error)) continue;
     if (inserted.error && isMissingTableCarts(inserted.error)) {
       return { missing: true, cart: null };
     }
-    const message = (inserted.error?.message ?? "").toLowerCase();
-    if (message.includes("duplicate") || message.includes("unique")) continue;
     if (inserted.error) {
       return { missing: false, cart: null, error: inserted.error.message };
     }
